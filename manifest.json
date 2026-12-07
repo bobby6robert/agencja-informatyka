@@ -1,10 +1,10 @@
 {
-  "wersja": 24,
-  "data": "2026-11-25 20:31",
-  "opis": "Lekcje i misje otwierają grę z misjami; podręcznik jako osobny kafelek",
-  "wersjaAplikacji": 1,
+  "wersja": 25,
+  "data": "2026-12-07 22:18",
+  "opis": "Nowa wersja aplikacji (v3): nazwa komputera w stopce, odblokowanie komputera hasłem nauczyciela",
+  "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
-  "hashAplikacji": "39829879bb498d76dcb7c0050d91e465f23dfdd405ca15012aa5f473d9f02417",
+  "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",
   "menu": {
   "klasy": [
     {
