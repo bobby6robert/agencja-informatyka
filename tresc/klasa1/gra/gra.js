@@ -1276,11 +1276,11 @@
   async function grajTestGra(e, run) {
     if (TS.trwa) return; TS.trwa = true;
     try {
-      let gr = "";   // grupa A/B wg numeru komputera (sąsiedzi mają różne grupy); bez aplikacji losuje skrypt
+      let gr = "";   // grupa A/B: skrypt bierze numer z dziennika (nieparzysty A, parzysty B); bez numeru – nr komputera albo losowo
       const stary = run.poprawa ? S.testy[e.id] : null;
       if (stary && stary.gr) gr = stary.gr === "A" ? "B" : "A";   // poprawa: druga grupa
       else try { if (window.KONSOLA && window.KONSOLA.dostepna()) { const inf = await window.KONSOLA.info(), m = /(\d+)\D*$/.exec((inf && inf.nazwa) || ""); if (m) gr = +m[1] % 2 ? "A" : "B"; } } catch (er) {}
-      const r = await api("test", { k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, h: S.gracz.h, id: run.id, gr }).catch(() => null);
+      const r = await api("test", Object.assign({ k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, h: S.gracz.h, id: run.id, gr }, stary && stary.gr ? { pop: 1 } : {})).catch(() => null);
       if (!r || !r.ok) { await pytanie(r && r.e === "brak" ? "Nauczyciel zakończył już ten test." : "Nie udało się pobrać testu. Sprawdź połączenie i spróbuj ponownie.", "OK", "Zamknij"); return; }
       const zasz = (window.TESTY_ZASZ || {})[r.test];
       if (!zasz) { await pytanie("Brak treści testu na tym urządzeniu – zaktualizuj aplikację („Sprawdź aktualizacje”).", "OK", "Zamknij"); return; }
