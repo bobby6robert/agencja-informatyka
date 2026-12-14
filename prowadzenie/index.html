@@ -50,6 +50,7 @@
 .planL{display:grid;gap:10px;margin-top:14px}
 .planP{display:grid;grid-template-columns:44px 120px 200px 1fr auto;gap:14px;align-items:center;text-align:left;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:14px 16px;font-size:1.05rem}
 .planP:hover{border-color:var(--akc2)}
+.ntP{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--akc) 15%,transparent);font-weight:600}
 .planP .nr{font-size:1.6rem;font-weight:800;color:var(--akc)}
 .planP .kl small{display:block}
 .planP.biez{border-color:var(--akc);box-shadow:0 0 0 4px color-mix(in srgb,var(--akc) 25%,transparent)}
@@ -184,6 +185,7 @@ function rysuj(){
     <div class="kroki">${kroki().map(([id,n])=>`<button data-k="${id}" aria-pressed="${krok===id}">${n}</button>`).join("")}</div>
     <span style="flex:1"></span>
     ${(()=>{const bez=k&&k.g?D.gracze.filter(g=>g.k===k.k&&!g.g).length:0;return bez?`<span class="blad" style="font-weight:700" title="Przypisz grupy w panelu (Uczniowie → kolumna Grupa)">⚠ ${bez} uczniów ${esc(k.k)} bez grupy</span>`:""})()}
+    <button class="drugi" id="notB" title="${k&&k.nt?esc(k.nt):"Zapisz, na czym skończyliście – pokaże się w planie dnia i tutaj"}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📝 ${k&&k.nt?esc(k.nt):"Na czym skończyliśmy?"}</button>
     <span class="mala">${stanOdb}</span>
     ${e.gra?"":odbl&&k&&k.od?`<span class="st-ok">✔ odblokowane</span>`:`<button class="glowny" id="odblokuj">🔓 Odblokuj: ${esc(tytul(e))}</button>`}
     <button class="drugi" id="burzaB" aria-pressed="${krok==="burza"}" title="Ćwiczenie zespołowe: uczniowie w 3 drużynach zbierają skojarzenia">👥 Burza mózgów</button>
@@ -200,6 +202,10 @@ function rysuj(){
   const pr=$("#pracownia");if(pr)pr.onclick=przelaczPracownie;
   $("#burzaB").onclick=()=>{krok="burza";rysuj()};
   $("#veyonB").onclick=kopiujVeyon;
+  $("#notB").onclick=async()=>{const k=K();if(!k)return;
+    const t=prompt(`Na czym skończyliście z ${etyk(k)}? (zostaw puste, aby usunąć notatkę)`,k.nt||"");if(t===null)return;
+    const nt=t.trim()?new Date().toLocaleDateString("pl-PL",{day:"numeric",month:"numeric"})+": "+t.trim().replace(/^\d{1,2}\.\d{1,2}:\s*/,""):"";
+    try{const r=await api("notatka",{haslo,k:k.k,g:k.g||"",nt});if(!r.ok)throw 0;k.nt=nt;rysuj()}catch(e){alert("Nie udało się zapisać notatki (zaktualizuj skrypt w arkuszu).")}};
   ({odprawa,teoria,podglad,koniec,haslo:hasloTestu,burza:burzaEkran,uruchomT:uruchomTest,zadaniaP:zadaniaEkran})[krok]();
 }
 
@@ -344,7 +350,7 @@ function rysujTest(){
   const e=E(),k=K(),w=$("#ekran");if(!w||!k||!e.gra)return;
   if(TSt.e==="akcja"){w.innerHTML=`<div class="ekran"><p class="blad">${tsBledy.akcja}</p></div>`;return}
   const t=TSt.t&&TSt.t.etap===e.id?TSt.t:null,inny=TSt.t&&!t?TSt.t:null;
-  const uczniowie=D.gracze.filter(g=>wGrupie(g,k)).map(g=>({g,s:stan(g)})).sort((a,b)=>String(a.g.n).localeCompare(String(b.g.n),"pl"));
+  const uczniowie=D.gracze.filter(g=>wGrupie(g,k)).map(g=>({g,s:stan(g)})).sort((a,b)=>(!a.g.nr-!b.g.nr)||((a.g.nr||0)-(b.g.nr||0))||String(pelne(a.g.n)).localeCompare(String(pelne(b.g.n)),"pl"));
   const wyn=x=>(x.s.testy||{})[e.id];
   const zrobili=uczniowie.filter(wyn),bez=uczniowie.filter(x=>!wyn(x));
   const godz=ts=>new Date(ts).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
@@ -360,7 +366,7 @@ function rysujTest(){
         <p><button class="glowny" id="tsStart">🚨 Uruchom teraz dla ${esc(etyk(k))}</button></p></div>`}
     <div class="karta"><h3>Wyniki</h3><table class="tabela"><tr><th>Uczeń</th><th>Zaczął</th><th>Wynik</th><th>Ocena</th><th>Do sprawdzenia</th><th>Okno</th></tr>
       ${uczniowie.map(x=>{const r=wyn(x),u=t&&(t.u||{})[String(x.g.n).toLowerCase()];
-        return `<tr><td><b>${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
+        return `<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
           <td>${r?`<span class="oc">${r.proby&&r.proby.length>1?ocenaTestu(r.proby[0].s,r.proby[0].m)+" ("+ocenaTestu(r.s,r.m)+")":ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
     ${bez.length?`<div class="karta"><h3>Zaległości – uruchom dla jednego ucznia</h3><p class="mala">Dla ucznia, który był nieobecny: kliknij, gdy siedzi już przy komputerze. Test pojawi mu się w ciągu ok. 10 sekund.</p>
       <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(pelne(n))} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}
@@ -441,7 +447,7 @@ function planDnia(){
       if(gra){const n=F.etapy[nastepny(kl)];opis=`Następna: <b>${esc(n.lekcja||n.id)}</b> – ${esc(n.tytul[kl.m]||n.tytul.det)}${kl.od?"":" <span class='mala'>(misje jeszcze nieodblokowywane)</span>"}`}
       else opis=gr&&MATERIALY[gr.nr]?"Teoria z materiałów klasy "+gr.nr+" (bez gry)":"Brak materiałów w aplikacji";
       return `<button class="planP ${biez?"biez":""}" data-i="${i}"><span class="nr">${x.nr}</span><span class="g">${esc(x.godz)}</span>
-        <span class="kl"><b>${gr?esc(gr.k)+" gr "+esc(gr.g):esc(x.gr)}</b><small>${esc(x.przed)}${x.sala?" · "+esc(x.sala):""}</small></span><span class="op">${opis}</span>${biez?`<span class="teraz">TERAZ</span>`:""}</button>`}).join("")}</div>`
+        <span class="kl"><b>${gr?esc(gr.k)+" gr "+esc(gr.g):esc(x.gr)}</b><small>${esc(x.przed)}${x.sala?" · "+esc(x.sala):""}</small></span><span class="op">${opis}${kl&&kl.nt?`<br><small class="ntP">📝 ${esc(kl.nt)}</small>`:""}</span>${biez?`<span class="teraz">TERAZ</span>`:""}</button>`}).join("")}</div>`
       :`<p class="mala">Brak zajęć w tym dniu.</p>`}
     <p style="margin-top:20px"><button class="drugi" id="edytuj">✎ Zmień plan (wklej tabelę)</button></p></div>`;
   $$("[data-d]",w).forEach(b=>b.onclick=()=>{dzienPl=+b.dataset.d;planDnia()});
@@ -570,7 +576,7 @@ function teoria(){
 /* ---------- 3. podgląd na żywo ---------- */
 function podglad(){
   const e=E(),w=$("#ekran"),k=K();if(!w)return;
-  const uczniowie=D.gracze.filter(g=>k&&wGrupie(g,k)).map(g=>({g,s:stan(g)})).sort((a,b)=>String(a.g.n).localeCompare(String(b.g.n),"pl"));
+  const uczniowie=D.gracze.filter(g=>k&&wGrupie(g,k)).map(g=>({g,s:stan(g)})).sort((a,b)=>(!a.g.nr-!b.g.nr)||((a.g.nr||0)-(b.g.nr||0))||String(pelne(a.g.n)).localeCompare(String(pelne(b.g.n)),"pl"));
   const teraz=Date.now();
   const dup=duplikaty(uczniowie);
   const wiersze=uczniowie.map(({g,s})=>Object.assign(wiersz(g,s),{okno:oknoUcznia(s)+(dup[g.n]?` <span class="blad" style="font-weight:700" title="${esc(dup[g.n].join("; "))}">⚠ odpisane?</span>`:""),poza:(s.alarmy||[]).some(a=>a.t>=teraz-50*60e3&&!a.c)}));
@@ -598,7 +604,7 @@ function podglad(){
     ${odIdx(k)<etapI||!k||!k.od&&false?"":""}
     <div class="liczniki"><div><b>${ile}/${uczniowie.length}</b>${e.typ==="test"?"napisało":"ukończyło"}</div>${e.typ==="misja"?`<div><b>${trw}</b>w trakcie</div>`:""}<div><b>${uczniowie.length-ile-trw}</b>nie zaczęło</div>${wiersze.some(x=>x.poza)?`<div><b class="blad">${wiersze.filter(x=>x.poza).length}</b>wychodziło z okna</div>`:""}</div>
     <div class="karta"><div class="przewin" style="overflow-x:auto"><table class="tabela"><tr><th>Uczeń</th><th>Stan</th><th>${e.typ==="test"?"Test":"Poziom"}</th><th>Wynik</th><th>Ocena</th><th>${e.typ==="test"?"":"💡"}</th><th>Godzina</th><th>Okno</th></tr>
-    ${wiersze.map(x=>`<tr><td><b>${esc(pelne(x.g.n))}</b></td>${x.html}<td>${x.okno}</td></tr>`).join("")||`<tr><td colspan="8" class="mala">Brak uczniów w tej klasie.</td></tr>`}</table></div>
+    ${wiersze.map(x=>`<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td>${x.html}<td>${x.okno}</td></tr>`).join("")||`<tr><td colspan="8" class="mala">Brak uczniów w tej klasie.</td></tr>`}</table></div>
     <p class="mala">🔒 gra w aplikacji z blokadą · 🌐 gra w zwykłej przeglądarce · ⚠ wyjścia z okna gry w ciągu ostatnich 50 minut (najedź, aby zobaczyć godziny). Odświeża się co 15 sekund. ${new Date().toLocaleTimeString("pl-PL")}</p></div>${trudne}</div>`;
   if(!timer)timer=setInterval(()=>{if(krok==="podglad")wczytaj(false)},15000);
 }

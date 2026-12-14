@@ -1,7 +1,7 @@
 {
-  "wersja": 32,
-  "data": "2026-12-14 11:28",
-  "opis": "logowanie imieniem i nazwiskiem z dziennika, pseudonim, lista z dziennika w panelu",
+  "wersja": 33,
+  "data": "2026-12-14 12:39",
+  "opis": "panel w nowym wygladzie, numery z dziennika, notatka na czym skonczylismy",
   "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
   "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",

@@ -6,26 +6,35 @@
 <meta name="robots" content="noindex">
 <title>Panel nauczyciela – Agencja</title>
 <style>
-:root{--tlo:#f4f6fb;--panel:#fff;--tekst:#14213d;--mute:#5b6478;--akc:#fca311;--nav:#14213d;--linia:#e2e6ef;--ok:#15803d;--zle:#b91c1c}
-@media (prefers-color-scheme:dark){:root{--tlo:#0e1628;--panel:#16213e;--tekst:#eef2f8;--mute:#a9b4c8;--linia:#2a3858}}
+:root{--tlo:#f3f5f9;--panel:#fff;--tekst:#0f172a;--mute:#64748b;--akc:#4f46e5;--akc2:#eef2ff;--marka:#f59e0b;--nav:#0f172a;--linia:#e5e7eb;--ok:#15803d;--zle:#b91c1c;--cien:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.05)}
+@media (prefers-color-scheme:dark){:root{--tlo:#0b1120;--panel:#111a2e;--tekst:#e5e9f2;--mute:#94a3b8;--akc:#818cf8;--akc2:#1e2546;--linia:#23304d;--cien:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--tlo);color:var(--tekst);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-header{background:var(--nav);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header b{color:var(--akc);text-transform:uppercase;letter-spacing:.05em}
-main{max-width:1200px;margin:0 auto;padding:16px}
-.karta{background:var(--panel);border:1px solid var(--linia);border-radius:12px;padding:16px;margin:12px 0}
-button,input,select{font:inherit}
-button{cursor:pointer;border-radius:8px;border:1px solid var(--linia);background:var(--panel);color:var(--tekst);padding:.45em .9em}
-.glowny{background:var(--akc);border:0;color:#111;font-weight:700}
-input,select{padding:.45em .6em;border:1px solid var(--linia);border-radius:8px;background:var(--panel);color:var(--tekst)}
+body{margin:0;background:var(--tlo);color:var(--tekst);font:14.5px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{background:var(--nav);color:#fff;padding:0 20px;height:52px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:20}
+header b{color:var(--marka);text-transform:uppercase;letter-spacing:.12em;font-size:.95rem}
+header span:not(#stan){opacity:.85;font-weight:500}
+main{max-width:1500px;margin:0 auto;padding:20px}
+a{color:var(--akc)}
+.karta{background:var(--panel);border:1px solid var(--linia);border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:var(--cien)}
+.karta h2,.karta h3{margin:.1em 0 .6em}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border-radius:9px;border:1px solid var(--linia);background:var(--panel);color:var(--tekst);padding:.45em .95em;transition:background .15s,border-color .15s}
+button:hover{border-color:color-mix(in srgb,var(--akc) 45%,var(--linia))}
+button:disabled{opacity:.55;cursor:default}
+.glowny{background:var(--akc);border-color:var(--akc);color:#fff;font-weight:600}
+.glowny:hover{background:color-mix(in srgb,var(--akc) 88%,#000)}
+input,select,textarea{padding:.45em .65em;border:1px solid var(--linia);border-radius:9px;background:var(--panel);color:var(--tekst)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid color-mix(in srgb,var(--akc) 55%,transparent);outline-offset:1px}
+label{color:var(--mute);font-size:.9em}label select,label input{color:var(--tekst);margin-left:4px}
 .zakladki{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.zakladki button[aria-pressed=true]{background:var(--nav);color:#fff;border-color:var(--nav)}
-.przewin{overflow-x:auto}
+.zakladki button[aria-pressed=true]{background:var(--akc);color:#fff;border-color:var(--akc)}
+.przewin{overflow-x:auto;border:1px solid var(--linia);border-radius:12px;background:var(--panel)}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th,td{padding:.45em .55em;border-bottom:1px solid var(--linia);text-align:left;vertical-align:top;white-space:nowrap}
-th{color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--panel)}
-tr.klik{cursor:pointer}tr.klik:hover td{background:color-mix(in srgb,var(--akc) 12%,transparent)}
-.oc{display:inline-block;min-width:1.6em;text-align:center;font-weight:800;border-radius:6px;padding:0 .3em;background:color-mix(in srgb,var(--akc) 30%,transparent)}
+th,td{padding:.6em .75em;border-bottom:1px solid var(--linia);text-align:left;vertical-align:top;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{color:var(--mute);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:color-mix(in srgb,var(--tlo) 60%,var(--panel));z-index:1}
+tr.klik{cursor:pointer}tr.klik:hover td{background:var(--akc2)}
+.oc{display:inline-block;min-width:1.7em;text-align:center;font-weight:700;border-radius:6px;padding:0 .35em;background:color-mix(in srgb,var(--marka) 28%,transparent)}
 .mute{color:var(--mute);font-size:.85em}
 .blad{color:var(--zle)}
 .haslo{font-family:Consolas,monospace;font-size:1.3rem;font-weight:700;letter-spacing:.12em}
@@ -33,10 +42,28 @@ tr.klik{cursor:pointer}tr.klik:hover td{background:color-mix(in srgb,var(--akc) 
 .szczeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .pasek{height:8px;background:var(--linia);border-radius:4px;overflow:hidden;min-width:80px}
 .pasek i{display:block;height:100%;background:var(--akc)}
+.nrD{display:inline-block;min-width:1.8em;font-weight:700;color:var(--akc);font-variant-numeric:tabular-nums}
+code{background:var(--akc2);padding:0 .3em;border-radius:4px}
+p.blad[style*="font-weight:700"]{background:color-mix(in srgb,var(--zle) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--zle) 25%,transparent);padding:10px 14px;border-radius:10px;font-weight:600!important}
+/* układ: menu boczne + treść */
+.uklad{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+.boczny{position:sticky;top:72px;background:var(--panel);border:1px solid var(--linia);border-radius:14px;padding:12px;box-shadow:var(--cien);display:flex;flex-direction:column;gap:4px}
+.rocz{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--tlo);border-radius:10px;margin-bottom:8px}
+.rocz button{border:0;background:none;padding:.4em;font-weight:600;color:var(--mute)}
+.rocz button[aria-pressed=true]{background:var(--panel);color:var(--tekst);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.navB{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:.55em .75em;border-radius:9px;color:var(--tekst);text-decoration:none;font-weight:500}
+.navB:hover{background:var(--tlo)}
+.navB[aria-pressed=true]{background:var(--akc2);color:var(--akc);font-weight:600}
+.navB .ik{width:1.4em;text-align:center}
+.navB .lic{margin-left:auto;background:var(--zle);color:#fff;border-radius:999px;font-size:.72rem;padding:0 .55em;font-weight:700}
+.boczny hr{border:0;border-top:1px solid var(--linia);margin:8px 4px;width:auto}
+.tytul{margin:2px 0 6px;font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+.tresc-w{min-width:0}
+@media (max-width:900px){.uklad{grid-template-columns:1fr;gap:12px}.boczny{position:static;flex-direction:row;flex-wrap:wrap;padding:8px}.boczny nav{display:contents}.rocz{width:100%;margin-bottom:4px}.navB{width:auto;padding:.4em .65em}.boczny hr{display:none}}
 </style>
 </head>
 <body>
-<header><b>Agencja</b><span>Panel nauczyciela</span><span style="flex:1"></span><span id="stan" class="mute" style="color:#cbd5e1"></span></header>
+<header><b>Agencja</b><span>Panel nauczyciela</span><span style="flex:1"></span><span id="stan" class="mute" style="color:#94a3b8"></span></header>
 <main id="app"></main>
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
@@ -88,8 +115,13 @@ async function wczytaj(){
 function rysuj(){
   const odd=[...new Set(D.gracze.map(g=>g.k))].sort();
   if(filtr&&!odd.includes(filtr)){filtr="";filtrG=""}   // zapamiętany oddział zniknął z listy
-  app.innerHTML=`<div class="zakladki">${Object.keys(window.FABULY).map(r=>`<button data-rocz="${r}" aria-pressed="${rocz===r}">Klasa ${r}</button>`).join("")}<span style="width:14px"></span>${[["uczniowie","Uczniowie"],["zalegle","Zaległości"],["sprawdz","📝 Do sprawdzenia"+(doSprawdzenia().length?` (${doSprawdzenia().length})`:"")],["klasy","Klasy i kody"],["wyniki","Wyniki testów"],["hasla","Hasła do testów"]].map(([k,n])=>`<button data-z="${k}" aria-pressed="${zak===k}">${n}</button>`).join("")}
-  <span style="flex:1"></span><a href="../prowadzenie/${location.search}" target="_blank" rel="noopener" style="align-self:center;margin-right:8px">🎓 Prowadzenie lekcji ↗</a><button data-odsw>⟳ Odśwież</button><button data-wyl>Wyloguj</button></div><div id="tresc"></div>`;
+  const ds=doSprawdzenia().length,MENU=[["uczniowie","👥","Uczniowie"],["zalegle","⏳","Zaległości"],["sprawdz","📝","Do sprawdzenia",ds],["klasy","🏫","Klasy i kody"],["wyniki","📊","Wyniki testów"],["hasla","🔑","Hasła do testów"]];
+  app.innerHTML=`<div class="uklad"><aside class="boczny">
+    <div class="rocz" role="group" aria-label="Rocznik">${Object.keys(window.FABULY).map(r=>`<button data-rocz="${r}" aria-pressed="${rocz===r}">Klasa ${r}</button>`).join("")}</div>
+    <nav>${MENU.map(([k,ik,n,l])=>`<button class="navB" data-z="${k}" aria-pressed="${zak===k}"><span class="ik">${ik}</span>${n}${l?`<span class="lic">${l}</span>`:""}</button>`).join("")}</nav>
+    <hr><a class="navB" href="../prowadzenie/${location.search}" target="_blank" rel="noopener"><span class="ik">🎓</span>Prowadzenie lekcji ↗</a>
+    <button class="navB" data-odsw><span class="ik">⟳</span>Odśwież dane</button><button class="navB" data-wyl><span class="ik">⎋</span>Wyloguj</button></aside>
+    <section class="tresc-w"><h1 class="tytul">${esc((MENU.find(m=>m[0]===zak)||MENU[0])[2])} <span class="mute" style="font-size:.6em;font-weight:500">· klasa ${esc(rocz)}</span></h1><div id="tresc"></div></section></div>`;
   $$("[data-z]").forEach(b=>b.onclick=()=>{zak=b.dataset.z;rysuj()});
   $$("[data-rocz]").forEach(b=>b.onclick=()=>{rocz=b.dataset.rocz;try{localStorage.setItem("agencja-rocznik",rocz)}catch(e){}D=filtruj();filtr="";filtrG="";zapiszFiltry();rysuj()});
   $("[data-odsw]").onclick=wczytaj;
@@ -135,7 +167,7 @@ function ocenaMisji(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return 
 function ocenaT(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p?`${ocenaTestu(p.s,p.m)} (${ocenaTestu(r.s,r.m)})`:ocenaTestu(r.s,r.m)}   // kartkówka po poprawie: pierwsza (liczona)
 function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" style="font-size:.85em">brak imienia i nazwiska</span>`;
   const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;
-  return `<b>${esc(pok)}</b><br><span class="mute" title="Pseudonim – widzą go uczniowie w rankingu">${esc(g.n)}</span>`}
+  return `${g.nr?`<span class="nrD" title="Numer w dzienniku">${g.nr}.</span> `:""}<b>${esc(pok)}</b><br><span class="mute" title="Pseudonim – widzą go uczniowie w rankingu">${esc(g.n)}</span>`}
 function nzHtml(g){if(!g.nz)return "";const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;return `<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(pok)}</span>`}
 function komorka(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
@@ -155,10 +187,10 @@ function uczniowie(t,odd){
   const wG=g=>!filtrG||(filtrG==="-"?!g.g:String(g.g||"")===filtrG);
   const grupyF=[...new Set(D.klasy.filter(k=>k.g&&(!filtr||k.k===filtr)).map(k=>String(k.g)))].sort();
   const nzKlucz=g=>{const t=String(g.nz||"").trim().split(/\s+/);return t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):""};   // „Aleksandra Kowalska” → „Kowalska Aleksandra”
-  const lista=D.gracze.filter(g=>(!filtr||g.k===filtr)&&wG(g)).sort((a,b)=>a.k.localeCompare(b.k)||(kolej==="nazwisko"?(!nzKlucz(a)-!nzKlucz(b))||nzKlucz(a).localeCompare(nzKlucz(b),"pl"):0)||String(a.n).localeCompare(String(b.n),"pl"));
+  const lista=D.gracze.filter(g=>(!filtr||g.k===filtr)&&wG(g)).sort((a,b)=>a.k.localeCompare(b.k)||(kolej==="nazwisko"?(!a.nr-!b.nr)||((a.nr||0)-(b.nr||0))||(!nzKlucz(a)-!nzKlucz(b))||nzKlucz(a).localeCompare(nzKlucz(b),"pl"):0)||String(a.n).localeCompare(String(b.n),"pl"));
   t.innerHTML=`<div class="karta"><p><label>Oddział: <select id="f"><option value="">wszystkie</option>${odd.map(k=>`<option ${k===filtr?"selected":""}>${esc(k)}</option>`).join("")}</select></label>
   <label>Grupa: <select id="fg"><option value="">wszystkie</option>${grupyF.map(x=>`<option value="${esc(x)}" ${x===filtrG?"selected":""}>gr ${esc(x)}</option>`).join("")}<option value="-" ${filtrG==="-"?"selected":""}>bez grupy</option></select></label>
-  <label>Kolejność: <select id="fk"><option value="nazwisko" ${kolej==="nazwisko"?"selected":""}>po nazwisku (jak w dzienniku)</option><option value="imie" ${kolej==="imie"?"selected":""}>po imieniu</option></select></label>
+  <label>Kolejność: <select id="fk"><option value="nazwisko" ${kolej==="nazwisko"?"selected":""}>jak w dzienniku (nr, nazwisko)</option><option value="imie" ${kolej==="imie"?"selected":""}>po imieniu</option></select></label>
   <button id="csv">⬇ Pobierz CSV (Excel)</button> <button id="dzien">📋 Lista z dziennika</button> <span class="mute">${lista.length} uczniów · kliknij wiersz, aby zobaczyć szczegóły</span></p>
   ${(()=>{const kl=t=>String(t||"").toLowerCase().replace(/[^a-z0-9ąćęłńóśźżäöüé]/g,""),gr={};lista.forEach(g=>{const k=g.k+"|"+kl(g.n);(gr[k]=gr[k]||[]).push(g)});
     const zgodne=x=>x.some((a,i)=>x.some((b,j)=>j>i&&(!a.g||!b.g||String(a.g)===String(b.g))));   // ta sama grupa albo któreś bez grupy
@@ -226,14 +258,15 @@ function parsujDziennik(txt){
     l=l.trim();if(!l)return;
     const h=l.match(/^(?:klasa\s*)?([1-4])\s*([a-zA-Z])\s*(?:gr(?:upa)?\.?\s*)?(\d)?\s*:?\s*$/i);
     if(h){k=h[1]+h[2].toUpperCase();g=h[3]||"";return}
+    const mNr=l.match(/^(\d+)[.)]?\s+/),nr=mNr?+mNr[1]:0;
     const w=l.replace(/^\d+[.)]?\s+/,"").replace(/^[1-4][a-z]{1,3}\s+/i,"").split(/\s+/).filter(x=>x&&!/^\d+$/.test(x));
-    if(k&&w.length>=2)out.push({k,g,nazw:w[0],imie:w[1],nz:w[1]+" "+w[0]});
+    if(k&&w.length>=2)out.push({k,g,nr,nazw:w[0],imie:w[1],nz:w[1]+" "+w[0]});
   });
   return out;
 }
 function ocenaDopas(gr,e){
   if(gr.nz){const t=String(gr.nz).split(/\s+/).map(bezPl);if(t.includes(bezPl(e.nazw))&&t.includes(bezPl(e.imie)))return 3}
-  const sl=String(gr.n||"").replace(/([a-ząćęłńóśźż])([A-ZĄĆĘŁŃÓŚŹŻ])/g,"$1 $2").split(/[\s._,\-]+/).map(bezPl).filter(Boolean);
+  const sl=String(gr.n||"").replace(/\([^)]*\)/g," ").replace(/([a-ząćęłńóśźż])([A-ZĄĆĘŁŃÓŚŹŻ])/g,"$1 $2").split(/[\s._,\-]+/).map(bezPl).filter(Boolean);
   if(!sl.length)return 0;
   const im=bezPl(e.imie),na=bezPl(e.nazw);
   const imOk=x=>x===im||(ZDROBN[x]||[]).includes(im)||(x.length>=3&&im.startsWith(x));
@@ -258,7 +291,7 @@ function listaDziennika(){
     if(!L.length){$("#dzSt").textContent="Nie rozpoznano listy – sprawdź wiersze z klasą (np. 1C 1).";return}
     if(!confirm(`Zapisać w arkuszu listę ${L.length} uczniów (klasy: ${kl.join(", ")})?\nNowe konta w tych klasach da się założyć tylko imieniem i nazwiskiem z tej listy.`))return;
     $("#dzSt").textContent="Zapisuję…";
-    const r=await akcja("ustawDziennik",{lista:JSON.stringify(L.map(e=>({k:e.k,g:e.g,nazw:e.nazw,imie:e.imie})))},null);
+    const r=await akcja("ustawDziennik",{lista:JSON.stringify(L.map(e=>({k:e.k,g:e.g,nr:e.nr,nazw:e.nazw,imie:e.imie})))},null);
     $("#dzSt").textContent=r?`✔ Zapisano listę (${L.length} uczniów). Blokada działa w klasach: ${kl.join(", ")}.`:"Nie udało się (zaktualizuj skrypt w arkuszu).";
   };
   $("#dzDop").onclick=()=>{
