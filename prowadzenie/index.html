@@ -101,6 +101,7 @@ const klucz=k=>k.k+"|"+(k.g||"");
 const etyk=k=>k.k+(k.g?" gr "+k.g:"");
 const wGrupie=(g,k)=>g.k===k.k&&String(g.g||"")===String(k.g||"");
 const K=()=>D&&D.klasy.find(k=>klucz(k)===klasa);
+const pelne=n=>{const k=(K()||{}).k,g=((D&&D.gracze)||[]).find(x=>String(x.n).toLowerCase()===String(n).toLowerCase()&&(!k||x.k===k));return g&&g.nz?g.nz:n};   // pełne imię i nazwisko zamiast pseudonimu (tylko nauczyciel)
 const motyw=()=>{const k=K();return k&&F.motywy[k.m]?k.m:"det"};
 const M=()=>F.motywy[motyw()];
 const tok=t=>String(t).replace(/\{(\w+)\}/g,(w,k)=>M()[k]!=null?M()[k]:w);
@@ -291,7 +292,7 @@ function burzaRysuj(){
   if(b.faza==="zapisy"){
     w.innerHTML=`<div class="ekran duzy">${glowa}
       <div class="liczniki"><div><b>${u.length}</b>uczniów dołączyło</div></div>
-      <p class="bz-chipy">${u.map(([,x])=>`<span>${esc(x.n)}</span>`).join("")||`<span class="mala" style="background:none">Czekamy… Okno ćwiczenia pojawi się w grze w ciągu ok. 10 sekund (uczeń musi być zalogowany).</span>`}</p>
+      <p class="bz-chipy">${u.map(([,x])=>`<span>${esc(pelne(x.n))}</span>`).join("")||`<span class="mala" style="background:none">Czekamy… Okno ćwiczenia pojawi się w grze w ciągu ok. 10 sekund (uczeń musi być zalogowany).</span>`}</p>
       <p><button class="glowny" id="bzLosuj" ${u.length?"":"disabled"}>🎲 Losuj drużyny</button> ${anuluj}</p>
       <p class="mala">Spóźnieni uczniowie dołączą sami do najmniejszej drużyny.</p></div>`;
     $("#bzLosuj").onclick=ev=>bzOp("losuj",{},ev.target);
@@ -300,9 +301,9 @@ function burzaRysuj(){
     w.innerHTML=`<div class="ekran"><div class="ostrz">⚠ Ten ekran zawiera imiona uczniów – wyłącz demonstrację Veyon.</div>${glowa}
       <div class="bz-tablica">${DRZ.map((dr,d)=>{const czl=u.filter(([,x])=>x.d===d),gr=BU().grupuj(wi.filter(x=>x.d===d));
         return `<div class="bz-kol" style="--dr:${dr.k}"><h3>${dr.n}</h3><div>Kategoria: <b>${esc(b.kat[d])}</b></div>
-          <p>Lider: ${czl.length?`<select data-lider="${d}">${czl.map(([l,x])=>`<option value="${esc(l)}" ${b.dr[d].l===l?"selected":""}>${esc(x.n)}</option>`).join("")}</select>`:"<span class='mala'>brak uczniów</span>"}</p>
+          <p>Lider: ${czl.length?`<select data-lider="${d}">${czl.map(([l,x])=>`<option value="${esc(l)}" ${b.dr[d].l===l?"selected":""}>${esc(pelne(x.n))}</option>`).join("")}</select>`:"<span class='mala'>brak uczniów</span>"}</p>
           <p>${b.dr[d].ok?`<span class="st-ok">✔ lider oddał</span>`:`<span class="st-tr">⏳ zbierają</span>`} · pomysłów: <b>${gr.length}</b></p>
-          <ul>${czl.map(([l,x])=>`<li>${esc(x.n)}${l===b.dr[d].l?" ⭐":""} <span class="mala">– wpisów: ${b.w.filter(z=>z.a===l).length}</span></li>`).join("")}</ul></div>`}).join("")}</div>
+          <ul>${czl.map(([l,x])=>`<li>${esc(pelne(x.n))}${l===b.dr[d].l?" ⭐":""} <span class="mala">– wpisów: ${b.w.filter(z=>z.a===l).length}</span></li>`).join("")}</ul></div>`}).join("")}</div>
       <details id="bzDet" ${bzDet?"open":""} class="karta"><summary>Podgląd pomysłów z autorami (najedź na pomysł) – nie pokazuj w demonstracji Veyon przed omówieniem</summary>${BU().tablica(wi,b.kat,true)}</details>
       <p><button class="glowny" id="bzWyniki">📊 Pokaż wyniki wszystkim ▸</button> ${anuluj}</p></div>`;
     $$("[data-lider]",w).forEach(s=>s.onchange=()=>{s.blur();bzOp("lider",{d:+s.dataset.lider,l:s.value})});
@@ -359,12 +360,12 @@ function rysujTest(){
         <p><button class="glowny" id="tsStart">🚨 Uruchom teraz dla ${esc(etyk(k))}</button></p></div>`}
     <div class="karta"><h3>Wyniki</h3><table class="tabela"><tr><th>Uczeń</th><th>Zaczął</th><th>Wynik</th><th>Ocena</th><th>Do sprawdzenia</th><th>Okno</th></tr>
       ${uczniowie.map(x=>{const r=wyn(x),u=t&&(t.u||{})[String(x.g.n).toLowerCase()];
-        return `<tr><td><b>${esc(x.g.n)}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
+        return `<tr><td><b>${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
           <td>${r?`<span class="oc">${r.proby&&r.proby.length>1?ocenaTestu(r.proby[0].s,r.proby[0].m)+" ("+ocenaTestu(r.s,r.m)+")":ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
     ${bez.length?`<div class="karta"><h3>Zaległości – uruchom dla jednego ucznia</h3><p class="mala">Dla ucznia, który był nieobecny: kliknij, gdy siedzi już przy komputerze. Test pojawi mu się w ciągu ok. 10 sekund.</p>
-      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(n)} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}
+      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(pelne(n))} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}
     ${zrobili.length?`<div class="karta"><h3>Poprawa – uruchom dla jednego ucznia</h3><p class="mala">Uczeń dostaje drugą grupę (A↔B), liczy się lepszy z dwóch wyników. W Panelu ocena: „pierwsza (liczona)”, np. 2 (4).</p>
-      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(n)} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(n)} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
+      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(pelne(n))} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(n)} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
   const st=$("#tsStart");if(st)st.onclick=ev=>tsOp("start",{etap:e.id,testy:e.gra.testy,czas:+$("#tsCzas").value||e.gra.czas,nazwa:tytul(e)},ev.target);
   const sp=$("#tsStop");if(sp)sp.onclick=ev=>tsOp("stop",{},ev.target);
   const wz=$("#tsWznow");if(wz)wz.onclick=ev=>tsOp("wznow",{},ev.target);
@@ -597,7 +598,7 @@ function podglad(){
     ${odIdx(k)<etapI||!k||!k.od&&false?"":""}
     <div class="liczniki"><div><b>${ile}/${uczniowie.length}</b>${e.typ==="test"?"napisało":"ukończyło"}</div>${e.typ==="misja"?`<div><b>${trw}</b>w trakcie</div>`:""}<div><b>${uczniowie.length-ile-trw}</b>nie zaczęło</div>${wiersze.some(x=>x.poza)?`<div><b class="blad">${wiersze.filter(x=>x.poza).length}</b>wychodziło z okna</div>`:""}</div>
     <div class="karta"><div class="przewin" style="overflow-x:auto"><table class="tabela"><tr><th>Uczeń</th><th>Stan</th><th>${e.typ==="test"?"Test":"Poziom"}</th><th>Wynik</th><th>Ocena</th><th>${e.typ==="test"?"":"💡"}</th><th>Godzina</th><th>Okno</th></tr>
-    ${wiersze.map(x=>`<tr><td><b>${esc(x.g.n)}</b></td>${x.html}<td>${x.okno}</td></tr>`).join("")||`<tr><td colspan="8" class="mala">Brak uczniów w tej klasie.</td></tr>`}</table></div>
+    ${wiersze.map(x=>`<tr><td><b>${esc(pelne(x.g.n))}</b></td>${x.html}<td>${x.okno}</td></tr>`).join("")||`<tr><td colspan="8" class="mala">Brak uczniów w tej klasie.</td></tr>`}</table></div>
     <p class="mala">🔒 gra w aplikacji z blokadą · 🌐 gra w zwykłej przeglądarce · ⚠ wyjścia z okna gry w ciągu ostatnich 50 minut (najedź, aby zobaczyć godziny). Odświeża się co 15 sekund. ${new Date().toLocaleTimeString("pl-PL")}</p></div>${trudne}</div>`;
   if(!timer)timer=setInterval(()=>{if(krok==="podglad")wczytaj(false)},15000);
 }
@@ -621,7 +622,7 @@ function koniec(){
   const stopien=xp=>{let i=0;F.progi.forEach((p,j)=>{if(xp>=p)i=j});return M().stopnie[i]};
   w.innerHTML=`<div class="ekran duzy"><div class="temat">${esc(e.lekcja||"")}</div><h1>Ranking klasy ${esc(kk?kk.k:"")}</h1>
     <div class="ranking-duzy misjaInfo" style="max-width:900px">
-    <table class="tabela"><tr><th>#</th><th>Agent</th><th>Stopień</th><th>XP</th></tr>${top.map((g,i)=>`<tr><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${esc(g.n)}</td><td>${esc(stopien(+g.xp||0))}</td><td>${+g.xp||0}</td></tr>`).join("")||`<tr><td colspan="4" class="mala">Brak wyników.</td></tr>`}</table></div></div>`;
+    <table class="tabela"><tr><th>#</th><th>Agent</th><th>Stopień</th><th>XP</th></tr>${top.map((g,i)=>`<tr><td>${i<3?["🥇","🥈","🥉"][i]:i+1}</td><td>${esc(pelne(g.n))}</td><td>${esc(stopien(+g.xp||0))}</td><td>${+g.xp||0}</td></tr>`).join("")||`<tr><td colspan="4" class="mala">Brak wyników.</td></tr>`}</table></div></div>`;
 }
 
 haslo?wczytaj(true):logowanie();

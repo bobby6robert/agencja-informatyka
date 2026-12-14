@@ -141,10 +141,11 @@
   /* Pełne imię i nazwisko – trafia tylko do arkusza (kolumna J karty Gracze) i do Panelu nauczyciela.
      Nie zapisujemy go w S (stan idzie do Postęp (JSON)). Konta sprzed tej zmiany dostają jednorazowe pytanie. */
   const nazwisko = { nz: "" };   // okienko wraca przy każdym zapisie, dopóki skrypt nie potwierdzi nazwiska
-  function zapytajNazwisko() {
+  function zapytajNazwisko(zle) {
     if (nazwisko.nz || $(".nak-nz") || !S.gracz || S.lokalny || S.nauczyciel) return;
-    const o = okno(`<form><h2>Jedno pytanie od nauczyciela</h2><p>Podaj pełne imię i nazwisko. Widzi je tylko nauczyciel – nie pojawi się w rankingu ani w grze.
-      <b>Bez tego nie można grać dalej.</b></p>
+    const o = okno(`<form><h2>Jedno pytanie od nauczyciela</h2><p>Podaj imię i nazwisko <b>dokładnie jak w dzienniku</b>. Widzi je tylko nauczyciel.
+      Twoja dotychczasowa nazwa <b>${esc(S.gracz.n)}</b> zostaje Twoim pseudonimem w rankingu. Następnym razem logujesz się imieniem i nazwiskiem.
+      <b>Bez tego nie można grać dalej.</b></p>${zle ? `<p class="blad">Tego imienia i nazwiska nie ma na liście Twojej klasy (albo ma je już inne konto). Sprawdź pisownię.</p>` : ""}
       <p><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required style="width:100%"></p><p class="blad" aria-live="polite"></p>
       <p><button class="glowny" type="submit">Zapisz ▸</button></p></form>`, "nak-nz");
     const f = $("form", o); setTimeout(() => f.nz.focus(), 50);
@@ -163,7 +164,7 @@
     if (!S.gracz || S.lokalny) return;
     try {
       const r = await api("zapisz", Object.assign({ n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, rev: S.rev || 0, xp: S.xp, ile: ukonczone(), stan: JSON.stringify(S) }, nazwisko.nz ? { nz: nazwisko.nz } : {}));
-      if (r && r.ok) { nazwisko.nz = ""; if (r.bezNz) zapytajNazwisko(); return ustawChmure("ok"); }
+      if (r && r.ok) { nazwisko.nz = ""; if (r.bezNz) zapytajNazwisko(r.zle); return ustawChmure("ok"); }
       if (r && r.e === "rev" && r.stan) {   // nauczyciel zmienił coś w panelu – przyjmij wersję z chmury
         const g = S.gracz, prefs = { motyw: S.motyw, dzwiek: S.dzwiek, klasa: S.klasa, wybralMotyw: S.wybralMotyw, komWidziany: S.komWidziany, widzialStart: S.widzialStart };
         try { S = Object.assign(NOWY(), JSON.parse(r.stan), prefs, { gracz: g, rev: r.rev }); } catch (e) {}
@@ -320,8 +321,8 @@
     box.innerHTML = `<form class="karta login" autocomplete="off">
       <h2>Logowanie</h2>
       <div class="lekcja-teraz"></div>
-      <label>Imię i pierwsza litera nazwiska<input name="n" maxlength="16" placeholder="np. Ola K." required></label>
-      <label>Pełne imię i nazwisko <small>(widzi tylko nauczyciel)</small><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required></label>
+      <label>Imię i nazwisko <small>(jak w dzienniku – widzi tylko nauczyciel)</small><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required></label>
+      <label>Pseudonim <small>(widzą go inni w rankingu; masz już konto – możesz zostawić puste)</small><input name="n" maxlength="16" placeholder="np. Ola K."></label>
       <label class="pole-kod">Kod klasy (poda nauczyciel)<input name="kod" maxlength="12" placeholder="np. 1A-XXXX" required style="text-transform:uppercase"></label>
       <label>PIN – 4 cyfry. Zapamiętaj go!<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required type="password"></label>
       <p class="mala">Ten sam formularz służy do logowania na innym komputerze lub telefonie. Postęp zapisuje się w chmurze nauczyciela.</p>
@@ -347,13 +348,18 @@
     };
     f.onsubmit = async (e) => {
       e.preventDefault();
-      const n = f.n.value.trim().replace(/[<>&"]/g, "").slice(0, 16), kod = f.kod.value.trim().toUpperCase(), pin = f.pin.value.trim();
-      if (n.length < 2) return (bl.textContent = "Wpisz imię i pierwszą literę nazwiska.");
-      if (!/^\d{4}$/.test(pin)) return (bl.textContent = "PIN to dokładnie 4 cyfry.");
+      let n = f.n.value.trim().replace(/[<>&"]/g, "").slice(0, 16);
+      const kod = f.kod.value.trim().toUpperCase(), pin = f.pin.value.trim();
       const nz = f.nz.value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
-      if (nz.length < 3 || !nz.includes(" ")) return (bl.textContent = "Wpisz pełne imię i nazwisko (widzi je tylko nauczyciel).");
+      if (nz.length < 3 || !nz.includes(" ")) return (bl.textContent = "Wpisz imię i nazwisko jak w dzienniku (widzi je tylko nauczyciel).");
+      if (!/^\d{4}$/.test(pin)) return (bl.textContent = "PIN to dokładnie 4 cyfry.");
       bl.textContent = "Łączę z centralą…";
       try {
+        const kt = await api("ktoTo", !kod && teraz ? { nz, teraz: 1, kl: F.klasa } : { nz, kod });
+        if (kt && kt.ok && kt.n) { n = kt.n; f.n.value = kt.n; }   // konto już ma to imię i nazwisko – pseudonim z arkusza
+        else if (kt && !kt.ok && kt.e === "dziennik") return (bl.textContent = "Nie ma Cię na liście klasy z dziennika. Wpisz imię i nazwisko dokładnie jak w dzienniku albo zapytaj nauczyciela.");
+        else if (kt && !kt.ok && kt.e === "kod") return (bl.textContent = "Nieznany kod klasy. Sprawdź go u nauczyciela.");
+        if (n.length < 2) return (bl.textContent = "Pierwsze logowanie: wymyśl pseudonim do rankingu. Masz już konto? Wpisz nazwę, której używałeś dotąd.");
         const h = await sha("agencja|" + n.toLowerCase() + "|" + pin);
         const r = await api("login", !kod && teraz ? { n, h, nz, teraz: 1, kl: F.klasa } : { n, kod, h, nz });
         if (!r.ok && r.e === "podobne") {   // w klasie jest już konto z tym imieniem zapisanym inaczej (np. „Bartek Z” i „BartekZ”)
@@ -363,7 +369,7 @@
           f.pin.focus(); return;
         }
         if (!r.ok) {
-          bl.textContent = { kod: "Nieznany kod klasy. Sprawdź go u nauczyciela.", pin: "Zły PIN dla tej osoby w tej klasie.", blokada: "Za dużo prób. Odczekaj 10 minut.", nick: "Nieprawidłowe imię.", grupa: "To kod całej klasy. Wpisz kod swojej grupy – poda go nauczyciel.", brakLekcji: "Lekcja już się skończyła. Wpisz kod klasy od nauczyciela.", zajety: "Centrala jest zajęta. Spróbuj ponownie za chwilę." }[r.e] || "Nie udało się zalogować.";
+          bl.textContent = { dziennik: "Nie ma Cię na liście klasy z dziennika. Wpisz imię i nazwisko dokładnie jak w dzienniku.", zajete: "To imię i nazwisko ma już konto w tej klasie. Wpisz jego pseudonim albo zapytaj nauczyciela.", kod: "Nieznany kod klasy. Sprawdź go u nauczyciela.", pin: "Zły PIN dla tej osoby w tej klasie.", blokada: "Za dużo prób. Odczekaj 10 minut.", nick: "Nieprawidłowe imię.", grupa: "To kod całej klasy. Wpisz kod swojej grupy – poda go nauczyciel.", brakLekcji: "Lekcja już się skończyła. Wpisz kod klasy od nauczyciela.", zajety: "Centrala jest zajęta. Spróbuj ponownie za chwilę." }[r.e] || "Nie udało się zalogować.";
           return;
         }
         if (S.nauczyciel) S = NOWY();   // po trybie nauczyciela uczeń zaczyna od czystego stanu

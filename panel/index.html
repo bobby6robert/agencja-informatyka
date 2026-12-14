@@ -133,6 +133,9 @@ function ocenaTestu(sk,mx){const p=Math.round((+sk||0)/(+mx||1)*100);for(const [
 function poza(e,s){const n=(s.alarmy||[]).filter(a=>a.id===e.id).length;return n?` <span class="blad" title="Wyjścia z okna gry w czasie tego etapu (na lekcji)">⚠${n}</span>`:""}
 function ocenaMisji(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p&&p.ocena!=null?`${p.ocena} (${r.ocena})`:String(r.ocena)}   // po poprawie: pierwsza (najlepsza), np. 4 (5)
 function ocenaT(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p?`${ocenaTestu(p.s,p.m)} (${ocenaTestu(r.s,r.m)})`:ocenaTestu(r.s,r.m)}   // kartkówka po poprawie: pierwsza (liczona)
+function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" style="font-size:.85em">brak imienia i nazwiska</span>`;
+  const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;
+  return `<b>${esc(pok)}</b><br><span class="mute" title="Pseudonim – widzą go uczniowie w rankingu">${esc(g.n)}</span>`}
 function nzHtml(g){if(!g.nz)return "";const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;return `<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(pok)}</span>`}
 function komorka(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
@@ -156,7 +159,7 @@ function uczniowie(t,odd){
   t.innerHTML=`<div class="karta"><p><label>Oddział: <select id="f"><option value="">wszystkie</option>${odd.map(k=>`<option ${k===filtr?"selected":""}>${esc(k)}</option>`).join("")}</select></label>
   <label>Grupa: <select id="fg"><option value="">wszystkie</option>${grupyF.map(x=>`<option value="${esc(x)}" ${x===filtrG?"selected":""}>gr ${esc(x)}</option>`).join("")}<option value="-" ${filtrG==="-"?"selected":""}>bez grupy</option></select></label>
   <label>Kolejność: <select id="fk"><option value="nazwisko" ${kolej==="nazwisko"?"selected":""}>po nazwisku (jak w dzienniku)</option><option value="imie" ${kolej==="imie"?"selected":""}>po imieniu</option></select></label>
-  <button id="csv">⬇ Pobierz CSV (Excel)</button> <span class="mute">${lista.length} uczniów · kliknij wiersz, aby zobaczyć szczegóły</span></p>
+  <button id="csv">⬇ Pobierz CSV (Excel)</button> <button id="dzien">📋 Lista z dziennika</button> <span class="mute">${lista.length} uczniów · kliknij wiersz, aby zobaczyć szczegóły</span></p>
   ${(()=>{const kl=t=>String(t||"").toLowerCase().replace(/[^a-z0-9ąćęłńóśźżäöüé]/g,""),gr={};lista.forEach(g=>{const k=g.k+"|"+kl(g.n);(gr[k]=gr[k]||[]).push(g)});
     const zgodne=x=>x.some((a,i)=>x.some((b,j)=>j>i&&(!a.g||!b.g||String(a.g)===String(b.g))));   // ta sama grupa albo któreś bez grupy
     const pary=Object.values(gr).filter(x=>x.length>1&&zgodne(x));return pary.length?`<p class="blad" style="font-weight:700">⚠ Podwójne konta (to samo imię zapisane inaczej): ${pary.map(x=>x.map(g=>`„${esc(g.n)}” ${esc(g.k)}${g.g?" gr "+esc(g.g):""} (${+g.xp||0} XP)`).join(" / ")).join("; ")}.
@@ -165,7 +168,7 @@ function uczniowie(t,odd){
   <div id="autoBox"></div>
   <p class="mute">Ocena przy misji to propozycja wg poziomu (Rekrut do 4, Agent do 5, Elita do 6); po poprawie widać „pierwsza (najlepsza)”, np. 4 (5). Pod imieniem – pełne imię i nazwisko (podaje uczeń przy logowaniu, widzisz tylko Ty). Kartkówka i sprawdzian wg skali szkolnej. 💡 = liczba podpowiedzi.</p>
   <div class="przewin"><table><tr><th>Uczeń</th><th>Oddział</th><th>Grupa</th><th>XP</th><th>Stopień</th>${F.etapy.map(e=>`<th>${esc(e.tytul.det)}</th>`).join("")}<th>Ostatnio</th></tr>
-  ${lista.map((g,i)=>{const s=stanUcznia(g);return `<tr class="klik" data-i="${D.gracze.indexOf(g)}"><td><b>${esc(g.n)}</b>${nzHtml(g)}</td><td>${esc(g.k)}</td><td>${(()=>{const gr=[...new Set(D.klasy.filter(k=>k.k===g.k&&k.g).map(k=>k.g))].sort();return gr.length?`<select data-grupa="${D.gracze.indexOf(g)}" title="Grupa ucznia" style="${g.g?"":"border-color:var(--zle);color:var(--zle)"}"><option value="" ${g.g?"":"selected"}>brak!</option>${gr.map(x=>`<option ${x===String(g.g||"")?"selected":""}>${esc(x)}</option>`).join("")}</select>`:esc(g.g||"–")})()}</td><td>${+g.xp||0}</td><td>${esc(stopien(+g.xp||0))}</td>${F.etapy.map(e=>`<td>${komorka(e,s)}</td>`).join("")}<td class="mute">${data(g.ost)}</td></tr>`}).join("")}
+  ${lista.map((g,i)=>{const s=stanUcznia(g);return `<tr class="klik" data-i="${D.gracze.indexOf(g)}"><td>${nazwaHtml(g)}</td><td>${esc(g.k)}</td><td>${(()=>{const gr=[...new Set(D.klasy.filter(k=>k.k===g.k&&k.g).map(k=>k.g))].sort();return gr.length?`<select data-grupa="${D.gracze.indexOf(g)}" title="Grupa ucznia" style="${g.g?"":"border-color:var(--zle);color:var(--zle)"}"><option value="" ${g.g?"":"selected"}>brak!</option>${gr.map(x=>`<option ${x===String(g.g||"")?"selected":""}>${esc(x)}</option>`).join("")}</select>`:esc(g.g||"–")})()}</td><td>${+g.xp||0}</td><td>${esc(stopien(+g.xp||0))}</td>${F.etapy.map(e=>`<td>${komorka(e,s)}</td>`).join("")}<td class="mute">${data(g.ost)}</td></tr>`}).join("")}
   </table></div></div><div id="szczeg"></div>`;
   $("#f").onchange=e=>{filtr=e.target.value;filtrG="";zapiszFiltry();rysuj()};
   $("#fg").onchange=e=>{filtrG=e.target.value;zapiszFiltry();rysuj()};
@@ -176,6 +179,7 @@ function uczniowie(t,odd){
       kb.disabled=true;if(await akcja("ocenOtwarte",{n:g.n,k:g.k,etap:kb.dataset.kara,cofnijKare:true,pkt:{}}))await wczytaj();return}
     szczegoly(D.gracze[+r.dataset.i])});
   const ag=$("#autoGr",t);if(ag)ag.onclick=()=>autoGrupy(lista);
+  $("#dzien",t).onclick=()=>listaDziennika();
   $$("[data-grupa]",t).forEach(sel=>{sel.onclick=e=>e.stopPropagation();sel.onchange=async()=>{const g=D.gracze[+sel.dataset.grupa];
     if(await akcja("ustawGrupe",{n:g.n,k:g.k,g:sel.value},null)){g.g=sel.value;sel.style.cssText=sel.value?"":"border-color:var(--zle);color:var(--zle)"}else{alert("Nie udało się zapisać grupy (zaktualizuj skrypt w arkuszu albo spróbuj ponownie).");sel.value=g.g||""}}});
   $("#csv").onclick=()=>{
@@ -209,6 +213,89 @@ function nadmiarowe(s,kl){   // etapy zrobione ponad odblokowanie grupy
   if(!kl||!kl.od)return [];
   const oi=F.etapy.findIndex(e=>e.id===kl.od);
   return F.etapy.filter((e,i)=>i>oi&&(e.typ==="test"?(s.testy||{})[e.id]:(s.misje||{})[e.id]));
+}
+// Lista z dziennika: wklejone listy klas/grup → grupa i pełne imię i nazwisko dla kont z gry
+const bezPl=t=>String(t||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const ZDROBN={bartek:["bartosz","bartlomiej"],kuba:["jakub"],wojtek:["wojciech"],maks:["maksymilian"],max:["maksymilian"],ola:["aleksandra"],zosia:["zofia"],
+  szymek:["szymon"],franek:["franciszek"],kasia:["katarzyna"],madzia:["magdalena"],ula:["urszula"],tosia:["antonina"],adi:["adrian","adrianna"],natka:["natalia"],
+  nikola:["nikodem"],mati:["mateusz"],mateo:["mateusz"],dawidek:["dawid"],wiki:["wiktoria","wiktor"],ania:["anna"],kinia:["kinga"],karo:["karolina"],
+  daniel:["daniel"],kacperek:["kacper"],michu:["michal"],filipek:["filip"],olek:["aleksander"],tomek:["tomasz"],piotrek:["piotr"],jasiek:["jan"],jas:["jan"]};
+function parsujDziennik(txt){
+  const out=[];let k="",g="";
+  String(txt||"").split(/\r?\n/).forEach(l=>{
+    l=l.trim();if(!l)return;
+    const h=l.match(/^(?:klasa\s*)?([1-4])\s*([a-zA-Z])\s*(?:gr(?:upa)?\.?\s*)?(\d)?\s*:?\s*$/i);
+    if(h){k=h[1]+h[2].toUpperCase();g=h[3]||"";return}
+    const w=l.replace(/^\d+[.)]?\s+/,"").replace(/^[1-4][a-z]{1,3}\s+/i,"").split(/\s+/).filter(x=>x&&!/^\d+$/.test(x));
+    if(k&&w.length>=2)out.push({k,g,nazw:w[0],imie:w[1],nz:w[1]+" "+w[0]});
+  });
+  return out;
+}
+function ocenaDopas(gr,e){
+  if(gr.nz){const t=String(gr.nz).split(/\s+/).map(bezPl);if(t.includes(bezPl(e.nazw))&&t.includes(bezPl(e.imie)))return 3}
+  const sl=String(gr.n||"").replace(/([a-ząćęłńóśźż])([A-ZĄĆĘŁŃÓŚŹŻ])/g,"$1 $2").split(/[\s._,\-]+/).map(bezPl).filter(Boolean);
+  if(!sl.length)return 0;
+  const im=bezPl(e.imie),na=bezPl(e.nazw);
+  const imOk=x=>x===im||(ZDROBN[x]||[]).includes(im)||(x.length>=3&&im.startsWith(x));
+  let best=0;
+  [[sl[0],sl.slice(1).join("")],[sl[sl.length-1],sl.slice(0,-1).join("")]].forEach(([a,r])=>{
+    if(!imOk(a))return;
+    if(!r)best=Math.max(best,1);else if(na.startsWith(r)||r.startsWith(na))best=Math.max(best,2);
+  });
+  if(!best&&sl.length===1&&na.startsWith(sl[0])&&sl[0].length>=4)best=1;   // samo nazwisko
+  return best;
+}
+function listaDziennika(){
+  const box=$("#autoBox");
+  box.innerHTML=`<div class="karta"><h3>📋 Lista z dziennika – grupy oraz imiona i nazwiska</h3>
+    <p class="mute">Wklej listy z dziennika. Nad każdą listą wiersz z klasą i grupą, np. <code>1C 1</code> albo <code>2A 2</code>, pod nim po jednym uczniu w wierszu: <code>Nazwisko Imię</code> (numer, oddział i drugie imię mogą zostać). Lista zostaje tylko w tej przeglądarce.</p>
+    <textarea id="dzT" rows="10" style="width:100%;font:inherit">${esc(localStorage.getItem("dzienLista")||"")}</textarea>
+    <p><button class="glowny" id="dzDop">Dopasuj konta</button> <button id="dzArk">🔒 Zapisz listę w arkuszu (blokada)</button> <button id="dzAnul">Zamknij</button> <span class="mute" id="dzSt"></span></p><div id="dzW"></div></div>`;
+  $("#dzAnul").onclick=()=>{box.innerHTML=""};
+  $("#dzArk").onclick=async()=>{
+    const txt=$("#dzT").value;localStorage.setItem("dzienLista",txt);
+    const L=parsujDziennik(txt),kl=[...new Set(L.map(e=>e.k))];
+    if(!L.length){$("#dzSt").textContent="Nie rozpoznano listy – sprawdź wiersze z klasą (np. 1C 1).";return}
+    if(!confirm(`Zapisać w arkuszu listę ${L.length} uczniów (klasy: ${kl.join(", ")})?\nNowe konta w tych klasach da się założyć tylko imieniem i nazwiskiem z tej listy.`))return;
+    $("#dzSt").textContent="Zapisuję…";
+    const r=await akcja("ustawDziennik",{lista:JSON.stringify(L.map(e=>({k:e.k,g:e.g,nazw:e.nazw,imie:e.imie})))},null);
+    $("#dzSt").textContent=r?`✔ Zapisano listę (${L.length} uczniów). Blokada działa w klasach: ${kl.join(", ")}.`:"Nie udało się (zaktualizuj skrypt w arkuszu).";
+  };
+  $("#dzDop").onclick=()=>{
+    const txt=$("#dzT").value;localStorage.setItem("dzienLista",txt);
+    const L=parsujDziennik(txt),klasy=[...new Set(L.map(e=>e.k))];
+    if(!L.length){$("#dzSt").textContent="Nie rozpoznano listy – sprawdź wiersze z klasą (np. 1C 1).";return}
+    const gr=D0.gracze.filter(g=>klasy.includes(g.k)).sort((a,b)=>a.k.localeCompare(b.k)||String(a.n).localeCompare(String(b.n),"pl"));
+    const wiersze=gr.map(g=>{const c=L.map((e,i)=>({i,s:e.k===g.k?ocenaDopas(g,e):0})).filter(x=>x.s>0),m=Math.max(0,...c.map(x=>x.s)),naj=c.filter(x=>x.s===m);
+      return {g,wyb:naj.length===1?naj[0].i:-1,ile:naj.length}});
+    const uzyte=new Set(wiersze.filter(w=>w.wyb>=0).map(w=>w.wyb));
+    const opcje=(k,wyb)=>`<option value="-1">– pomiń –</option>`+L.map((e,i)=>e.k===k?`<option value="${i}" ${i===wyb?"selected":""}>${esc(e.nazw+" "+e.imie)}${e.g?" (gr "+esc(e.g)+")":""}</option>`:"").join("");
+    const bezKonta=L.filter((e,i)=>!uzyte.has(i));
+    $("#dzW").innerHTML=`<div class="przewin"><table><tr><th>Konto w grze</th><th>Teraz</th><th>Uczeń z dziennika</th><th>Zmiana</th></tr>
+      ${wiersze.map((w,r)=>`<tr data-r="${r}"><td><b>${esc(w.g.n)}</b> <span class="mute">${esc(w.g.k)}</span></td>
+        <td class="mute">${w.g.g?"gr "+esc(w.g.g):"bez grupy"}${w.g.nz?"<br>"+esc(w.g.nz):""}</td>
+        <td><select data-dz>${opcje(w.g.k,w.wyb)}</select>${w.wyb<0&&w.ile>1?` <span class="blad">wybierz (${w.ile} pasują)</span>`:w.wyb<0?` <span class="blad">nie rozpoznano</span>`:""}</td>
+        <td data-zm class="mute" style="white-space:normal"></td></tr>`).join("")}</table></div>
+      ${bezKonta.length?`<p class="mute">Bez konta w grze (${bezKonta.length}): ${bezKonta.map(e=>esc(e.k+(e.g?"/"+e.g:"")+" "+e.nazw+" "+e.imie)).join(", ")}</p>`:""}
+      <p><button class="glowny" id="dzZap">Zapisz zmiany</button> <span class="mute" id="dzSt2"></span></p>`;
+    const zmiana=tr=>{const w=wiersze[+tr.dataset.r],i=+$("[data-dz]",tr).value,e=L[i];
+      if(!e)return null;const z={w,e,g:e.g&&String(e.g)!==String(w.g.g||"")?e.g:null,nz:e.nz!==String(w.g.nz||"")?e.nz:null};return z.g||z.nz?z:null};
+    const pokaz=()=>{const ile={};$$("tr[data-r]",$("#dzW")).forEach(tr=>{const v=$("[data-dz]",tr).value;if(v>=0)ile[v]=(ile[v]||0)+1});
+      $$("tr[data-r]",$("#dzW")).forEach(tr=>{const z=zmiana(tr),v=$("[data-dz]",tr).value;
+        $("[data-zm]",tr).innerHTML=(ile[v]>1?`<span class="blad">⚠ ten sam uczeń przy ${ile[v]} kontach (podwójne konto?)</span><br>`:"")+(z?[z.g?"grupa → "+esc(z.g):"",z.nz?"→ "+esc(z.nz):""].filter(Boolean).join("<br>"):"bez zmian")})};
+    $$("[data-dz]",$("#dzW")).forEach(s=>s.onchange=pokaz);pokaz();
+    $("#dzZap").onclick=async()=>{
+      const zad=$$("tr[data-r]",$("#dzW")).map(zmiana).filter(Boolean);
+      if(!zad.length){$("#dzSt2").textContent="Nic do zmiany.";return}
+      if(!confirm(`Zapisać zmiany dla ${zad.length} uczniów?`))return;
+      $("#dzZap").disabled=true;let ok=0,bl=0;
+      for(const z of zad){$("#dzSt2").textContent=`Zapisuję… ${ok+bl+1}/${zad.length}`;
+        let r=true;if(z.g&&!(await akcja("ustawGrupe",{n:z.w.g.n,k:z.w.g.k,g:z.g},null)))r=false;
+        if(z.nz&&!(await akcja("ustawNz",{n:z.w.g.n,k:z.w.g.k,nz:z.nz},null)))r=false;r?ok++:bl++}
+      $("#dzSt2").textContent=`✔ Zapisano: ${ok}${bl?`, błędy: ${bl} (zaktualizuj skrypt w arkuszu albo spróbuj ponownie)`:""}. Odświeżam…`;
+      await wczytaj();
+    };
+  };
 }
 function autoGrupy(lista){
   const box=$("#autoBox"),bez=lista.filter(g=>!g.g&&D.klasy.some(k=>k.k===g.k&&k.g));
