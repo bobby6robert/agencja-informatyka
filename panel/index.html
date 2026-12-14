@@ -141,7 +141,7 @@ function doSprawdzenia(wszystkie){   // [{g, s, e, t}] – testy z zadaniami otw
   D.gracze.forEach(g=>{const s=stanUcznia(g);Object.entries(s.testy||{}).forEach(([id,t])=>{
     if(!t.otw)return;const e=F.etapy.find(x=>x.id===id);if(!e)return;
     if(wszystkie||Object.values(t.otw).some(o=>o.p==null))out.push({g,s,e,t})})});
-  return out.sort((a,b)=>String(a.g.k).localeCompare(String(b.g.k))||String(a.g.n).localeCompare(String(b.g.n),"pl"));
+  return out.sort((a,b)=>String(a.g.k).localeCompare(String(b.g.k))||(a.g.nr||999)-(b.g.nr||999)||String(a.g.nz||a.g.n).localeCompare(String(b.g.nz||b.g.n),"pl"));
 }
 let pokazOcenione=false;
 function sprawdz(t){
@@ -430,7 +430,7 @@ function zalegle(t){
     if(oi<0)return `<div class="karta"><h3>${esc(etyk(k))}</h3><p class="mute">Wszystkie etapy są odblokowane – zaległości liczę, gdy zaczniesz odblokowywać misje w „Prowadzeniu lekcji” (albo ustawisz „Odblokowane do” w zakładce Klasy).</p></div>`;
     const etapy=F.etapy.slice(0,oi+1).filter(e=>!e.niespodzianka);   // kartkówki-niespodzianki: zaległości w Prowadzeniu przy teście
     const wiersze=gr.map(g=>{const s=stanUcznia(g);const brak=etapy.filter(e=>!(e.typ==="test"?(s.testy||{})[e.id]:(s.misje||{})[e.id]));return {g,brak}}).filter(x=>x.brak.length)
-      .sort((a,b)=>b.brak.length-a.brak.length||String(a.g.n).localeCompare(String(b.g.n),"pl"));
+      .sort((a,b)=>String(a.g.k).localeCompare(String(b.g.k))||(a.g.nr||999)-(b.g.nr||999)||String(a.g.nz||a.g.n).localeCompare(String(b.g.nz||b.g.n),"pl"));
     return `<div class="karta"><h3>${esc(etyk(k))} <span class="mute">· odblokowane do: ${esc(F.etapy[oi].lekcja||F.etapy[oi].tytul.det)}</span></h3>
       ${wiersze.length?`<table><tr><th>Uczeń</th><th>Do zaliczenia</th></tr>${wiersze.map(x=>`<tr><td><b>${esc(x.g.n)}</b></td><td style="white-space:normal">${x.brak.map(e=>`<span class="oc" style="background:color-mix(in srgb,var(--zle) 18%,transparent);margin:0 .3em .2em 0;display:inline-block">${esc(e.lekcja||e.tytul.det)}${e===F.etapy[oi]?" (bieżąca)":""}</span>`).join("")}</td></tr>`).join("")}</table>`:`<p>✔ Wszyscy uczniowie mają zaliczone odblokowane etapy.</p>`}
       <p class="mute">Uczniów w klasie: ${gr.length}. Uczniowie bez konta w grze nie są tu widoczni.</p></div>`}).join("");

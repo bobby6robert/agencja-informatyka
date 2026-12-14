@@ -51,11 +51,15 @@
       const p = pytanie(def.pyt[ul[n].i], ul[n]), o = odp[n], pk = p.pkt || 1, id = p.id || "q" + ul[n].i;
       m += pk;
       let zd = 0;
+      const czesc = (ile, z) => Math.max(0, Math.round(pk * ile / (z || 1) * 2) / 2);   // punkty częściowe, co 0,5 pkt
       if (p.typ === "wybor") zd = o != null && +o === p.a ? pk : 0;
-      else if (p.typ === "wiele") zd = Array.isArray(o) && o.length === p.a.length && p.a.every((x) => o.includes(x)) ? pk : 0;
+      else if (p.typ === "wiele") {   // każda dobrze zaznaczona +, każda źle zaznaczona −
+        const zazn = Array.isArray(o) ? o : [], dobre = zazn.filter((x) => p.a.includes(x)).length, zle = zazn.length - dobre;
+        zd = czesc(dobre - zle, p.a.length);
+      }
       else if (p.typ === "wpisz") zd = (p.ok || []).some((x) => norm(x) === norm(o)) ? pk : 0;
-      else if (p.typ === "kolej") zd = Array.isArray(o) && o.every((v, j) => v === j) ? pk : 0;
-      else if (p.typ === "para") zd = o && p.l.every((_, j) => +o[j] === j) ? pk : 0;
+      else if (p.typ === "kolej") zd = Array.isArray(o) ? czesc(o.filter((v, j) => v === j).length, o.length) : 0;   // za każdy element na swoim miejscu
+      else if (p.typ === "para") zd = o ? czesc(p.l.filter((_, j) => +o[j] === j).length, p.l.length) : 0;   // za każdą dobrą parę
       else if (p.typ === "wymien") {   // ile różnych poprawnych odpowiedzi → punkty wg skali
         const B = window.BURZA, traf = new Set();
         (o || []).filter((x) => String(x).trim()).forEach((x) => {

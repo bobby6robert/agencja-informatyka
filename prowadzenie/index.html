@@ -102,6 +102,7 @@ const klucz=k=>k.k+"|"+(k.g||"");
 const etyk=k=>k.k+(k.g?" gr "+k.g:"");
 const wGrupie=(g,k)=>g.k===k.k&&String(g.g||"")===String(k.g||"");
 const K=()=>D&&D.klasy.find(k=>klucz(k)===klasa);
+const nrN=n=>{const k=(K()||{}).k,g=((D&&D.gracze)||[]).find(x=>String(x.n).toLowerCase()===String(n).toLowerCase()&&(!k||x.k===k));return g&&g.nr||0};   // numer z dziennika
 const pelne=n=>{const k=(K()||{}).k,g=((D&&D.gracze)||[]).find(x=>String(x.n).toLowerCase()===String(n).toLowerCase()&&(!k||x.k===k));return g&&g.nz?g.nz:n};   // pełne imię i nazwisko zamiast pseudonimu (tylko nauczyciel)
 const motyw=()=>{const k=K();return k&&F.motywy[k.m]?k.m:"det"};
 const M=()=>F.motywy[motyw()];
@@ -346,6 +347,8 @@ async function tsOp(op,d,b){
   catch(er){alert("Brak połączenia z arkuszem – spróbuj ponownie.")}
   if(b)b.disabled=false;
 }
+setInterval(()=>{document.querySelectorAll("[data-kon]").forEach(el=>{const z=Math.max(0,Math.round((+el.dataset.kon-Date.now())/1000));
+  el.textContent=z?Math.floor(z/60)+":"+String(z%60).padStart(2,"0"):"koniec czasu";el.style.color=z<=60?"var(--zle,#dc2626)":""})},1000);   // odliczanie czasu kartkówki
 function rysujTest(){
   const e=E(),k=K(),w=$("#ekran");if(!w||!k||!e.gra)return;
   if(TSt.e==="akcja"){w.innerHTML=`<div class="ekran"><p class="blad">${tsBledy.akcja}</p></div>`;return}
@@ -359,6 +362,8 @@ function rysujTest(){
     <h2>${esc(tytul(e))} · ${esc(etyk(k))}</h2>
     ${inny?`<p class="blad">Dla tej grupy jest uruchomiony inny test (${esc(inny.nazwa||inny.etap)}). <button class="drugi" id="tsUsunInny">Zakończ go</button></p>`:""}
     ${t?`<div class="karta"><p class="duzy">${t.stop?"⏹ Zakończony – nikt nowy nie zacznie":"🚨 Trwa"} · ${t.czas} min na ucznia · uruchomiony o ${godz(t.id)}</p>
+        ${(()=>{const kon=uczniowie.map(x=>{const u=(t.u||{})[String(x.g.n).toLowerCase()];return u&&!wyn(x)?u.t0+t.czas*60000:0}).filter(Boolean);
+          return kon.length?`<p class="duzy">⏱ Do końca: <b data-kon="${Math.max(...kon)}">–</b> <span class="mala">(do oddania ostatniego piszącego; ${kon.length} pisze)</span></p>`:""})()}
         <div class="liczniki"><div><b>${zaczeli.length}</b>zaczęło</div><div><b>${zrobili.length}/${uczniowie.length}</b>oddało</div></div>
         <p>${t.stop?`<button class="drugi" id="tsWznow">▶ Wznów</button>`:`<button class="drugi" id="tsStop">⏹ Zakończ – nikt nowy już nie zacznie</button>`} <button class="link" id="tsUsun">Usuń uruchomienie</button></p></div>`
       :`<div class="karta"><p>Uczniowie zalogowani w grze zobaczą okno „${esc(e.typ==="test"&&e.niespodzianka?"Kartkówka-niespodzianka":"Sprawdzian")}” w ciągu ok. 10 sekund. Każdy ma pełny czas od chwili, w której sam kliknie „Zaczynam”.</p>
@@ -366,12 +371,12 @@ function rysujTest(){
         <p><button class="glowny" id="tsStart">🚨 Uruchom teraz dla ${esc(etyk(k))}</button></p></div>`}
     <div class="karta"><h3>Wyniki</h3><table class="tabela"><tr><th>Uczeń</th><th>Zaczął</th><th>Wynik</th><th>Ocena</th><th>Do sprawdzenia</th><th>Okno</th></tr>
       ${uczniowie.map(x=>{const r=wyn(x),u=t&&(t.u||{})[String(x.g.n).toLowerCase()];
-        return `<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
+        return `<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze · zostało <b data-kon="${u.t0+t.czas*60000}">–</b></span>`:`<span class="st-nie">–</span>`}</td>
           <td>${r?`<span class="oc">${r.proby&&r.proby.length>1?ocenaTestu(r.proby[0].s,r.proby[0].m)+" ("+ocenaTestu(r.s,r.m)+")":ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
     ${bez.length?`<div class="karta"><h3>Zaległości – uruchom dla jednego ucznia</h3><p class="mala">Dla ucznia, który był nieobecny: kliknij, gdy siedzi już przy komputerze. Test pojawi mu się w ciągu ok. 10 sekund.</p>
-      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(pelne(n))} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}
+      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(pelne(n))} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(pelne(n))}</button>`}).join("")}</p></div>`:""}
     ${zrobili.length?`<div class="karta"><h3>Poprawa – uruchom dla jednego ucznia</h3><p class="mala">Uczeń dostaje drugą grupę (A↔B), liczy się lepszy z dwóch wyników. W Panelu ocena: „pierwsza (liczona)”, np. 2 (4).</p>
-      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(pelne(n))} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(n)} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
+      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(pelne(n))} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(pelne(n))} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
   const st=$("#tsStart");if(st)st.onclick=ev=>tsOp("start",{etap:e.id,testy:e.gra.testy,czas:+$("#tsCzas").value||e.gra.czas,nazwa:tytul(e)},ev.target);
   const sp=$("#tsStop");if(sp)sp.onclick=ev=>tsOp("stop",{},ev.target);
   const wz=$("#tsWznow");if(wz)wz.onclick=ev=>tsOp("wznow",{},ev.target);
@@ -411,8 +416,8 @@ function rysujObecnosc(){
   const od=x=>{const o=OBc.o[x];return o&&o.st!=="gra"&&o.od?` · od ${Math.max(0,Math.round((OBc.teraz-o.od)/1000))} s`:""};
   w.innerHTML=`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
     <button id="obecC" title="${OBc.cisza?"Włącz dźwięk":"Wycisz dźwięk"}">${OBc.cisza?"🔕":"🔔"}</button></div>
-    ${OBc.otw?`<div class="obec-l">${n.sort((a,b)=>["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[a])-["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[b])||a.localeCompare(b,"pl"))
-      .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${esc(x)} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
+    ${OBc.otw?`<div class="obec-l">${n.sort((a,b)=>["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[a])-["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[b])||(nrN(a)||999)-(nrN(b)||999)||pelne(a).localeCompare(pelne(b),"pl"))
+      .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${nrN(x)?nrN(x)+". ":""}${esc(pelne(x))} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
   $("#obecT").onclick=()=>{OBc.otw=!OBc.otw;rysujObecnosc()};
   $("#obecC").onclick=()=>{OBc.cisza=!OBc.cisza;try{localStorage.setItem("agencja-cisza",OBc.cisza?"1":"0")}catch(e){}rysujObecnosc()};
 }
