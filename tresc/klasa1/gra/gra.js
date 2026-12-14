@@ -973,7 +973,7 @@
         ${F.etapy.map((e, i) => { const m = e.typ === "test" ? S.testy[e.id] : S.misje[e.id];
           const nag = F.rozdzialy.length > 1 && (i === 0 || rozdzialEtapu(F.etapy[i - 1]) !== rozdzialEtapu(e)) ? `<tr><th colspan="4">${esc(R(rozdzialEtapu(e)).nazwa)}</th></tr>` : "";
           if (!m && rozdzialEtapu(e) > rozdzialAkt().nr) return "";
-          return nag + `<tr><td>${esc(tytul(e))}</td><td>${m && m.poziom && !e.bezPoziomu ? esc(F.poziomy[m.poziom].n) : e.typ === "test" ? (e.boss ? "Sprawdzian" : "Kartkówka") : "–"}</td><td>${m ? (e.typ === "test" ? `${m.s}/${m.m} (${m.proc}%)` : `${m.proc}%`) : "–"}</td><td>${m && m.ocena ? `<b>${m.ocena}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : m && e.typ === "test" ? `<b>${ocenaTestu(m.s, m.m)}</b>` : "–"}</td></tr>`; }).join("")}
+          return nag + `<tr><td>${esc(tytul(e))}</td><td>${m && m.poziom && !e.bezPoziomu ? esc(F.poziomy[m.poziom].n) : e.typ === "test" ? (e.boss ? "Sprawdzian" : "Kartkówka") : "–"}</td><td>${m ? (e.typ === "test" ? `${m.s}/${m.m} (${m.proc}%)` : `${m.proc}%`) : "–"}</td><td>${m && m.ocena ? `<b>${m.ocena}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : m && e.typ === "test" ? `<b>${ocenaTestu(m.s, m.m)}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : "–"}</td></tr>`; }).join("")}
       </table></section>
       <section class="karta"><h2>🎓 Dyplomy</h2>${F.rozdzialy.filter((r) => r.nr <= rozdzialAkt().nr).map((r) => {
         const et = etapyRozdzialu(r.nr), ile = et.filter(etapGotowy).length;
@@ -1244,14 +1244,20 @@
   // Kartkówka-niespodzianka nie jest widoczna na mapie, dopóki uczeń jej nie napisze.
   const TS = { run: null, trwa: false };
   const etapTestu = (id) => F.etapy.find((x) => x.id === id && x.gra);
+  const czekaPoprawa = (e, run) => !!(run && run.poprawa && run.etap === e.id && S.testy[e.id] && S.testy[e.id].popr !== run.id);   // nauczyciel uruchomił poprawę, jeszcze nie napisana
+  function testNajlepszy(p, popr) {   // to samo co testNajlepszy_ w ranking.gs: liczy się lepsze podejście (niesprawdzone otwarte – na wierzchu)
+    let i = p.findIndex((x) => x.doOceny);
+    if (i < 0) i = p.reduce((b, x, j) => ((+x.s || 0) / (+x.m || 1) > (+p[b].s || 0) / (+p[b].m || 1) ? j : b), 0);
+    return Object.assign(JSON.parse(JSON.stringify(p[i])), { proby: p, pi: i }, popr ? { popr } : {});
+  }
   function testSprawdz(run) {
     TS.run = run || null;
     if (!run || TS.trwa || !uczen()) return;
-    const e = etapTestu(run.etap); if (!e || S.testy[e.id] || $(".nak-alarm")) return;
+    const e = etapTestu(run.etap); if (!e || (S.testy[e.id] && !czekaPoprawa(e, run)) || $(".nak-alarm")) return;
     if (S.testTrwa && S.testTrwa.id === run.id) return grajTestGra(e, run);   // test zaczęty wcześniej (np. po odświeżeniu) – od razu wracamy
-    const al = (e.alarm && (e.alarm[S.motyw] || e.alarm.det)) || `${M().szef}: niezapowiedziana kontrola!`;
+    const al = run.poprawa ? `${M().szef}: czas na poprawę!` : (e.alarm && (e.alarm[S.motyw] || e.alarm.det)) || `${M().szef}: niezapowiedziana kontrola!`;
     const o = okno(`<div class="alarm-test"><div class="syrena" aria-hidden="true">🚨</div>${portret("s", S.motyw, 64)}<h2>${esc(tok(al))}</h2>
-      <p><b>${esc(tytul(e))}</b> · ${run.czas} min. Czas liczy się od kliknięcia „Zaczynam”.</p><p><button class="glowny" data-start>Zaczynam ▸</button></p></div>`, "nak-alarm");
+      <p><b>${run.poprawa ? "Poprawa: " : ""}${esc(tytul(e))}</b> · ${run.czas} min. Czas liczy się od kliknięcia „Zaczynam”.${run.poprawa ? "<br>Liczy się lepszy z dwóch wyników." : ""}</p><p><button class="glowny" data-start>Zaczynam ▸</button></p></div>`, "nak-alarm");
     dzwiek("zle");
     $("[data-start]", o).onclick = () => { o.remove(); grajTestGra(e, run); };
   }
@@ -1259,7 +1265,9 @@
     if (TS.trwa) return; TS.trwa = true;
     try {
       let gr = "";   // grupa A/B wg numeru komputera (sąsiedzi mają różne grupy); bez aplikacji losuje skrypt
-      try { if (window.KONSOLA && window.KONSOLA.dostepna()) { const inf = await window.KONSOLA.info(), m = /(\d+)\D*$/.exec((inf && inf.nazwa) || ""); if (m) gr = +m[1] % 2 ? "A" : "B"; } } catch (er) {}
+      const stary = run.poprawa ? S.testy[e.id] : null;
+      if (stary && stary.gr) gr = stary.gr === "A" ? "B" : "A";   // poprawa: druga grupa
+      else try { if (window.KONSOLA && window.KONSOLA.dostepna()) { const inf = await window.KONSOLA.info(), m = /(\d+)\D*$/.exec((inf && inf.nazwa) || ""); if (m) gr = +m[1] % 2 ? "A" : "B"; } } catch (er) {}
       const r = await api("test", { k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, h: S.gracz.h, id: run.id, gr }).catch(() => null);
       if (!r || !r.ok) { await pytanie(r && r.e === "brak" ? "Nauczyciel zakończył już ten test." : "Nie udało się pobrać testu. Sprawdź połączenie i spróbuj ponownie.", "OK", "Zamknij"); return; }
       const zasz = (window.TESTY_ZASZ || {})[r.test];
@@ -1279,16 +1287,21 @@
       if (wyn.doOceny) { t.otw = wyn.otw; t.doOceny = wyn.doOceny; }
       if (wyn.wyj) t.wyj = wyn.wyj;
       if (wyn.kara) { t.kara = wyn.kara; t.sPrzedKara = t.s; t.s = 0; t.proc = 0; }   // 3 wyjścia z gry = ocena 1 (nauczyciel może cofnąć w Panelu)
-      S.testy[e.id] = t; delete S.testTrwa;
+      if (stary) {   // poprawa: zostają oba podejścia, liczy się lepsze
+        const p = (stary.proby || [Object.assign({}, stary)]).map((x) => { const y = Object.assign({}, x); delete y.proby; delete y.pi; delete y.popr; return y; });
+        p.push(t); S.testy[e.id] = testNajlepszy(p, run.id);
+      } else S.testy[e.id] = t;
+      delete S.testTrwa;
       const przed = stopien(), xpPrzed = S.xp; S.xp = liczXP(); const xp = S.xp - xpPrzed;
       const nowe = [];
       [].concat(e.karta || []).forEach((k) => { if (!S.karty.includes(k)) { S.karty.push(k); nowe.push(k); } });
       zapisz();
       api(undefined, { t: "test", n: S.gracz.n, k: S.gracz.k, x: (def.tytul || tytul(e)) + (r.gr && def.grupy !== false && e.gra.testy.length > 1 ? " · gr. " + r.gr : "") + (t.doOceny ? " (otwarte do sprawdzenia)" : ""),
-        s: t.s, m: t.m, w: t.bledne.join(", ") + (t.kara ? " · KARA: " + t.kara : ""), g: ocenaTestu(t.s, t.m) }).catch(() => {});   // karta „Wyniki” w arkuszu
+        s: t.s, m: t.m, w: (stary ? "POPRAWA · " : "") + t.bledne.join(", ") + (t.kara ? " · KARA: " + t.kara : ""), g: ocenaTestu(t.s, t.m) }).catch(() => {});   // karta „Wyniki” w arkuszu
       if (!t.kara) await scena(e.koniec[S.motyw]);
       if (e.boss) konfetti();
       await podsumowanie({ e, test: true, suma: t.s, max: t.m, proc: t.proc, pierwszy: true, xp, nowe, przed });
+      if (stary && !t.kara) await pytanie(`Poprawa: ${ocenaTestu(t.s, t.m)} (wcześniej ${ocenaTestu(stary.s, stary.m)}). Liczy się lepsza: <b>${ocenaTestu(S.testy[e.id].s, S.testy[e.id].m)}</b>.`, "OK", "Zamknij");
       if (t.kara) await pytanie(`⛔ Test oddany automatycznie: trzy razy wyszedłeś z gry. Ocena niedostateczna – jeśli to była awaria komputera, powiedz nauczycielowi.`, "OK", "Zamknij");
       else if (t.doOceny) await pytanie(`Zadania otwarte (${t.doOceny}) sprawdzi nauczyciel – wynik może jeszcze wzrosnąć.`, "OK", "Zamknij");
       mapa();
@@ -1296,6 +1309,7 @@
   }
   async function klikTestGra(e) {
     const w = S.testy[e.id];
+    if (w && czekaPoprawa(e, TS.run)) return grajTestGra(e, TS.run);
     if (w) {
       const t = await pytanie(`<b>${esc(tytul(e))}</b><br>Twój wynik: ${w.s}/${w.m} (${w.proc}%), proponowana ocena: <b>${ocenaTestu(w.s, w.m)}</b>.${w.doOceny ? ` Zadania otwarte (${w.doOceny}) czekają na sprawdzenie przez nauczyciela.` : ""}`, "Obejrzyj scenę końcową", "Wróć");
       if (t) await scena(e.koniec[S.motyw]);

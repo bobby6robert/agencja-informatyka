@@ -360,14 +360,17 @@ function rysujTest(){
     <div class="karta"><h3>Wyniki</h3><table class="tabela"><tr><th>Uczeń</th><th>Zaczął</th><th>Wynik</th><th>Ocena</th><th>Do sprawdzenia</th><th>Okno</th></tr>
       ${uczniowie.map(x=>{const r=wyn(x),u=t&&(t.u||{})[String(x.g.n).toLowerCase()];
         return `<tr><td><b>${esc(x.g.n)}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze</span>`:`<span class="st-nie">–</span>`}</td>
-          <td>${r?`<span class="oc">${ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
+          <td>${r?`<span class="oc">${r.proby&&r.proby.length>1?ocenaTestu(r.proby[0].s,r.proby[0].m)+" ("+ocenaTestu(r.s,r.m)+")":ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
     ${bez.length?`<div class="karta"><h3>Zaległości – uruchom dla jednego ucznia</h3><p class="mala">Dla ucznia, który był nieobecny: kliknij, gdy siedzi już przy komputerze. Test pojawi mu się w ciągu ok. 10 sekund.</p>
-      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(n)} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}</div>`;
+      <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(n)} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(n)}</button>`}).join("")}</p></div>`:""}
+    ${zrobili.length?`<div class="karta"><h3>Poprawa – uruchom dla jednego ucznia</h3><p class="mala">Uczeń dostaje drugą grupę (A↔B), liczy się lepszy z dwóch wyników. W Panelu ocena: „pierwsza (liczona)”, np. 2 (4).</p>
+      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(n)} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(n)} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
   const st=$("#tsStart");if(st)st.onclick=ev=>tsOp("start",{etap:e.id,testy:e.gra.testy,czas:+$("#tsCzas").value||e.gra.czas,nazwa:tytul(e)},ev.target);
   const sp=$("#tsStop");if(sp)sp.onclick=ev=>tsOp("stop",{},ev.target);
   const wz=$("#tsWznow");if(wz)wz.onclick=ev=>tsOp("wznow",{},ev.target);
   const us=$("#tsUsun");if(us)us.onclick=ev=>{if(confirm("Usunąć uruchomienie? Uczniowie, którzy jeszcze nie zaczęli, nie zobaczą testu (oddane wyniki zostają)."))tsOp("usun",{},ev.target)};
   const ui=$("#tsUsunInny");if(ui)ui.onclick=ev=>tsOp("usun",{},ev.target);
+  $$("[data-tsp]",w).forEach(b=>b.onclick=async()=>{const n=b.dataset.tsp;if(!confirm(`Uruchomić poprawę „${tytul(e)}” dla: ${n}?`))return;const r=await tsOp("uczen",{n,etap:e.id,testy:e.gra.testy,czas:e.gra.czas,nazwa:"Poprawa: "+tytul(e),poprawa:1},b);if(r){(TSt.uruP=TSt.uruP||{})[n]=1;rysujTest()}});
   $$("[data-tsu]",w).forEach(b=>b.onclick=async()=>{const n=b.dataset.tsu;const r=await tsOp("uczen",{n,etap:e.id,testy:e.gra.testy,czas:e.gra.czas,nazwa:tytul(e)},b);if(r){TSt.uru[n]=1;rysujTest()}});
 }
 
