@@ -140,14 +140,14 @@
   function ukonczone() { return F.etapy.filter(etapGotowy).length; }
   /* Pełne imię i nazwisko – trafia tylko do arkusza (kolumna J karty Gracze) i do Panelu nauczyciela.
      Nie zapisujemy go w S (stan idzie do Postęp (JSON)). Konta sprzed tej zmiany dostają jednorazowe pytanie. */
-  const nazwisko = { nz: "", pytano: false };
+  const nazwisko = { nz: "" };   // okienko wraca przy każdym zapisie, dopóki skrypt nie potwierdzi nazwiska
   function zapytajNazwisko() {
-    if (nazwisko.pytano || !S.gracz || S.lokalny || S.nauczyciel) return;
-    nazwisko.pytano = true;
-    const o = okno(`<form><h2>Jedno pytanie od nauczyciela</h2><p>Podaj pełne imię i nazwisko. Widzi je tylko nauczyciel – nie pojawi się w rankingu ani w grze.</p>
+    if (nazwisko.nz || $(".nak-nz") || !S.gracz || S.lokalny || S.nauczyciel) return;
+    const o = okno(`<form><h2>Jedno pytanie od nauczyciela</h2><p>Podaj pełne imię i nazwisko. Widzi je tylko nauczyciel – nie pojawi się w rankingu ani w grze.
+      <b>Bez tego nie można grać dalej.</b></p>
       <p><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required style="width:100%"></p><p class="blad" aria-live="polite"></p>
-      <p><button class="glowny" type="submit">Zapisz ▸</button></p></form>`);
-    const f = $("form", o);
+      <p><button class="glowny" type="submit">Zapisz ▸</button></p></form>`, "nak-nz");
+    const f = $("form", o); setTimeout(() => f.nz.focus(), 50);
     f.onsubmit = (e) => {
       e.preventDefault();
       const nz = f.nz.value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);

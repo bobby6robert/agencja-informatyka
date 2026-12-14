@@ -282,6 +282,7 @@ body.pracownia .ramka-g a[target]{display:none}
 
 /* kartkówki i sprawdziany w grze (testy.js) */
 .nak-alarm{z-index:28}
+.nak-nz{z-index:40}   /* pytanie o nazwisko – nad wszystkim, bez zamykania */
 .alarm-test{text-align:center}
 .syrena{font-size:3.2rem;animation:syrena .6s ease-in-out infinite alternate}
 @keyframes syrena{from{transform:scale(1) rotate(-8deg)}to{transform:scale(1.15) rotate(8deg)}}
