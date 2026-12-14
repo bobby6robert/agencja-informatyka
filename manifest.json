@@ -1,7 +1,7 @@
 {
-  "wersja": 35,
-  "data": "2026-12-14 12:56",
-  "opis": "kartkowki: punkty czesciowe, licznik czasu, kolejnosc z dziennika",
+  "wersja": 36,
+  "data": "2026-12-14 13:07",
+  "opis": "poprawa z checkboxami 3,5 min, podglad piszacych, panel: nazwisko przyklejone, oceny pierwsze",
   "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
   "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",

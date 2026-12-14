@@ -50,6 +50,7 @@
 .planL{display:grid;gap:10px;margin-top:14px}
 .planP{display:grid;grid-template-columns:44px 120px 200px 1fr auto;gap:14px;align-items:center;text-align:left;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:14px 16px;font-size:1.05rem}
 .planP:hover{border-color:var(--akc2)}
+.popL{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 16px;margin:8px 0}.popL label{display:flex;gap:8px;align-items:center;cursor:pointer}.popL input{width:20px;height:20px}
 .ntP{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--akc) 15%,transparent);font-weight:600}
 .planP .nr{font-size:1.6rem;font-weight:800;color:var(--akc)}
 .planP .kl small{display:block}
@@ -332,14 +333,20 @@ function burzaRysuj(){
 let TSt=null;
 const tsApi=(op,d)=>{const k=K();return api("testN",Object.assign({haslo,op,k:k.k,g:k.g||""},d))};
 const tsBledy={zajety:"Arkusz zajęty – kliknij ponownie.",akcja:"Zaktualizuj skrypt w arkuszu (testy w grze wymagają nowej wersji).",test:"Brak klucza tego testu w skrypcie – wklej nowy ranking.gs.",haslo:"Złe hasło."};
+async function stanOsobnych(){   // poprawy i zaległości uruchomione dla pojedynczych uczniów
+  const k=K();if(!k||!TSt)return;
+  const ns=D.gracze.filter(g=>wGrupie(g,k)).map(g=>String(g.n));
+  try{const r=await tsApi("stanU",{ns});if(r.ok)TSt.tu=r.tu||{}}catch(er){}
+}
 async function uruchomTest(){
   const e=E(),k=K(),w=$("#ekran");if(!w||!k)return;
   const kl=klasa+"|"+e.id;
   if(!TSt||TSt.kl!==kl){w.innerHTML=`<div class="ekran"><p class="mala">Wczytuję…</p></div>`;
-    try{const r=await tsApi("stan");TSt={kl,t:r.ok?r.t:null,e:r.ok?"":r.e,uru:{}}}catch(er){TSt={kl,t:null,e:"siec",uru:{}}}}
+    try{const r=await tsApi("stan");TSt={kl,t:r.ok?r.t:null,e:r.ok?"":r.e,uru:{},tu:{}}}catch(er){TSt={kl,t:null,e:"siec",uru:{},tu:{}}}
+    await stanOsobnych()}
   rysujTest();
   if(!timer)timer=setInterval(async()=>{if(krok!=="uruchomT")return;
-    try{const r=await tsApi("stan");await wczytaj(false);if(r.ok&&TSt.kl===klasa+"|"+E().id){TSt.t=r.t;rysujTest()}}catch(er){}},8000);
+    try{const r=await tsApi("stan");await wczytaj(false);if(r.ok&&TSt.kl===klasa+"|"+E().id){TSt.t=r.t;await stanOsobnych();rysujTest()}}catch(er){}},8000);
 }
 async function tsOp(op,d,b){
   if(b)b.disabled=true;
@@ -348,7 +355,7 @@ async function tsOp(op,d,b){
   if(b)b.disabled=false;
 }
 setInterval(()=>{document.querySelectorAll("[data-kon]").forEach(el=>{const z=Math.max(0,Math.round((+el.dataset.kon-Date.now())/1000));
-  el.textContent=z?Math.floor(z/60)+":"+String(z%60).padStart(2,"0"):"koniec czasu";el.style.color=z<=60?"var(--zle,#dc2626)":""})},1000);   // odliczanie czasu kartkówki
+  el.textContent=z?Math.floor(z/60)+":"+String(z%60).padStart(2,"0"):(z<=0&&Date.now()-el.dataset.kon>20000?"koniec czasu – nie oddał? niech wciśnie F5":"koniec czasu");el.style.color=z<=60?"var(--zle,#dc2626)":""})},1000);   // odliczanie czasu kartkówki
 function rysujTest(){
   const e=E(),k=K(),w=$("#ekran");if(!w||!k||!e.gra)return;
   if(TSt.e==="akcja"){w.innerHTML=`<div class="ekran"><p class="blad">${tsBledy.akcja}</p></div>`;return}
@@ -371,18 +378,28 @@ function rysujTest(){
         <p><button class="glowny" id="tsStart">🚨 Uruchom teraz dla ${esc(etyk(k))}</button></p></div>`}
     <div class="karta"><h3>Wyniki</h3><table class="tabela"><tr><th>Uczeń</th><th>Zaczął</th><th>Wynik</th><th>Ocena</th><th>Do sprawdzenia</th><th>Okno</th></tr>
       ${uczniowie.map(x=>{const r=wyn(x),u=t&&(t.u||{})[String(x.g.n).toLowerCase()];
-        return `<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze · zostało <b data-kon="${u.t0+t.czas*60000}">–</b></span>`:`<span class="st-nie">–</span>`}</td>
+        return `<tr><td><b>${x.g.nr?x.g.nr+". ":""}${esc(pelne(x.g.n))}</b></td><td>${u?godz(u.t0)+(u.gr&&e.gra.testy.length>1?" · gr. "+u.gr:""):""}</td><td>${(()=>{const n0=String(x.g.n).toLowerCase(),pt=(TSt.tu||{})[n0],pu=pt&&pt.etap===e.id&&(pt.u||{})[n0];
+          const pisze=pu&&!(r&&(!pt.poprawa||r.popr===pt.id));
+          const ps=pisze?`<br><span class="st-tr">⏳ pisze ${pt.poprawa?"poprawę":"zaległą"} · zostało <b data-kon="${pu.t0+pt.czas*60000}">–</b></span>`:pt&&pt.etap===e.id&&!pu?`<br><span class="mala">${pt.poprawa?"poprawa":"zaległa"} uruchomiona – jeszcze nie zaczął</span>`:"";
+          return (r?`${r.s}/${r.m} (${r.proc}%)`:u?`<span class="st-tr">⏳ pisze · zostało <b data-kon="${u.t0+t.czas*60000}">–</b></span>`:`<span class="st-nie">–</span>`)+ps})()}</td>
           <td>${r?`<span class="oc">${r.proby&&r.proby.length>1?ocenaTestu(r.proby[0].s,r.proby[0].m)+" ("+ocenaTestu(r.s,r.m)+")":ocenaTestu(r.s,r.m)}</span>`:""}</td><td>${r&&r.doOceny?`📝 ${r.doOceny} (Panel → Do sprawdzenia)`:""}</td><td>${oknoUcznia(x.s)}</td></tr>`}).join("")||`<tr><td colspan="6" class="mala">Brak uczniów.</td></tr>`}</table></div>
     ${bez.length?`<div class="karta"><h3>Zaległości – uruchom dla jednego ucznia</h3><p class="mala">Dla ucznia, który był nieobecny: kliknij, gdy siedzi już przy komputerze. Test pojawi mu się w ciągu ok. 10 sekund.</p>
       <p class="bz-chipy">${bez.map(x=>{const n=String(x.g.n);return TSt.uru[n]?`<span>✔ ${esc(pelne(n))} – uruchomiono</span>`:`<button class="drugi" data-tsu="${esc(n)}">▶ ${esc(pelne(n))}</button>`}).join("")}</p></div>`:""}
-    ${zrobili.length?`<div class="karta"><h3>Poprawa – uruchom dla jednego ucznia</h3><p class="mala">Uczeń dostaje drugą grupę (A↔B), liczy się lepszy z dwóch wyników. W Panelu ocena: „pierwsza (liczona)”, np. 2 (4).</p>
-      <p class="bz-chipy">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m);return (TSt.uruP||{})[n]?`<span>✔ ${esc(pelne(n))} – poprawa uruchomiona</span>`:`<button class="drugi" data-tsp="${esc(n)}">↻ ${esc(pelne(n))} (${oc}${r.proby&&r.proby.length>1?", po poprawie":""})</button>`}).join("")}</p></div>`:""}</div>`;
+    ${zrobili.length?`<div class="karta"><h3>Poprawa – zaznacz, kto poprawia</h3><p class="mala">Uczeń dostaje drugą grupę (A↔B), liczy się lepszy z dwóch wyników. W Panelu ocena: „pierwsza (liczona)”, np. 2 (4).</p>
+      <div class="popL">${zrobili.map(x=>{const n=String(x.g.n),r=wyn(x),oc=ocenaTestu(r.s,r.m),po=r.proby&&r.proby.length>1;return (TSt.uruP||{})[n]?`<span class="st-ok">✔ ${x.g.nr?x.g.nr+". ":""}${esc(pelne(n))} – poprawa uruchomiona</span>`:`<label><input type="checkbox" data-popc="${esc(n)}"> ${x.g.nr?x.g.nr+". ":""}${esc(pelne(n))} <span class="mala">(${oc}${po?", po poprawie":""})</span></label>`}).join("")}</div>
+      <p><label>Czas na poprawę: <input id="popCzas" type="number" min="1" max="90" step="0.5" value="3.5" style="width:5em;font:inherit;padding:.3em;border-radius:8px"> min</label> <button class="glowny" id="popUru">↻ Uruchom poprawę dla zaznaczonych</button> <span class="mala" id="popSt"></span></p></div>`:""}</div>`;
   const st=$("#tsStart");if(st)st.onclick=ev=>tsOp("start",{etap:e.id,testy:e.gra.testy,czas:+$("#tsCzas").value||e.gra.czas,nazwa:tytul(e)},ev.target);
   const sp=$("#tsStop");if(sp)sp.onclick=ev=>tsOp("stop",{},ev.target);
   const wz=$("#tsWznow");if(wz)wz.onclick=ev=>tsOp("wznow",{},ev.target);
   const us=$("#tsUsun");if(us)us.onclick=ev=>{if(confirm("Usunąć uruchomienie? Uczniowie, którzy jeszcze nie zaczęli, nie zobaczą testu (oddane wyniki zostają)."))tsOp("usun",{},ev.target)};
   const ui=$("#tsUsunInny");if(ui)ui.onclick=ev=>tsOp("usun",{},ev.target);
-  $$("[data-tsp]",w).forEach(b=>b.onclick=async()=>{const n=b.dataset.tsp;if(!confirm(`Uruchomić poprawę „${tytul(e)}” dla: ${n}?`))return;const r=await tsOp("uczen",{n,etap:e.id,testy:e.gra.testy,czas:e.gra.czas,nazwa:"Poprawa: "+tytul(e),poprawa:1},b);if(r){(TSt.uruP=TSt.uruP||{})[n]=1;rysujTest()}});
+  const pu=$("#popUru",w);if(pu)pu.onclick=async()=>{const lista=$$("[data-popc]:checked",w).map(c=>c.dataset.popc);
+    if(!lista.length){$("#popSt",w).textContent="Zaznacz uczniów, którzy poprawiają.";return}
+    if(!confirm(`Uruchomić poprawę „${tytul(e)}” dla ${lista.length} uczniów?\n${lista.map(pelne).join(", ")}`))return;
+    pu.disabled=true;let ok=0;
+    for(const n of lista){$("#popSt",w).textContent=`Uruchamiam… ${ok+1}/${lista.length}`;
+      try{const r=await tsApi("uczen",{n,etap:e.id,testy:e.gra.testy,czas:+String($("#popCzas",w).value).replace(",",".")||3.5,nazwa:"Poprawa: "+tytul(e),poprawa:1});if(r.ok){ok++;(TSt.uruP=TSt.uruP||{})[n]=1}}catch(er){}}
+    if(ok<lista.length)alert(`Uruchomiono ${ok} z ${lista.length}. Spróbuj ponownie dla pozostałych.`);await stanOsobnych();rysujTest()};
   $$("[data-tsu]",w).forEach(b=>b.onclick=async()=>{const n=b.dataset.tsu;const r=await tsOp("uczen",{n,etap:e.id,testy:e.gra.testy,czas:e.gra.czas,nazwa:tytul(e)},b);if(r){TSt.uru[n]=1;rysujTest()}});
 }
 
