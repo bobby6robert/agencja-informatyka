@@ -1,7 +1,7 @@
 {
-  "wersja": 29,
-  "data": "2026-12-14 10:56",
-  "opis": "Blokada podwójnych kont (to samo imię zapisane inaczej), filtr grupy w panelu",
+  "wersja": 30,
+  "data": "2026-12-14 11:04",
+  "opis": "Panel: sortowanie uczniów po nazwisku",
   "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
   "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",

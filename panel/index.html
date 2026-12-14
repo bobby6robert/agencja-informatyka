@@ -53,7 +53,7 @@ try{const q=new URLSearchParams(location.search).get("api");if(q&&/^http:\/\/(12
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$("#app");
-let D=null,D0=null,haslo="",zak="uczniowie",filtr="",filtrG="";   // filtrG: "" wszystkie, "-" bez grupy, inaczej numer grupy
+let D=null,D0=null,haslo="",zak="uczniowie",filtr="",filtrG="",kolej="nazwisko";   // kolej: "nazwisko" (jak w dzienniku) albo "imie"   // filtrG: "" wszystkie, "-" bez grupy, inaczej numer grupy
 const wRoczniku=x=>String(x.k||"")[0]===rocz;
 const filtruj=()=>Object.assign({},D0,{gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
 try{haslo=sessionStorage.getItem("agencja-panel")||""}catch(e){}
@@ -130,7 +130,7 @@ function ocenaTestu(sk,mx){const p=Math.round((+sk||0)/(+mx||1)*100);for(const [
 function poza(e,s){const n=(s.alarmy||[]).filter(a=>a.id===e.id).length;return n?` <span class="blad" title="Wyjścia z okna gry w czasie tego etapu (na lekcji)">⚠${n}</span>`:""}
 function ocenaMisji(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p&&p.ocena!=null?`${p.ocena} (${r.ocena})`:String(r.ocena)}   // po poprawie: pierwsza (najlepsza), np. 4 (5)
 function ocenaT(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p?`${ocenaTestu(p.s,p.m)} (${ocenaTestu(r.s,r.m)})`:ocenaTestu(r.s,r.m)}   // kartkówka po poprawie: pierwsza (liczona)
-function nzHtml(g){return g.nz?`<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(g.nz)}</span>`:""}
+function nzHtml(g){if(!g.nz)return "";const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;return `<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(pok)}</span>`}
 function komorka(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
   const r=(s.misje||{})[e.id];if(!r)return "–";
@@ -148,9 +148,11 @@ async function akcja(a,d,st){
 function uczniowie(t,odd){
   const wG=g=>!filtrG||(filtrG==="-"?!g.g:String(g.g||"")===filtrG);
   const grupyF=[...new Set(D.klasy.filter(k=>k.g&&(!filtr||k.k===filtr)).map(k=>String(k.g)))].sort();
-  const lista=D.gracze.filter(g=>(!filtr||g.k===filtr)&&wG(g)).sort((a,b)=>a.k.localeCompare(b.k)||String(a.n).localeCompare(String(b.n),"pl"));
+  const nzKlucz=g=>{const t=String(g.nz||"").trim().split(/\s+/);return t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):""};   // „Aleksandra Kowalska” → „Kowalska Aleksandra”
+  const lista=D.gracze.filter(g=>(!filtr||g.k===filtr)&&wG(g)).sort((a,b)=>a.k.localeCompare(b.k)||(kolej==="nazwisko"?(!nzKlucz(a)-!nzKlucz(b))||nzKlucz(a).localeCompare(nzKlucz(b),"pl"):0)||String(a.n).localeCompare(String(b.n),"pl"));
   t.innerHTML=`<div class="karta"><p><label>Oddział: <select id="f"><option value="">wszystkie</option>${odd.map(k=>`<option ${k===filtr?"selected":""}>${esc(k)}</option>`).join("")}</select></label>
   <label>Grupa: <select id="fg"><option value="">wszystkie</option>${grupyF.map(x=>`<option value="${esc(x)}" ${x===filtrG?"selected":""}>gr ${esc(x)}</option>`).join("")}<option value="-" ${filtrG==="-"?"selected":""}>bez grupy</option></select></label>
+  <label>Kolejność: <select id="fk"><option value="nazwisko" ${kolej==="nazwisko"?"selected":""}>po nazwisku (jak w dzienniku)</option><option value="imie" ${kolej==="imie"?"selected":""}>po imieniu</option></select></label>
   <button id="csv">⬇ Pobierz CSV (Excel)</button> <span class="mute">${lista.length} uczniów · kliknij wiersz, aby zobaczyć szczegóły</span></p>
   ${(()=>{const kl=t=>String(t||"").toLowerCase().replace(/[^a-z0-9ąćęłńóśźżäöüé]/g,""),gr={};lista.forEach(g=>{const k=g.k+"|"+kl(g.n);(gr[k]=gr[k]||[]).push(g)});
     const zgodne=x=>x.some((a,i)=>x.some((b,j)=>j>i&&(!a.g||!b.g||String(a.g)===String(b.g))));   // ta sama grupa albo któreś bez grupy
@@ -164,6 +166,7 @@ function uczniowie(t,odd){
   </table></div></div><div id="szczeg"></div>`;
   $("#f").onchange=e=>{filtr=e.target.value;filtrG="";rysuj()};
   $("#fg").onchange=e=>{filtrG=e.target.value;rysuj()};
+  $("#fk").onchange=e=>{kolej=e.target.value;rysuj()};
   $$("tr.klik",t).forEach(r=>r.onclick=async e=>{if(e.target.closest("select"))return;
     const kb=e.target.closest("[data-kara]");   // cofnięcie kary za 3 wyjścia z gry w teście
     if(kb){const g=D.gracze[+r.dataset.i];if(!confirm(`Cofnąć karę w teście dla: ${g.n}? Wynik wróci do punktów bez kary.`))return;
