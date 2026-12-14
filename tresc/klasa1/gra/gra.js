@@ -356,6 +356,12 @@
       try {
         const h = await sha("agencja|" + n.toLowerCase() + "|" + pin);
         const r = await api("login", !kod && teraz ? { n, h, nz, teraz: 1, kl: F.klasa } : { n, kod, h, nz });
+        if (!r.ok && r.e === "podobne") {   // w klasie jest już konto z tym imieniem zapisanym inaczej (np. „Bartek Z” i „BartekZ”)
+          f.n.value = r.jest; f.pin.value = "";
+          bl.innerHTML = `W tej klasie jest już konto <b>${esc(r.jest)}</b>. Jeśli to Twoje konto – imię jest już poprawione, wpisz jeszcze raz PIN.
+            <br><small>Jeśli to nie Ty – dopisz drugą literę nazwiska, np. „${esc(String(r.jest).replace(/\.$/, ""))}a.”.</small>`;
+          f.pin.focus(); return;
+        }
         if (!r.ok) {
           bl.textContent = { kod: "Nieznany kod klasy. Sprawdź go u nauczyciela.", pin: "Zły PIN dla tej osoby w tej klasie.", blokada: "Za dużo prób. Odczekaj 10 minut.", nick: "Nieprawidłowe imię.", grupa: "To kod całej klasy. Wpisz kod swojej grupy – poda go nauczyciel.", brakLekcji: "Lekcja już się skończyła. Wpisz kod klasy od nauczyciela.", zajety: "Centrala jest zajęta. Spróbuj ponownie za chwilę." }[r.e] || "Nie udało się zalogować.";
           return;
