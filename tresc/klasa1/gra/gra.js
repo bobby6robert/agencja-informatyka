@@ -138,6 +138,23 @@
     return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   function ukonczone() { return F.etapy.filter(etapGotowy).length; }
+  /* Pełne imię i nazwisko – trafia tylko do arkusza (kolumna J karty Gracze) i do Panelu nauczyciela.
+     Nie zapisujemy go w S (stan idzie do Postęp (JSON)). Konta sprzed tej zmiany dostają jednorazowe pytanie. */
+  const nazwisko = { nz: "", pytano: false };
+  function zapytajNazwisko() {
+    if (nazwisko.pytano || !S.gracz || S.lokalny || S.nauczyciel) return;
+    nazwisko.pytano = true;
+    const o = okno(`<form><h2>Jedno pytanie od nauczyciela</h2><p>Podaj pełne imię i nazwisko. Widzi je tylko nauczyciel – nie pojawi się w rankingu ani w grze.</p>
+      <p><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required style="width:100%"></p><p class="blad" aria-live="polite"></p>
+      <p><button class="glowny" type="submit">Zapisz ▸</button></p></form>`);
+    const f = $("form", o);
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const nz = f.nz.value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (nz.length < 3 || !nz.includes(" ")) return ($(".blad", f).textContent = "Wpisz imię i nazwisko.");
+      nazwisko.nz = nz; o.remove(); chmuraTeraz();
+    };
+  }
   function chmuraPozniej() {
     if (!S.gracz || S.lokalny) return;
     clearTimeout(chmuraT); chmuraT = setTimeout(chmuraTeraz, 1200); ustawChmure("…");
@@ -145,8 +162,8 @@
   async function chmuraTeraz() {
     if (!S.gracz || S.lokalny) return;
     try {
-      const r = await api("zapisz", { n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, rev: S.rev || 0, xp: S.xp, ile: ukonczone(), stan: JSON.stringify(S) });
-      if (r && r.ok) return ustawChmure("ok");
+      const r = await api("zapisz", Object.assign({ n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, rev: S.rev || 0, xp: S.xp, ile: ukonczone(), stan: JSON.stringify(S) }, nazwisko.nz ? { nz: nazwisko.nz } : {}));
+      if (r && r.ok) { nazwisko.nz = ""; if (r.bezNz) zapytajNazwisko(); return ustawChmure("ok"); }
       if (r && r.e === "rev" && r.stan) {   // nauczyciel zmienił coś w panelu – przyjmij wersję z chmury
         const g = S.gracz, prefs = { motyw: S.motyw, dzwiek: S.dzwiek, klasa: S.klasa, wybralMotyw: S.wybralMotyw, komWidziany: S.komWidziany, widzialStart: S.widzialStart };
         try { S = Object.assign(NOWY(), JSON.parse(r.stan), prefs, { gracz: g, rev: r.rev }); } catch (e) {}
@@ -304,6 +321,7 @@
       <h2>Logowanie</h2>
       <div class="lekcja-teraz"></div>
       <label>Imię i pierwsza litera nazwiska<input name="n" maxlength="16" placeholder="np. Ola K." required></label>
+      <label>Pełne imię i nazwisko <small>(widzi tylko nauczyciel)</small><input name="nz" maxlength="60" placeholder="np. Aleksandra Kowalska" required></label>
       <label class="pole-kod">Kod klasy (poda nauczyciel)<input name="kod" maxlength="12" placeholder="np. 1A-XXXX" required style="text-transform:uppercase"></label>
       <label>PIN – 4 cyfry. Zapamiętaj go!<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required type="password"></label>
       <p class="mala">Ten sam formularz służy do logowania na innym komputerze lub telefonie. Postęp zapisuje się w chmurze nauczyciela.</p>
@@ -332,10 +350,12 @@
       const n = f.n.value.trim().replace(/[<>&"]/g, "").slice(0, 16), kod = f.kod.value.trim().toUpperCase(), pin = f.pin.value.trim();
       if (n.length < 2) return (bl.textContent = "Wpisz imię i pierwszą literę nazwiska.");
       if (!/^\d{4}$/.test(pin)) return (bl.textContent = "PIN to dokładnie 4 cyfry.");
+      const nz = f.nz.value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (nz.length < 3 || !nz.includes(" ")) return (bl.textContent = "Wpisz pełne imię i nazwisko (widzi je tylko nauczyciel).");
       bl.textContent = "Łączę z centralą…";
       try {
         const h = await sha("agencja|" + n.toLowerCase() + "|" + pin);
-        const r = await api("login", !kod && teraz ? { n, h, teraz: 1, kl: F.klasa } : { n, kod, h });
+        const r = await api("login", !kod && teraz ? { n, h, nz, teraz: 1, kl: F.klasa } : { n, kod, h, nz });
         if (!r.ok) {
           bl.textContent = { kod: "Nieznany kod klasy. Sprawdź go u nauczyciela.", pin: "Zły PIN dla tej osoby w tej klasie.", blokada: "Za dużo prób. Odczekaj 10 minut.", nick: "Nieprawidłowe imię.", grupa: "To kod całej klasy. Wpisz kod swojej grupy – poda go nauczyciel.", brakLekcji: "Lekcja już się skończyła. Wpisz kod klasy od nauczyciela.", zajety: "Centrala jest zajęta. Spróbuj ponownie za chwilę." }[r.e] || "Nie udało się zalogować.";
           return;
