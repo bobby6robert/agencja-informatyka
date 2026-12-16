@@ -349,3 +349,8 @@ line.an-klik:hover{stroke:var(--akc2);stroke-width:8}
 .zp-u label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--panel2);cursor:pointer;line-height:1.45}
 .zp-u input{flex:none;width:1.2em;height:1.2em;margin-top:.2em;accent-color:var(--akc)}.zp-u input:checked+span{opacity:.6}
 .zp-g{color:var(--akc);white-space:nowrap}
+
+.tk-lic,.lob-lic b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--akc);background:color-mix(in srgb,var(--akc) 15%,transparent);border-radius:8px;padding:2px 10px}
+.tk-lic{font-size:1.2em}.lob-lic{font-size:1.5em}.tk-lic.pilne,.lob-lic b.pilne{color:#fff;background:#b91c1c;animation:lobmig .6s infinite alternate}
+@keyframes lobmig{to{opacity:.55}}
+.luka{line-height:2.4}.luka select{margin:0 4px}

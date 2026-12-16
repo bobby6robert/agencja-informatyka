@@ -144,6 +144,8 @@
       case "ram": return liczba(a, 1, 512);
       case "procesor": return a.length >= 4;
       case "system": return /windows/i.test(a);
+      case "maska": return /^(255|254|252|248|240|224|192|128|0)(\.(255|254|252|248|240|224|192|128|0)){3}$/.test(a);
+      case "wersja": return /^(10\.0\.)?\d{4,6}(\.\d+)?$/.test(a);
     }
     if (real && real.nslookup) { const x = ip(a); return !!x && !prywatny(x) && x[0] !== 127; }
     if (real && real.tracert) return liczba(a, 2, 30);

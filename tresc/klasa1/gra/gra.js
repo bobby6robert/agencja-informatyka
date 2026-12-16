@@ -471,8 +471,7 @@
 
   const postep = (e) => {   // „3/6” dla niedokończonej misji
     const T = S.niedok && S.niedok[e.id]; if (!T) return "";
-    const zad = e.bezPoziomu ? e.zadania.wszystkie : e.zadania[T.poziom];
-    return `${Object.keys(T.odp).length}/${zad.length}`;
+    return `${Object.keys(T.odp).length}/${zadaniaUcznia(e, T.poziom, T.dom).length}`;
   };
   function dzisHTML() {   // gdy lekcje odblokowuje nauczyciel: ostatnio odblokowana misja i zaległe
     if (!S.klasa || !S.klasa.od || S.nauczyciel) return "";
@@ -589,7 +588,7 @@
      w czasie misji przycisk przy zadaniu kosztuje 25% punktów za to zadanie (T.tk, jak kalkulator).
      Otwiera się na karcie pasującej do zadania (słowa kluczowe `sl`). Cała teoria z podręcznika – dla chętnych. */
   const teczkaE = (e) => (window.TECZKI && e && e.teczka && window.TECZKI[e.teczka]) || null;
-  function teczka(e, z, przed) {
+  function teczka(e, z, przed, kon) {
     const T = teczkaE(e); if (!T) return;
     let i = 0;
     if (z) {
@@ -599,7 +598,7 @@
     const o = okno("", "nak-teczka");
     const rys = () => {
       const k = T[i], b = $(".okno", o);
-      b.innerHTML = `<div class="tk-g"><b>📂 Teczka: najważniejsze</b><button class="glowny" data-x>${przed ? "✔ Zamknij teczkę" : "← Wróć do zadania"}</button></div>
+      b.innerHTML = `<div class="tk-g"><b>📂 Teczka: najważniejsze</b>${kon ? `<span class="tk-lic" aria-live="off"></span>` : ""}<button class="glowny" data-x>${przed ? "✔ Zamknij teczkę" : "← Wróć do zadania"}</button></div>
         <div class="tk-z">${T.map((x, j) => `<button data-k="${j}" aria-pressed="${j === i}">${j + 1}. ${esc(x.kr || x.t)}</button>`).join("")}</div>
         <h2>${esc(k.t)}</h2><ul class="tk-u">${k.u.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="zad-p">${k.anim && window.ANIMACJE ? `<button class="drugi" data-anim>🎬 Animacja: ${esc(window.ANIMACJE.nazwy[k.anim])}</button>` : ""}
@@ -616,12 +615,64 @@
     rys();
   }
 
-  function akta(e) {
+  /* Poczekalnia + wspólna teczka (ranking.gs → lob_): na lekcji dzisiejsza misja startuje dla klasy/grupy naraz.
+     Najpierw czekamy, aż dołączą wszyscy zalogowani (albo nauczyciel da „Start teraz”), potem 60 s wspólnej teczki, potem zadania.
+     Zwraca true (start), false (wyjście) albo null (brak poczekalni: poza lekcją, stary serwer). */
+  const LOB_T = 60000;
+  const lobMin = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  async function poczekalnia(e) {
+    if (!uczen() || !S.klasa || !S.klasa.od || etapGotowy(e)) return null;
+    const dz = F.etapy[odblokowaneDo()]; if (!dz || dz.id !== e.id) return null;
+    if (!(await naLekcji())) return null;
+    const q = () => api("lob", { k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, e: e.id });
+    let r; try { r = await q(); } catch (er) { return null; }
+    if (!r || !r.ok) return null;
+    const w = szkielet("mapa");
+    return new Promise((ok) => {
+      let stop = false, tm = 0, tik = 0, kon = 0, bledy = 0;
+      const koniec = (v) => { stop = true; clearTimeout(tm); clearInterval(tik); $$(".nak-teczka, .nak-anim").forEach((x) => x.remove()); ok(v); };
+      const czekaj = (x) => {
+        w.innerHTML = `<section class="karta akta"><h2>🚪 Poczekalnia: ${esc(tytul(e))}</h2>
+          <p class="lob-k"><b>Dołączyło ${x.x} z ${x.y}</b> osób z klasy. Misja zacznie się dla wszystkich naraz.</p>
+          <p class="mala">Potem macie <b>${LOB_T / 1000} sekund</b> na przejrzenie teczki. Pracujcie każdy u siebie – bez dyktowania odpowiedzi.</p>
+          ${x.cz.length ? `<p class="mala">Czekamy na: ${x.cz.map(esc).join(", ")}</p>` : ""}
+          <p><button class="link" data-x>Wróć do mapy</button></p></section>`;
+        $("[data-x]", w).onclick = () => koniec(false);
+      };
+      const odlicz = (x) => {
+        const off = x.teraz - Date.now(); kon = x.s + LOB_T - off;
+        if (kon <= Date.now()) return koniec(true);   // spóźniony: teczka już minęła
+        w.innerHTML = `<section class="karta akta"><h2>📂 Teczka: ${esc(tytul(e))}</h2>
+          <p class="lob-lic">Misja startuje za <b class="lob-t"></b></p>
+          <p>Przejrzyj teczkę <b>teraz</b> – w czasie misji będziesz mieć już tylko podpowiedzi.</p>
+          <p><button class="glowny" data-teczka>📂 Otwórz teczkę</button></p></section>`;
+        $("[data-teczka]", w).onclick = () => teczka(e, null, true, true);
+        const tick = () => {
+          const zost = kon - Date.now();
+          if (zost <= 0) return koniec(true);
+          const t = lobMin(zost); $$(".lob-t, .tk-lic").forEach((n) => { n.textContent = t; n.classList.toggle("pilne", zost < 10000); });
+        };
+        tik = setInterval(tick, 250); tick(); teczka(e, null, true, true);
+      };
+      const pytaj = async () => {
+        if (stop) return;
+        try { const x = await q(); bledy = 0; if (x && x.ok) { if (x.s) return odlicz(x); czekaj(x); } } catch (er) { if (++bledy > 5) return koniec(null); }
+        tm = setTimeout(pytaj, 3000);
+      };
+      if (r.s) odlicz(r); else { czekaj(r); tm = setTimeout(pytaj, 3000); }
+    });
+  }
+
+  async function akta(e) {
+    if (teczkaE(e)) { const p = await poczekalnia(e); if (p !== null) return p; }
+    return aktaStare(e);
+  }
+  function aktaStare(e) {
     if (teczkaE(e)) return new Promise((ok) => {   // misja z teczką: przegląd przed misją (za darmo), potem zadania
       const w = szkielet("mapa");
       w.innerHTML = `<section class="karta akta"><h2>📂 Teczka: ${esc(tytul(e))}</h2>${e.lekcja ? `<p class="mala">${esc(e.lekcja)}</p>` : ""}
         <p>Przejrzyj teczkę <b>teraz</b> – jest w niej wszystko, czego potrzebujesz do zadań.</p>
-        <p class="tk-ost">⚠ Po rozpoczęciu misji zajrzenie do teczki kosztuje <b>25% punktów</b> za zadanie.</p>
+        <p class="tk-ost">⚠ W czasie misji teczki już nie będzie – tylko podpowiedzi (każda kosztuje punkty).</p>
         <p><button class="glowny" data-teczka>📂 Otwórz teczkę</button> <button class="drugi" data-start>Rozpocznij zadania ▸</button> <button class="link" data-x>Wróć do mapy</button></p></section>`;
       $("[data-teczka]", w).onclick = () => teczka(e, null, true);
       $("[data-start]", w).onclick = () => ok(true);
@@ -643,19 +694,54 @@
 
   // Niedokończona misja (S.niedok[id]: poziom, odp {nr: [dobrze, podpowiedzi, pkt]}, h {nr: podpowiedzi}) zapisuje się
   // po każdym zadaniu – uczeń wraca do niej na tym samym poziomie (bez zaczynania od nowa) i może pomijać zadania.
+  function rngZ(ziarno) {   // generator z ziarnem: to samo ziarno = te same „losowe” liczby
+    let h = 2166136261; for (const c of ziarno) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  /* Warianty zadania (każdy uczeń dostaje inne dane, te same przy każdym otwarciu): `wz` = lista nadpisań (q, o, a, ok, el…),
+     `gen(r)` = funkcja zwracająca nadpisania z liczbami losowanymi przez r() (0–1) albo r.int(a, b). */
+  function wariantZadania(z, ziarno) {
+    if (!z.wz && !z.gen) return z;
+    const r = rngZ(ziarno); r.int = (a, b) => a + Math.floor(r() * (b - a + 1));
+    const nad = z.wz ? z.wz[Math.floor(r() * z.wz.length)] : z.gen(r);
+    return Object.assign({}, z, nad, { wz: null, gen: null });
+  }
+  // Zestaw zadań ucznia: z puli misji (e.zadania) losowane są w stałej, własnej kolejności e.losuj zadań (bez pola – wszystkie).
+  function zadaniaUcznia(e, poziom, dom) {   // dom = praca w domu: pula poszerzona o zadania z wyższego poziomu (trudniejsze)
+    let pula = e.bezPoziomu ? e.zadania.wszystkie : e.zadania[poziom];
+    if (dom && !e.bezPoziomu) { const nast = POZ[POZ.indexOf(poziom) + 1]; if (nast && e.zadania[nast]) pula = e.zadania[nast].concat(pula); }
+    const lista = kolejnoscUcznia(pula, [S.gracz && S.gracz.n, e.id, poziom, dom ? "dom" : ""].join("|"));
+    return e.losuj ? lista.slice(0, e.losuj) : lista;
+  }
+  function kolejnoscUcznia(lista, ziarno) {   // tasowanie z ziarnem: ten sam uczeń/misja/poziom = zawsze ta sama kolejność
+    const los = rngZ(ziarno);
+    const a = lista.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(los() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+  }
+  // Opcja: misje poza lekcją (w domu) tylko w aplikacji Agencji na Windows (true = włączone). Wtedy w przeglądarce / na telefonie
+  // uczeń dostaje ekran z linkiem do pobrania aplikacji. Domyślnie wyłączone.
+  const DOM_TYLKO_APLIKACJA = false;
   async function grajMisje(e) {
     S.niedok = S.niedok || {};
     let T = S.niedok[e.id];
+    if (DOM_TYLKO_APLIKACJA && uczen() && !(window.KONSOLA && window.KONSOLA.dostepna()) && !(await naLekcji())) {
+      const w = szkielet("mapa");
+      w.innerHTML = `<section class="karta akta"><h2>🏠 Misje w domu – tylko w aplikacji</h2>
+        <p>Poza lekcją misje robimy w <b>aplikacji Agencji</b>. <b>Działa tylko na komputerze z Windows</b> – nie uruchomisz jej na telefonie, tablecie, Macu ani Linuksie. Pobierz ją, uruchom i zaloguj się tak samo jak tutaj – postęp jest ten sam.</p>
+        <p class="mala">Nie masz komputera z Windows? Zrób misję w szkole na lekcji albo zapytaj nauczyciela o inny termin.</p>
+        <p><a class="glowny przycisk" href="../../../aplikacja/Agencja%20Cyfrowych%20Detektywów.exe" download>⬇ Pobierz aplikację</a> <button class="link" data-x>Wróć do mapy</button></p></section>`;
+      $("[data-x]", w).onclick = () => mapa();
+      return;
+    }
     if (!T) {
       let poziom = "rekrut";
       if (!e.bezPoziomu) { poziom = await wyborPoziomu(e); if (!poziom) return mapa(); }
       await scena(e.wstep[S.motyw]);
       if (!(await akta(e))) return mapa();
-      T = S.niedok[e.id] = { poziom, odp: {}, h: {}, t: Date.now() };
+      T = S.niedok[e.id] = { poziom, odp: {}, h: {}, t: Date.now(), dom: uczen() && !(await naLekcji()) ? 1 : 0 };
     }
     const poziom = T.poziom;
     S.trwa = { id: e.id, poziom, t: Date.now() }; zapisz();
-    const zad = e.bezPoziomu ? e.zadania.wszystkie : e.zadania[poziom];
+    const zad = zadaniaUcznia(e, poziom, T.dom);
     const pkt = e.bezPoziomu ? 10 : F.poziomy[poziom].pkt;
     const wolne = () => zad.map((_, i) => i).filter((i) => !T.odp[i]);
     let i = wolne()[0];
@@ -685,7 +771,7 @@
     }
     await scena(e.koniec[S.motyw]);
     const przed = stopien();
-    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? null : ocena(poziom, proc), podp, zad: wyniki, data: new Date().toISOString() };
+    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? null : ocena(poziom, proc), podp, zad: wyniki, data: new Date().toISOString(), dom: T.dom ? 1 : 0 };
     let rodzaj = "pierwszy", stara = null;
     if (pierwszy) {
       S.misje[e.id] = Object.assign({}, rec, { maxPoziom: poziom, xpMax: rec.pkt, proby: [rec] });
@@ -722,6 +808,7 @@
   /* Jedno zadanie. Zwraca {pkt, podp}, {idz: nr} / {pomin: true} (przejście do innego zadania misji) albo null (wyjście).
      nav (tylko w misji): odp – odpowiedziane zadania, h – zużyte podpowiedzi, podp(n) / wynik([dobrze, podp, pkt]) – zapis. */
   function zadanie(e, z, nr, ile, pkt, suma, bonus, nav) {
+    z = wariantZadania(z, [(S.gracz && S.gracz.n) || "", e.id, z.id || z.q, nr].join("|"));
     if (z.cele && window.KONSOLA) {   // zadanie z konsolą: każdy uczeń dostaje swój cel (np. inną domenę), ten sam przy każdym otwarciu
       const cel = window.KONSOLA.wybierz(z.cele, ((S.gracz && S.gracz.n) || "") + "|" + e.id + "|" + nr), pod = (t) => String(t).split("{cel}").join(cel);
       const real = z.real && typeof z.real === "object" ? Object.fromEntries(Object.entries(z.real).map(([k, v]) => [k, pod(v)])) : z.real;
@@ -752,7 +839,7 @@
         <div class="podp-box"></div>
         <div class="wynik" aria-live="polite"></div>
         <div class="zad-p">
-          ${teczkaE(e) ? `<button class="drugi" data-teczka title="Zajrzenie do teczki w czasie misji kosztuje 25% punktów za to zadanie">📂 Teczka (${tk ? "kara naliczona" : "−25% pkt"})</button>` : ""}
+          
           <button class="drugi" data-podp>💡 Podpowiedź (−${koszt(1)}% pkt)</button>
           ${przel ? `<button class="drugi" data-przel title="Przelicz krok po kroku – bez utraty punktów">🧮 Przelicznik</button>` : ""}
           ${(z.konsola || z.real) && window.KONSOLA ? (window.KONSOLA.dostepna() ? `<button class="drugi" data-konsola title="Wiersz polecenia z prawdziwymi danymi tego komputera">🖥️ Konsola</button>`
@@ -767,6 +854,8 @@
         if (z.typ === "wiele") return `<p class="mala">Zaznacz wszystkie poprawne.</p>` + kolO.map((i) => `<button class="opcja" data-w="${i}" aria-pressed="false">☐ ${esc(z.o[i])}</button>`).join("");
         if (z.typ === "blad") return z.el.map((t, i) => `<button class="opcja kod" data-o="${i}">${esc(t)}</button>`).join("");
         if (z.typ === "kolej") return `<ol class="kolej"></ol>`;
+        if (z.typ === "kat") return `<p class="mala">Przypisz każdy element do właściwej kolumny.</p><div class="pary">${z.el.map((t, i) => `<label class="para"><span>${esc(t)}</span><select data-p="${i}"><option value="">— wybierz kolumnę —</option>${z.kat.map((k, j) => `<option value="${j}">${esc(k)}</option>`).join("")}</select></label>`).join("")}</div>`;
+        if (z.typ === "luka") return `<p class="luka">${esc(z.tx).replace(/\{(\d+)\}/g, (m, n) => `<select data-p="${n}"><option value="">…</option>${z.luki[+n].map((o, j) => `<option value="${j}">${esc(o)}</option>`).join("")}</select>`)}</p>`;
         if (z.typ === "para") return `<div class="pary">${z.l.map((t, i) => `<label class="para"><span>${esc(t)}</span><select data-p="${i}"><option value="">— wybierz —</option>${kolR.map((j) => `<option value="${j}">${esc(z.r[j])}</option>`).join("")}</select></label>`).join("")}</div>`;
         return `<input class="wpis" placeholder="${esc(z.ph || "")}" autocomplete="off" spellcheck="false">`;
       }
@@ -841,6 +930,7 @@
         if (z.typ === "wybor" || z.typ === "blad") { if (stan.wyb == null) return wynik("Najpierw wybierz odpowiedź.", "uwaga"); dobrze = stan.wyb === z.a; }
         else if (z.typ === "wiele") { if (!stan.wiele.size) return wynik("Zaznacz co najmniej jedną odpowiedź.", "uwaga"); dobrze = stan.wiele.size === z.a.length && z.a.every((i) => stan.wiele.has(i)); }
         else if (z.typ === "kolej") dobrze = stan.kol.every((v, i) => v === i);
+        else if (z.typ === "kat" || z.typ === "luka") { if (z.a.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Uzupełnij wszystkie pola.", "uwaga"); dobrze = z.a.every((v, i) => +stan.para[i] === v); }
         else if (z.typ === "para") { if (z.l.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Dopasuj wszystkie elementy.", "uwaga"); dobrze = z.l.every((_, i) => +stan.para[i] === i); }
         else if (z.real) {   // odpowiedź z prawdziwych danych komputera (konsola.js); bez aplikacji – tylko format odpowiedzi
           const v = wp.value.trim(); if (!v) return wynik("Wpisz odpowiedź.", "uwaga");
@@ -849,7 +939,7 @@
           if (r === null) { tylkoFormat = true; dobrze = (!z.wzor || new RegExp(z.wzor, "i").test(v)) && window.KONSOLA.wiarygodne(z.real, v, S.dane || {}); } else dobrze = r;
           if (dobrze && typeof z.real === "string") { S.dane = S.dane || {}; S.dane[z.real] = v; }
         }
-        else { const v = norm(wp.value); if (!v) return wynik("Wpisz odpowiedź.", "uwaga"); dobrze = z.ok.some((x) => norm(x) === v); }
+        else { const v = norm(wp.value); if (!v) return wynik("Wpisz odpowiedź.", "uwaga"); dobrze = z.zakres ? (/^\d+([.,]\d+)?$/.test(v) && +v.replace(",", ".") >= z.zakres[0] && +v.replace(",", ".") <= z.zakres[1]) : z.ok.some((x) => norm(x) === v); }
         sprawdzone = true;
         const zdobyte = dobrze ? pkt * kary[Math.min(uzyte, kary.length - 1)] * (kalk ? 0.75 : 1) * (tk ? 0.75 : 1) : 0;
         if (nav) { nav.wynik([dobrze ? 1 : 0, uzyte, zdobyte]); if (pm) pm.remove(); }
@@ -857,6 +947,7 @@
         // pokaż poprawne
         if (z.typ === "wybor" || z.typ === "blad") $$("[data-o]", w).forEach((b) => { const i = +b.dataset.o; if (i === z.a) b.classList.add("dobra"); else if (i === stan.wyb) b.classList.add("zla"); });
         if (z.typ === "wiele") $$("[data-w]", w).forEach((b) => { const i = +b.dataset.w; if (z.a.includes(i)) b.classList.add("dobra"); else if (stan.wiele.has(i)) b.classList.add("zla"); });
+        if (z.typ === "kat" || z.typ === "luka") $$("[data-p]", w).forEach((s) => { s.disabled = true; s.classList.add(+s.value === z.a[+s.dataset.p] ? "dobra" : "zla"); });
         if (z.typ === "para") $$("[data-p]", w).forEach((s) => { s.disabled = true; s.classList.add(+s.value === +s.dataset.p ? "dobra" : "zla"); });
         if (wp) wp.disabled = true;
         bp.disabled = true;
@@ -1135,13 +1226,26 @@
     stanOkna(w.cmd ? "cmd" : "poza");
     const veyon = window.KONSOLA ? window.KONSOLA.veyon() : Promise.resolve(false);   // demonstracja Veyon (w aplikacji) to nie ucieczka z gry
     Promise.all([naLekcji(), veyon]).then(([tak, v]) => {
-      if (!tak || !uczen() || v) return;
+      const dom = !tak;   // poza lekcją (praca w domu) zapisujemy wyjścia tylko w trakcie misji
+      if (!uczen() || v || (dom && !S.trwa)) return;
       const a = { t: w.t, id: w.id };
+      if (dom) a.d = 1;
       if (w.cmd) a.c = 1;   // praca w Wierszu polecenia – w Prowadzeniu 🖥, nie ⚠
       if (w.k) a.s = Math.round((w.k - w.t) / 1000);
       S.alarmy = (S.alarmy || []).concat([a]).slice(-40); w.a = a; zapisz();
     });
   }
+  // Praca w domu (misja z T.dom): wklejanie, kopiowanie, wycinanie, menu prawego przycisku i upuszczanie tekstu są zablokowane;
+  // próba wklejenia trafia do zapisu dla nauczyciela. Na lekcji wklejenie w polu odpowiedzi tylko się zapisuje.
+  const domMisja = () => !!(uczen() && S.trwa && S.niedok && S.niedok[S.trwa.id] && S.niedok[S.trwa.id].dom);
+  ["paste", "copy", "cut", "contextmenu", "drop"].forEach((typ) => document.addEventListener(typ, (ev) => {
+    if (!uczen() || !S.trwa) return;
+    const dom = domMisja();
+    if (typ === "paste" && ev.target.closest && ev.target.closest(".wpis")) {
+      S.alarmy = (S.alarmy || []).concat([{ t: Date.now(), id: S.trwa.id, w: 1, d: dom ? 1 : 0 }]).slice(-40); zapisz();
+    }
+    if (dom) { ev.preventDefault(); if (typ !== "contextmenu") dymek("🚫 W misji w domu nie można wklejać ani kopiować – wpisz odpowiedź sam(a)."); }
+  }, true));
   function powrot() {
     const w = wyjscie; wyjscie = null; w.k = Date.now();
     stanOkna("gra");
@@ -1152,7 +1256,7 @@
     if (!uczen()) return;
     const out = document.hidden || !document.hasFocus();
     if (!out) { pozaTyk = 0; if (wyjscie) powrot(); return; }
-    if (++pozaTyk === 3 && !wyjscie) poza(Date.now() - 2000);   // krótsze niż ~3 s (np. przypadkowy klawisz) się nie liczy
+    if (++pozaTyk === 5 && !wyjscie) poza(Date.now() - 4000);   // krótsze niż ~3 s (np. przypadkowy klawisz) się nie liczy
   }, 1000);
   setInterval(() => { if (!document.hidden) srodowisko(); }, 600000);
 

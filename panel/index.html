@@ -72,6 +72,7 @@ p.blad[style*="font-weight:700"]{background:color-mix(in srgb,var(--zle) 8%,var(
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
+<script src="../tresc/klasa1/gra/rozdzial3.js"></script>
 <script src="../tresc/klasa2/gra/fabula.js"></script>
 <script src="../tresc/klasa2/gra/rozdzial1.js"></script>
 <script>
@@ -168,7 +169,8 @@ function sprawdz(t){
 }
 
 function ocenaTestu(sk,mx){const p=Math.round((+sk||0)/(+mx||1)*100);for(const [g,o] of F.skalaTestow)if(p>=g-1e-9)return o;return "1"}
-function poza(e,s){const n=(s.alarmy||[]).filter(a=>a.id===e.id).length;return n?` <span class="blad" title="Wyjścia z okna gry w czasie tego etapu (na lekcji)">⚠${n}</span>`:""}
+function poza(e,s){const al=(s.alarmy||[]).filter(a=>a.id===e.id),n=al.length,dom=s.misje&&s.misje[e.id]&&s.misje[e.id].dom,wkl=al.filter(a=>a.w).length,wyj=n-wkl;
+  return (dom?` <span title="Misja zrobiona w domu (poza lekcją) – trudniejsza pula zadań">🏠</span>`:"")+(n?` <span class="blad" title="${dom?"W domu: ":"Na lekcji: "}wyjścia z okna gry: ${wyj}${wkl?"; wklejenia odpowiedzi: "+wkl:""}">⚠${n}${wkl?` (wklejeń ${wkl})`:""}</span>`:"")}
 function ocenaMisji(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p&&p.ocena!=null?`${p.ocena} (${r.ocena})`:String(r.ocena)}   // po poprawie: pierwsza (najlepsza), np. 4 (5)
 function ocenaT(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p?`${ocenaTestu(p.s,p.m)} (${ocenaTestu(r.s,r.m)})`:ocenaTestu(r.s,r.m)}   // kartkówka po poprawie: pierwsza (liczona)
 function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" style="font-size:.85em">brak imienia i nazwiska</span>`;

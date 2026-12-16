@@ -98,7 +98,7 @@ window.FABULA = {
   /* Kolejne etapy rozdziału. typ: misja | test */
   etapy: [
     {
-      id: "prolog", typ: "misja", lekcja: "Wprowadzenie do rozdziału", tytul: { det: "Wezwanie", szp: "Alarm w centrali", fan: "Pomieszana Kronika" },
+      id: "prolog", typ: "misja", losuj: 4, lekcja: "Wprowadzenie do rozdziału", tytul: { det: "Wezwanie", szp: "Alarm w centrali", fan: "Pomieszana Kronika" },
       bezPoziomu: true, lekcje: [["k1", "Historia urządzeń komputerowych w sieci"]],
       wstep: {
         det: [
@@ -159,13 +159,55 @@ window.FABULA = {
           l: ["IBM PC 5150", "Macintosh (1984)", "Nokia 7110", "D-Wave 2000Q"],
           r: ["System PC-DOS, polecenia tekstowe", "Graficzny interfejs i mysz", "Przeglądarka internetowa w telefonie", "Komputer kwantowy w chmurze"],
           h: ["Nokia to producent telefonów.", "D-Wave to firma od komputerów kwantowych.", "Macintosh jako pierwszy miał mysz i okienka, IBM PC – polecenia tekstowe."],
-          why: "IBM PC – PC-DOS; Macintosh – GUI i mysz; Nokia 7110 – WAP; D-Wave 2000Q – obliczenia kwantowe w chmurze." }
+          why: "IBM PC – PC-DOS; Macintosh – GUI i mysz; Nokia 7110 – WAP; D-Wave 2000Q – obliczenia kwantowe w chmurze." },
+        { typ: "wpisz", fab: "{szef}: „W archiwum są dwie różne daty tego samego wydarzenia. Zweryfikuj w dwóch niezależnych źródłach.”",
+          q: "Wyszukaj w Internecie i wpisz rok.", ph: "rok",
+          wz: [
+            { q: "W którym roku Linus Torvalds opublikował pierwszą wersję jądra Linux? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1991"], why: "Pierwsza wersja jądra Linux ukazała się w 1991 r." },
+            { q: "W którym roku do sprzedaży trafił Windows 95? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1995"], why: "Windows 95 zadebiutował w 1995 r." },
+            { q: "W którym roku założono firmę Google? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1998"], why: "Google powstało w 1998 r." },
+            { q: "W którym roku odbyła się premiera pierwszego iPhone’a? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["2007"], why: "Pierwszy iPhone trafił na rynek w 2007 r." },
+            { q: "W którym roku Tim Berners-Lee uruchomił pierwszą stronę WWW? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1991", "1990"], why: "Pierwszą stronę WWW Berners-Lee uruchomił w CERN w 1990–1991 r. (zależnie od źródła przyjmujemy oba)." }
+          ],
+          h: ["Użyj wyszukiwarki i otwórz co najmniej dwie różne strony.", "Najlepsze są encyklopedie i strony producentów.", "Szukaj roku, który powtarza się w obu źródłach."],
+          why: "Informację warto sprawdzić w co najmniej dwóch niezależnych, wiarygodnych źródłach." },
+        { typ: "wybor", fab: "Znalazłeś w sieci kilka opisów tej samej sprawy. {pomocnik} pyta, któremu zaufać.",
+          q: "Które źródło jest najbardziej wiarygodne?",
+          wz: [
+            { o: ["Strona producenta lub encyklopedia z podanymi autorami i źródłami", "Anonimowy post na forum bez źródeł", "Reklama z hasłem „Szok! Nie uwierzysz!”", "Wiadomość łańcuszkowa przekazana znajomym"], a: 0 },
+            { o: ["Wpis na blogu bez autora i daty", "Publikacja instytutu badawczego z bibliografią", "Film z krzykliwym tytułem i bez opisu", "Komentarz pod zdjęciem"], a: 1 },
+            { o: ["Plotka przekazana przez znajomego", "Post bez podpisu", "Strona urzędu lub uczelni z danymi kontaktowymi", "Mem z podpisem „podobno”"], a: 2 }
+          ],
+          h: ["Wiarygodne źródło ma autora i można sprawdzić, skąd są dane.", "Sensacyjne tytuły to sygnał ostrzegawczy.", "Szukaj instytucji, a nie anonimowych wpisów."],
+          why: "Wiarygodne źródło podaje autora, datę i źródła informacji; anonimowe i sensacyjne wpisy trzeba sprawdzać." },
+        { typ: "blad", fab: "{wrog} podrzucił do archiwum fałszywy „fakt”. Znajdź go.",
+          q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
+          wz: [
+            { el: ["ENIAC powstał w 1945 roku.", "Pierwszy komputer osobisty IBM PC pojawił się w 1981 roku.", "Windows 1.0 zadebiutował w 1955 roku.", "Alan Turing opisał model maszyny liczącej w 1936 roku."], a: 2, why: "Windows 1.0 trafił do sprzedaży w 1985 r., nie w 1955." },
+            { el: ["Macintosh (1984) miał graficzny interfejs i mysz.", "ENIAC mieścił się w kieszeni płaszcza.", "Berners-Lee stworzył World Wide Web.", "TCP/IP stał się standardem ARPANET w 1983 roku."], a: 1, why: "ENIAC zajmował ok. 167 m² – nie zmieściłby się w kieszeni." },
+            { el: ["Grace Hopper pracowała nad językami programowania.", "Pierwsza przeglądarka z telefonem Nokia 7110 to rok 1999.", "Internet powstał dopiero w XXII wieku.", "ARPANET był poprzednikiem Internetu."], a: 2, why: "Internet wywodzi się z ARPANET-u z lat 60. XX wieku – XXII wiek jeszcze nie nastał." }
+          ],
+          h: ["Trzy zdania są prawdziwe, jedno ma wyraźnie błędny rok lub opis.", "Sprawdź daty i rozmiary – czy brzmią wiarygodnie?", "Porównaj z tym, co znasz z osi czasu."],
+          why: "Fałszywe zdanie zawiera błędny fakt – zawsze warto sprawdzić daty i szczegóły." },
+        { typ: "wpisz", real: "wersja", konsola: true, wzor: "^(10\\.0\\.)?\\d{4,6}(\\.\\d+)?$", fab: "Agencja chce wiedzieć, na jakiej wersji Windows pracujesz.",
+          q: "W Wierszu polecenia wpisz ver. Przepisz numer wersji (liczby po słowie Version, np. 10.0.19045.1234).", ph: "np. 10.0.12345.678",
+          h: ["Kliknij „🖥 Idę do Wiersza polecenia”, potem Win + R → cmd → Enter.", "Wpisz dokładnie: ver i naciśnij Enter.", "Przepisz liczby z nawiasu kwadratowego, bez słowa Version."],
+          why: "Polecenie ver wyświetla wersję systemu Windows, np. Microsoft Windows [Version 10.0.xxxxx]." },
+        { typ: "para", fab: "{szef} układa tablicę zasłużonych dla informatyki. Dopasuj osoby.",
+          q: "Połącz osobę z jej dokonaniem.",
+          wz: [
+            { l: ["Alan Turing", "Bill Gates", "Steve Jobs", "Tim Berners-Lee"], r: ["Model maszyny liczącej i łamanie szyfrów Enigmy", "Współtwórca firmy Microsoft", "Współtwórca firmy Apple", "Twórca World Wide Web"] },
+            { l: ["Grace Hopper", "Tim Berners-Lee", "Steve Jobs", "Alan Turing"], r: ["Pionierka języków programowania i kompilatora", "Twórca World Wide Web", "Współtwórca firmy Apple i iPhone’a", "Model teoretyczny komputera (maszyna Turinga)"] },
+            { l: ["Bill Gates", "Grace Hopper", "Alan Turing", "Steve Jobs"], r: ["Współtwórca systemu Windows i firmy Microsoft", "Pionierka języków programowania", "Autor pojęcia maszyny Turinga", "Współtwórca Macintosha"] }
+          ],
+          h: ["Turing – teoria i szyfry, Hopper – języki programowania.", "Berners-Lee wymyślił WWW.", "Gates – Microsoft, Jobs – Apple."],
+          why: "Turing – maszyna obliczeniowa, Hopper – kompilator, Berners-Lee – WWW, Gates – Microsoft, Jobs – Apple." }
       ] },
       zagadka: null
     },
 
     {
-      id: "m1", typ: "misja", teczka: "systemy", lekcja: "Lekcja 3 · Systemy operacyjne", tytul: { det: "Włamanie do systemu", szp: "Infiltracja centrali", fan: "Klątwa w Sercu Systemu" },
+      id: "m1", typ: "misja", losuj: 6, teczka: "systemy", lekcja: "Lekcja 3 · Systemy operacyjne", tytul: { det: "Włamanie do systemu", szp: "Infiltracja centrali", fan: "Klątwa w Sercu Systemu" },
       lekcje: [["k2", "1.1 System komputerowy i system operacyjny"], ["k3", "1.1b Zadania systemu operacyjnego"], ["k4", "1.2 Bezpieczeństwo pracy w systemie"], ["k5", "1.3 Rozwiązywanie problemów z komputerem"], ["k6", "Zadania z rozdziału 1 (systemy operacyjne)"]],
       karta: "c1",
       wstep: {
@@ -237,7 +279,20 @@ window.FABULA = {
           { typ: "wybor", fab: "{wrog} złamał hasło do konta w kilka sekund. Ustawiamy nowe.",
             q: "Które hasło jest najbezpieczniejsze?", o: ["Kot!Lata7Nad#Dachem", "agencja123", "qwerty", "01012010"], a: 0,
             h: ["Słowa ze słownika i daty łatwo zgadnąć.", "Silne hasło jest długie i ma różne rodzaje znaków.", "Szukaj małych i wielkich liter, cyfr i symboli."],
-            why: "Silne hasło jest długie i łączy małe i wielkie litery, cyfry oraz znaki specjalne. Nie używamy w nim dat ani prostych słów." }
+            why: "Silne hasło jest długie i łączy małe i wielkie litery, cyfry oraz znaki specjalne. Nie używamy w nim dat ani prostych słów." },
+          { typ: "wiele", fab: "{wrog} podsłuchał stare hasło. Układasz nowe z cegiełek – wybierz tylko dobre.",
+            q: "Zaznacz WSZYSTKIE cegiełki, które możesz dodać do silnego hasła (długie, różne znaki, bez danych osobistych).",
+            wz: [
+              { o: ["Kot", "Lata7", "#Dachem", "Zm!ana9", "qwerty", "20102009", "imię psa"], a: [0, 1, 2, 3] },
+              { o: ["Rower", "Mgła4", "$Ksiezyc", "Ba!nan8", "123456", "mojeimie", "12.03.2008"], a: [0, 1, 2, 3] },
+              { o: ["Okno", "Szafa6", "&Zebra", "Kro!pla2", "password", "abcdef", "PESEL"], a: [0, 1, 2, 3] }
+            ],
+            h: ["Dobra cegiełka to losowe słowo, cyfra albo znak specjalny.", "Dat, imion i słów typu qwerty nie używamy.", "Cztery cegiełki są dobre."],
+            why: "Silne hasło składa się z losowych słów, cyfr i znaków specjalnych. Daty, imiona i popularne ciągi (qwerty, 123456) są łatwe do odgadnięcia." },
+          { typ: "wpisz", real: "nazwa", konsola: true, wzor: "^[A-Za-z0-9_-]{1,15}$", fab: "{pomocnik} chce wiedzieć, na którym komputerze działa podejrzany proces.",
+            q: "W Wierszu polecenia wpisz hostname. Jak nazywa się Twój komputer?", ph: "nazwa komputera",
+            h: ["Kliknij „🖥 Idę do Wiersza polecenia”, potem Win + R → cmd → Enter.", "Wpisz dokładnie: hostname i naciśnij Enter.", "Przepisz nazwę, którą wyświetliła konsola."],
+            why: "Polecenie hostname wyświetla nazwę komputera w sieci." }
         ],
         agent: [
           { typ: "kolej", fab: "{pomocnik} odtwarza plan systemu. Ułóż warstwy od dołu do góry.",
@@ -274,7 +329,20 @@ window.FABULA = {
           { typ: "wybor", fab: "Komputer jest tak zainfekowany, że {szef} rozważa przywrócenie ustawień fabrycznych.",
             q: "Co warto zrobić przed przywróceniem ustawień fabrycznych?", o: ["Zrobić aktualną kopię danych", "Nic", "Odłączyć monitor", "Zmienić nazwę komputera"], a: 0,
             h: ["Przywracanie może coś usunąć.", "Co jest najcenniejsze na komputerze?", "Kopia bezpieczeństwa."],
-            why: "Przywracanie ustawień fabrycznych może usunąć dane, więc najpierw kopia." }
+            why: "Przywracanie ustawień fabrycznych może usunąć dane, więc najpierw kopia." },
+          { typ: "wpisz", real: "ram", konsola: true, wzor: "^\\d{1,3}([.,]\\d{1,2})?$", fab: "{szef}: „Ile pamięci operacyjnej ma komputer, który atakuje {wrog}?”",
+            q: "W Wierszu polecenia wpisz systeminfo i znajdź wiersz „Całkowita pamięć fizyczna” (albo „Total Physical Memory”). Wpisz liczbę gigabajtów (zaokrągloną).", ph: "GB, np. 8",
+            h: ["Polecenie systeminfo działa kilkanaście sekund.", "Szukaj wiersza z pamięcią fizyczną, np. 8 062 MB.", "Podziel megabajty przez 1024 (8 062 MB ≈ 8 GB)."],
+            why: "Polecenie systeminfo pokazuje m.in. całkowitą pamięć fizyczną (RAM) komputera." },
+          { typ: "wpisz", zakres: [0, 80], fab: "Podejrzany program ukrywa się wśród wielu procesów przeglądarki. Policz ich ślady.",
+            q: "Otwórz Menedżera zadań (Ctrl + Shift + Esc), kartę „Szczegóły”. Ile procesów ma na liście Twoja przeglądarka (np. msedge.exe albo chrome.exe)? Wpisz liczbę.", ph: "liczba procesów",
+            h: ["Karta „Szczegóły” pokazuje pojedyncze procesy, a nie grupy.", "Posortuj listę po nazwie i policz wiersze przeglądarki.", "Jedna przeglądarka uruchamia wiele procesów (karty, rozszerzenia)."],
+            why: "Nowoczesne przeglądarki uruchamiają osobny proces dla każdej karty i rozszerzenia, dlatego procesów jest dużo. Odpowiedź sprawdzamy w zakresie 0–80, bo na każdym komputerze liczba jest inna." },
+          { typ: "kolej", fab: "Po aktualizacji w naszym komputerze zniknął dźwięk. {pomocnik} podaje kroki.",
+            q: "Ułóż rozsądną kolejność diagnozowania problemu z dźwiękiem po aktualizacji.",
+            el: ["Sprawdź, czy dźwięk nie jest wyciszony i czy wybrano właściwe urządzenie", "Uruchom narzędzie do rozwiązywania problemów z dźwiękiem", "Zaktualizuj lub cofnij sterownik karty dźwiękowej w Menedżerze urządzeń", "Przywróć system do punktu sprzed aktualizacji"],
+            h: ["Zacznij od najprostszych rzeczy – głośność i wybór urządzenia.", "Dopiero potem sterownik.", "Przywracanie systemu to ostateczność."],
+            why: "Od najprostszych do najbardziej ingerujących: ustawienia → narzędzie → sterownik → przywracanie systemu." }
         ],
         elita: [
           { typ: "wiele", fab: "{szef} chce wiedzieć, za co odpowiada system, który przejął {wrog}.",
@@ -305,7 +373,22 @@ window.FABULA = {
           { typ: "wybor", fab: "Trzeba zabezpieczyć 10-gigabajtowe nagranie z monitoringu, które zostawił {wrog}.",
             q: "Jaki system plików musi mieć dysk, żeby zapisać na nim plik o wielkości 10 GB?", o: ["NTFS", "FAT32", "Dowolny – rozmiar pliku nie ma znaczenia", "Żaden – takiego pliku nie da się zapisać"], a: 0,
             h: ["Jeden ze starszych systemów plików ma limit 4 GB na plik.", "FAT32 nie zapisze pliku większego niż 4 GB.", "Wybierz system plików używany przez Windows."],
-            why: "FAT32 przyjmuje pliki do 4 GB, NTFS obsługuje znacznie większe pliki." }
+            why: "FAT32 przyjmuje pliki do 4 GB, NTFS obsługuje znacznie większe pliki." },
+          { typ: "wybor", fab: "{szef} rozdaje polecenia – musisz odczytać ścieżki do plików.",
+            q: "Jesteś w folderze C:\\Akta\\Raporty. Która ścieżka WZGLĘDNA prowadzi stąd do pliku C:\\Akta\\Zdjecia\\ślad.jpg?",
+            wz: [
+              { q: "Jesteś w folderze C:\\Akta\\Raporty. Która ścieżka WZGLĘDNA prowadzi stąd do pliku C:\\Akta\\Zdjecia\\slad.jpg?", o: ["..\\Zdjecia\\slad.jpg", "Zdjecia\\slad.jpg", "C:\\Akta\\Zdjecia", "\\Akta\\Raporty\\slad.jpg"], a: 0 },
+              { q: "Jesteś w folderze D:\\Projekt\\Kod. Która ścieżka WZGLĘDNA prowadzi stąd do pliku D:\\Projekt\\Opis\\readme.txt?", o: ["Opis\\readme.txt", "..\\Opis\\readme.txt", "D:\\Opis\\readme.txt", "..\\..\\readme.txt"], a: 1 },
+              { q: "Jesteś w folderze C:\\Dane\\2026\\Maj. Która ścieżka WZGLĘDNA prowadzi stąd do pliku C:\\Dane\\2026\\Czerwiec\\lista.xlsx?", o: ["..\\..\\Czerwiec\\lista.xlsx", "Czerwiec\\lista.xlsx", "..\\Czerwiec\\lista.xlsx", "C:\\Czerwiec\\lista.xlsx"], a: 2 }
+            ],
+            o: ["..\\Zdjecia\\slad.jpg", "Zdjecia\\slad.jpg", "C:\\Akta\\Zdjecia", "\\Akta\\Raporty\\slad.jpg"], a: 0,
+            h: ["Dwie kropki (..) oznaczają folder nadrzędny.", "Ścieżka względna nie zaczyna się od litery dysku.", "Najpierw wyjdź o poziom w górę, potem wejdź do właściwego folderu."],
+            why: "Ścieżka względna opisuje drogę od bieżącego folderu; „..” oznacza krok w górę, a ścieżka bezwzględna zaczyna się od dysku." },
+          { typ: "wiele", fab: "{pomocnik} prosi o krótką instrukcję dla nowego agenta: jak zakończyć zawieszony program. Sprawdzimy, czy zawiera kluczowe elementy.",
+            q: "Zaznacz TRZY kroki, które powinny znaleźć się w poprawnej instrukcji „Jak zakończyć zawieszony program”.",
+            o: ["Otwórz Menedżera zadań (Ctrl + Shift + Esc)", "Zaznacz zawieszony program na liście", "Kliknij „Zakończ zadanie”", "Wyłącz komputer przyciskiem zasilania", "Odinstaluj system Windows", "Usuń folder System32"], a: [0, 1, 2],
+            h: ["Instrukcja ma trzy proste kroki w Menedżerze zadań.", "Pozostałe kroki są szkodliwe lub przesadzone.", "Najpierw otwórz okno z listą procesów."],
+            why: "Zawieszony program kończymy w Menedżerze zadań: otwieramy go, zaznaczamy program i wybieramy „Zakończ zadanie”." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: w logu {wrog} zostawił numer pokoju serwerowni zapisany dwójkowo: 1000.",
@@ -328,7 +411,7 @@ window.FABULA = {
     },
 
     {
-      id: "m2", typ: "misja", lekcja: "Lekcja 4a · Sieci komputerowe – budowa sieci",
+      id: "m2", typ: "misja", losuj: 6, lekcja: "Lekcja 4a · Sieci komputerowe – budowa sieci",
       tytul: { det: "Namierzanie nadajnika", szp: "Podsłuch w centrali", fan: "Obcy kryształ w Akademii" },
       burza: { temat: "Sieć komputerowa", kat: ["Urządzenia", "Usługi", "Sposób dostępu"] },   // ćwiczenie 1 z podręcznika (Prowadzenie → Burza mózgów)
       lekcje: [["k7", "2.1 Sieć komputerowa i urządzenia sieciowe"], ["k8", "2.2 Rodzaje sieci komputerowych"], ["k9", "2.3 Sieć lokalna LAN i adres MAC"]],
@@ -399,7 +482,62 @@ window.FABULA = {
           { typ: "wybor", fab: "Szukamy urządzenia intruza w sieci lokalnej.",
             q: "Co jednoznacznie rozpoznaje urządzenie w sieci lokalnej?", o: ["Adres MAC", "Kolor kabla", "Nazwa producenta monitora", "Moc procesora"], a: 0,
             h: ["To „odcisk palca” karty sieciowej.", "Nadaje go producent karty sieciowej.", "M…"],
-            why: "Adres MAC jest przypisany karcie sieciowej przez producenta." }
+            why: "Adres MAC jest przypisany karcie sieciowej przez producenta." },
+          { typ: "wybor", fab: "{pomocnik} wskazuje urządzenia w biurze – które do czego?",
+            q: "x",
+            wz: [
+              { q: "Które urządzenie łączy komputery w jednej sieci lokalnej biura?", o: ["Przełącznik (switch)", "Monitor", "Drukarka laserowa", "Klawiatura"], a: 0 },
+              { q: "Które urządzenie łączy sieć lokalną z Internetem i kieruje pakiety?", o: ["Router", "Przełącznik", "Skaner", "Głośnik"], a: 0 },
+              { q: "Które urządzenie zamienia sygnał z kabla operatora na sygnał dla sieci domowej?", o: ["Modem", "Mysz", "Kamera", "Pendrive"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Przełącznik – wewnątrz sieci, router – między sieciami.", "Modem współpracuje z łączem operatora.", "Pozostałe odpowiedzi to urządzenia niezwiązane z siecią."],
+            why: "Przełącznik łączy urządzenia w sieci lokalnej, router łączy sieci (np. z Internetem), a modem łączy z łączem operatora." },
+          { typ: "para", fab: "{szef} sprawdza łącza, którymi mógł działać {wrog}.",
+            q: "Połącz medium transmisyjne z jego cechą.",
+            wz: [
+              { l: ["Skrętka (kabel Ethernet)", "Światłowód", "Wi-Fi"], r: ["Miedziane żyły w parach, typowa w biurach i domach", "Światło w szklanym włóknie, bardzo duża prędkość", "Fale radiowe, bez kabla"] },
+              { l: ["Kabel koncentryczny", "Światłowód", "Bluetooth"], r: ["Miedziany rdzeń otoczony ekranem, używany m.in. w telewizji kablowej", "Przesyła impulsy świetlne na duże odległości", "Fale radiowe na krótki dystans"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Światłowód = światło.", "Wi-Fi i Bluetooth = fale radiowe.", "Skrętka i koncentryczny to kable miedziane."],
+            why: "Skrętka i koncentryk to kable miedziane, światłowód przesyła światło, a Wi-Fi i Bluetooth – fale radiowe." },
+          { typ: "wybor", fab: "{pomocnik} rysuje schemat sieci w agencji.",
+            q: "x",
+            wz: [
+              { q: "Wszystkie komputery łączą się z jednym centralnym urządzeniem (przełącznikiem). Jaka to topologia?", o: ["Gwiazdy", "Magistrali", "Pierścienia", "Drzewa binarnego"], a: 0 },
+              { q: "Komputery podłączone są do jednego wspólnego kabla, do którego „doczepia się” kolejne. Jaka to topologia?", o: ["Magistrali", "Gwiazdy", "Pierścienia", "Siatki"], a: 0 },
+              { q: "Każdy komputer jest połączony z dwoma sąsiadami, tworząc zamknięte koło. Jaka to topologia?", o: ["Pierścienia", "Gwiazdy", "Magistrali", "Hierarchii"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Topologia gwiazdy ma jedno urządzenie w środku.", "Magistrala – jeden wspólny kabel.", "Pierścień – zamknięte koło."],
+            why: "Gwiazda – jedno centralne urządzenie, magistrala – wspólny kabel, pierścień – zamknięta pętla." },
+          { typ: "kat", fab: "{szef} inwentaryzuje sprzęt w sieci agencji.",
+            q: "Przypisz urządzenia do kolumn.",
+            wz: [
+              { el: ["Laptop", "Router", "Drukarka sieciowa", "Przełącznik", "Telefon"], kat: ["Urządzenie końcowe", "Urządzenie sieciowe"], a: [0, 1, 0, 1, 0] },
+              { el: ["Komputer stacjonarny", "Punkt dostępowy Wi-Fi", "Tablet", "Router", "Smartfon"], kat: ["Urządzenie końcowe", "Urządzenie sieciowe"], a: [0, 1, 0, 1, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Urządzenie końcowe – z niego korzysta człowiek.", "Urządzenie sieciowe – przekazuje dane między innymi.", "Router i przełącznik to urządzenia sieciowe."],
+            why: "Urządzenia końcowe (komputer, telefon, drukarka) korzystają z sieci, a urządzenia sieciowe (router, przełącznik, punkt dostępowy) przekazują dane." },
+          { typ: "luka", fab: "{pomocnik} dyktuje definicję sieci.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Sieć komputerowa to zespół połączonych {0}, które wymieniają dane według wspólnych {1}.", luki: [["urządzeń", "kolorów", "marek"], ["protokołów", "haseł", "ikon"]], a: [0, 0] },
+              { tx: "Zasady, według których urządzenia w sieci się porozumiewają, nazywamy {0}, a sieć o zasięgu budynku – siecią {1}.", luki: [["protokołami", "aplikacjami", "kablami"], ["lokalną (LAN)", "rozległą (WAN)", "osobistą (PAN)"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Urządzenia komunikują się według protokołów.", "Budynek to zasięg lokalny.", "LAN = Local Area Network."],
+            why: "Sieć to połączone urządzenia wymieniające dane według wspólnych zasad – protokołów; sieć w budynku to LAN." },
+          { typ: "wpisz", ph: "skrót",
+            wz: [
+              { q: "Wpisz skrót (3 litery) sieci lokalnej, np. w jednej pracowni.", ok: ["lan"], why: "LAN = Local Area Network, sieć lokalna." },
+              { q: "Wpisz skrót (3 litery) sieci o rozległym zasięgu, np. łączącej kraje.", ok: ["wan"], why: "WAN = Wide Area Network, sieć rozległa." },
+              { q: "Wpisz skrót (4 litery) bezprzewodowej sieci lokalnej Wi-Fi.", ok: ["wlan"], why: "WLAN = Wireless Local Area Network, bezprzewodowa sieć lokalna." }
+            ],
+            q: "x", why: "x", fab: "{pomocnik} zna skróty – a Ty?",
+            h: ["Skrót tworzą pierwsze litery angielskiej nazwy.", "L – Local, W – Wide / Wireless.", "Pisz małymi lub wielkimi – bez znaczenia."] }
         ],
         agent: [
           { typ: "wybor", fab: "{pomocnik} śledzi pakiety {wrog}: najpierw przez przełącznik w biurze, potem przez router.",
@@ -427,7 +565,53 @@ window.FABULA = {
             q: "Zaznacz WSZYSTKIE role, które pełni smartfon udostępniający połączenie internetowe.",
             o: ["Punkt dostępowy wi-fi", "Router", "Serwer DHCP", "Serwer DNS", "Drukarka sieciowa", "Serwer poczty"], a: [0, 1, 2, 3],
             h: ["Laptop łączy się z telefonem przez wi-fi i dostaje adres IP automatycznie.", "Telefon łączy dwie sieci: wi-fi i sieć komórkową.", "Cztery odpowiedzi są poprawne."],
-            why: "Smartfon z hotspotem to punkt dostępowy i router, a dla podłączonych urządzeń także serwer DHCP i DNS." }
+            why: "Smartfon z hotspotem to punkt dostępowy i router, a dla podłączonych urządzeń także serwer DHCP i DNS." },
+          { typ: "wpisz", ph: "liczba",
+            gen: (r) => { const p = [24, 25, 26, 27, 28][r.int(0, 4)], m = ["255.255.255.0", "255.255.255.128", "255.255.255.192", "255.255.255.224", "255.255.255.240"][p - 24]; return { q: `Sieć ma maskę ${m} (/${p}). Ile urządzeń (hostów) można w niej podłączyć? (Odejmij adres sieci i rozgłoszeniowy.)`, ok: [String(Math.pow(2, 32 - p) - 2)] }; },
+            fab: "{szef} planuje liczbę komputerów w sieci. Każdy z Was dostał inną maskę.",
+            h: ["Liczba bitów hosta = 32 − długość maski (np. /24 → 8 bitów).", "Wszystkich adresów jest 2 do potęgi liczby bitów hosta.", "Odejmij 2: adres sieci i adres rozgłoszeniowy."],
+            why: "Liczba hostów = 2^(32 − prefiks) − 2, bo pierwszy adres to adres sieci, a ostatni – rozgłoszeniowy." },
+          { typ: "kolej", fab: "{pomocnik}: „Komputer ma kabel, ale nie ma adresu IP.” Ułóż kroki diagnozy.",
+            q: "Ułóż rozsądną kolejność diagnozowania.",
+            wz: [
+              { el: ["Sprawdź, czy kabel jest wpięty i świecą diody przy gnieździe", "Uruchom ipconfig i sprawdź, czy jest adres IP", "Wykonaj ipconfig /renew, żeby poprosić DHCP o nowy adres", "Zgłoś problem opiekunowi sieci, jeśli adres nadal nie pojawia się"] },
+              { el: ["Sprawdź, czy Wi-Fi jest włączone i połączone z właściwą siecią", "Uruchom ipconfig i sprawdź adres IP oraz bramę", "Rozłącz i połącz ponownie z siecią", "Zgłoś awarię, jeśli adres nadal zaczyna się od 169.254"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw sprawdź to, co proste i fizyczne.", "Potem sprawdź adres i spróbuj go odnowić.", "Zgłoszenie jest ostatnim krokiem."],
+            why: "Od najprostszych kroków (połączenie), przez sprawdzenie adresu i jego odnowienie, aż do zgłoszenia awarii." },
+          { typ: "luka", fab: "{pomocnik} uzupełnia kartę zasobu urządzenia.",
+            q: "Uzupełnij opis adresu MAC.",
+            tx: "Adres MAC ma {0} bitów, czyli {1} par cyfr szesnastkowych. Przydziela go {2}.", luki: [["48", "32", "64"], ["6", "4", "8"], ["producent karty sieciowej", "serwer DHCP", "dostawca Internetu"]], a: [0, 0, 0],
+            h: ["MAC to 6 bajtów.", "Jeden bajt to dwie cyfry szesnastkowe (para).", "Adres zapisany jest w sprzęcie, więc nadaje go producent."],
+            why: "Adres MAC ma 48 bitów (6 bajtów = 6 par cyfr szesnastkowych) i jest nadawany przez producenta karty sieciowej." },
+          { typ: "kat", fab: "{szef} porządkuje cechy adresów, żeby się nie pomylić.",
+            q: "Przypisz cechę do adresu MAC albo IP.",
+            wz: [
+              { el: ["Zapisany w karcie sieciowej fabrycznie", "Zmienia się po przejściu do innej sieci", "Zapis 6 par cyfr szesnastkowych", "Zapis 4 liczb 0–255 z kropkami"], kat: ["Adres MAC", "Adres IP"], a: [0, 1, 0, 1] },
+              { el: ["Identyfikuje kartę sieciową", "Przydziela go serwer DHCP", "Przykład: 00-1A-2B-3C-4D-5E", "Przykład: 192.168.0.15"], kat: ["Adres MAC", "Adres IP"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["MAC – „fizyczny”, z fabryki.", "IP – „logiczny”, zależy od sieci.", "Hex z myślnikami = MAC, liczby z kropkami = IP."],
+            why: "MAC jest stały i zapisany w karcie (szesnastkowo), a adres IP zależy od sieci i bywa przydzielany przez DHCP (cztery liczby 0–255)." },
+          { typ: "wiele", fab: "{wrog} zostawił w logach kilka adresów. Które mogą być adresami MAC?",
+            q: "Zaznacz WSZYSTKIE poprawne adresy MAC.",
+            wz: [
+              { o: ["00-1A-2B-3C-4D-5E", "A4:5E:60:C3:11:0F", "192.168.1.15", "00-1A-2B-3C-4D", "GG-12-34-56-78-90"], a: [0, 1] },
+              { o: ["3C-52-82-0A-FF-10", "10:7B:44:9D:20:C8", "255.255.255.0", "12-34-56-78-9A", "ZZ:11:22:33:44:55"], a: [0, 1] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Poprawny MAC ma 6 par cyfr 0–9 i liter A–F.", "Liczby z kropkami to adresy IP.", "Sprawdź liczbę par i czy nie ma liter spoza A–F."],
+            why: "Adres MAC składa się z 6 par cyfr szesnastkowych (0–9, A–F) oddzielonych - lub :." },
+          { typ: "wybor", fab: "Przełącznik w biurze odebrał ramkę dla urządzenia, którego jeszcze nie zna.",
+            q: "x",
+            wz: [
+              { q: "Co zrobi przełącznik, gdy w tablicy nie ma adresu MAC odbiorcy?", o: ["Wyśle ramkę do wszystkich portów oprócz tego, z którego przyszła, i zapamięta nadawcę", "Odrzuci ramkę bez żadnej reakcji", "Zmieni adres IP odbiorcy", "Wyłączy sieć na 5 minut"], a: 0 },
+              { q: "Skąd przełącznik wie, do którego portu wysłać ramkę?", o: ["Z tablicy adresów MAC, którą uzupełnia na podstawie odbieranych ramek", "Z nazwy komputera wpisanej przez użytkownika", "Z koloru kabla", "Z numeru telefonu właściciela"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Przełącznik pracuje na adresach MAC.", "Uczy się, kto jest na którym porcie.", "Gdy nie zna – rozsyła ramkę szeroko."],
+            why: "Przełącznik buduje tablicę adresów MAC (adres → port) z odbieranych ramek; nieznanego odbiorcę szuka, rozsyłając ramkę do pozostałych portów." }
         ],
         elita: [
           { typ: "wpisz", przel: true, fab: "Ostatnia para adresu MAC intruza to FF. {pomocnik} potrzebuje tej liczby w systemie dziesiętnym.",
@@ -456,7 +640,58 @@ window.FABULA = {
             q: "Ułóż rodzaje sieci od najmniejszego do największego zasięgu.",
             el: ["PAN", "LAN", "MAN", "WAN"],
             h: ["P = osobista.", "L = lokalna, M = miejska.", "W = rozległa."],
-            why: "PAN (osobista) < LAN (lokalna) < MAN (miejska) < WAN (rozległa)." }
+            why: "PAN (osobista) < LAN (lokalna) < MAN (miejska) < WAN (rozległa)." },
+          { typ: "wpisz", przel: true, ph: "liczba",
+            gen: (r) => { const v = r.int(16, 255); return { q: `Ostatnia para adresu MAC z logów to ${v.toString(16).toUpperCase()}. Ile to jest w systemie dziesiętnym?`, ok: [String(v)] }; },
+            fab: "{pomocnik} porównuje końcówki adresów MAC z logów. Każdy dostał inną końcówkę.",
+            h: ["Pierwsza cyfra szesnastkowa liczy szesnastki, druga – jedności.", "Litery A–F to liczby 10–15.", "Wynik = pierwsza cyfra × 16 + druga cyfra."],
+            why: "Dwucyfrowa liczba szesnastkowa = (pierwsza cyfra × 16) + druga cyfra." },
+          { typ: "wpisz", przel: true, ph: "dwie cyfry szesnastkowe",
+            gen: (r) => { const v = r.int(32, 255), h = v.toString(16).toUpperCase(); return { q: `Urządzenie ma ostatni bajt adresu MAC równy ${v} (dziesiętnie). Zapisz go szesnastkowo (dwie cyfry).`, ok: [h, h.toLowerCase()] }; },
+            fab: "{szef} prosi o zapis końcówki adresu w formie, w jakiej widać ją w logach.",
+            h: ["Podziel liczbę przez 16 – wynik to pierwsza cyfra.", "Reszta z dzielenia to druga cyfra.", "10–15 zapisujemy jako A–F."],
+            why: "Szesnastkowo: pierwsza cyfra = liczba ÷ 16 (część całkowita), druga = reszta; 10–15 to A–F." },
+          { typ: "wiele", fab: "{wrog} zapisuje adresy MAC na różne sposoby, żeby zmylić {pomocnik}.",
+            gen: (r) => {
+              const b = Array.from({ length: 6 }, () => r.int(16, 255).toString(16).toUpperCase().padStart(2, "0")), zm = b.slice(); zm[r.int(0, 5)] = "ZZ";
+              const dl = b.slice(0, 5).join("-");
+              return { q: `Zaznacz WSZYSTKIE zapisy tego samego adresu MAC co ${b.join("-")}.`,
+                o: [b.join(":"), b.join("").toLowerCase(), b.join("-").toLowerCase(), zm.join("-"), dl, b.slice().reverse().join("-")], a: [0, 1, 2] }; },
+            q: "x", o: ["a", "b"], a: [0],
+            h: ["Adres MAC to 6 bajtów – 12 cyfr szesnastkowych, bez względu na separator.", "Wielkość liter i znak oddzielający (- albo :) nie zmieniają adresu.", "Zapis z literami spoza A–F, z 5 parami albo odwróconą kolejnością to inny (lub błędny) adres."],
+            why: "Ten sam adres można zapisać z myślnikami, dwukropkami albo bez separatorów, dużymi lub małymi literami. Zmiana kolejności par, brak pary lub znaki spoza 0–F tworzą inny albo niepoprawny adres." },
+          { typ: "wybor", fab: "Laptop {wrog} dostał dziwny adres IP i nie ma Internetu.",
+            q: "x",
+            wz: [
+              { q: "Komputer ma adres 169.254.12.7 i nie otwiera stron. Co to najpewniej oznacza?", o: ["Komputer nie dostał adresu z serwera DHCP i nadał sobie adres automatyczny", "Komputer ma najszybsze możliwe łącze", "Komputer jest serwerem DNS", "Adres jest zarezerwowany dla routera"], a: 0 },
+              { q: "Po uruchomieniu komputera ipconfig pokazuje 169.254.201.33. Co sprawdzisz najpierw?", o: ["Czy kabel/Wi-Fi jest podłączony i czy działa serwer DHCP (router)", "Czy karta graficzna ma sterownik", "Czy system plików to NTFS", "Czy drukarka ma papier"], a: 0 },
+              { q: "Adres 169.254.x.x w ipconfig oznacza…", o: ["brak odpowiedzi od serwera DHCP", "połączenie z Internetem przez światłowód", "adres bramy domyślnej", "adres publiczny z naszej szkoły"], a: 0 }
+            ],
+            h: ["Zakres 169.254.0.0/16 to adresy automatyczne (APIPA).", "System nadaje sobie taki adres, gdy nikt mu nie przydzielił IP.", "Skąd komputer zwykle dostaje IP? Z serwera DHCP, najczęściej w routerze."],
+            why: "Adres 169.254.x.x (APIPA) komputer nadaje sobie sam, gdy nie dostanie adresu od serwera DHCP – trzeba sprawdzić połączenie i router." },
+          { typ: "wpisz", real: "maska", konsola: true, wzor: "^(255|254|252|248|240|224|192|128|0)(\\.(255|254|252|248|240|224|192|128|0)){3}$",
+            fab: "{pomocnik} rozrysowuje zasięg naszej sieci. Brakuje maski podsieci Twojego komputera.",
+            q: "W Wierszu polecenia wpisz ipconfig. Przepisz maskę podsieci swojego komputera (np. 255.255.255.0).", ph: "np. 255.255.255.0",
+            h: ["Kliknij „🖥 Idę do Wiersza polecenia”, potem Win + R → cmd → Enter.", "Wpisz ipconfig i znajdź wiersz „Maska podsieci”.", "Przepisz cztery liczby oddzielone kropkami."],
+            why: "Maska podsieci mówi, która część adresu IP wskazuje sieć, a która urządzenie (najczęściej 255.255.255.0)." },
+          { typ: "kat", fab: "{szef} układa mapę zasięgów: do jakiej sieci należą opisane połączenia?",
+            q: "Przypisz każde połączenie do rodzaju sieci.",
+            wz: [
+              { el: ["Słuchawki Bluetooth z telefonem", "Komputery w jednej pracowni", "Sieć wodociągów w mieście", "Połączenie między krajami"], kat: ["PAN (osobista)", "LAN (lokalna)", "MAN/WAN (rozległa)"], a: [0, 1, 2, 2] },
+              { el: ["Smartwatch z telefonem", "Wi-Fi w mieszkaniu", "Internet łączący kontynenty", "Sieć uczelni w kampusie"], kat: ["PAN (osobista)", "LAN (lokalna)", "MAN/WAN (rozległa)"], a: [0, 1, 2, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["PAN = kilka metrów wokół człowieka.", "LAN = jeden budynek lub teren.", "MAN/WAN = miasto, kraj, świat."],
+            why: "PAN – kilka metrów (Bluetooth), LAN – budynek, MAN – miasto, WAN – kraje i kontynenty." },
+          { typ: "luka", fab: "{pomocnik} dyktuje raport, a w nim brakuje słów.",
+            q: "Uzupełnij raport wyborem właściwych słów.",
+            wz: [
+              { tx: "Gdy komputer chce wysłać dane poza sieć lokalną, kieruje je do {0}, a do rozpoznania urządzeń w tej samej sieci używa adresów {1}.", luki: [["bramy domyślnej (routera)", "drukarki", "przełącznika"], ["MAC", "DNS", "WWW"]], a: [0, 0] },
+              { tx: "Każde urządzenie sieciowe ma unikatowy adres {0}, który jest zapisany w {1}.", luki: [["fizyczny MAC", "IP z DHCP", "e-mail"], ["karcie sieciowej", "Menedżerze zadań", "pliku hosts"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Poza sieć lokalną wychodzi się przez bramę.", "Adres fizyczny to MAC.", "MAC nadaje producent karty."],
+            why: "Dane na zewnątrz sieci idą do bramy domyślnej, a w sieci lokalnej urządzenia rozpoznajemy po adresach MAC zapisanych w kartach sieciowych." }
         ]
       },
       zagadka: { typ: "wpisz", real: "mac_ost_dec", konsola: true, przel: true, wzor: "^\\d{1,3}$", fab: "Zagadka dodatkowa: czy {wrog} nie podszył się pod Twój komputer? Sprawdź jego odcisk.",
@@ -465,7 +700,7 @@ window.FABULA = {
     },
 
     {
-      id: "m3", typ: "misja", teczka: "siec-internet", lekcja: "Lekcja 4b · Sieci komputerowe – Internet i usługi",
+      id: "m3", typ: "misja", losuj: 6, teczka: "siec-internet", lekcja: "Lekcja 4b · Sieci komputerowe – Internet i usługi",
       tytul: { det: "Pościg przez Internet", szp: "Pościg za sygnałem", fan: "Droga do Wieży Adresów" },
       lekcje: [["k10", "2.4 Internet, czyli sieć sieci"], ["k11", "2.4b Komunikacja w sieci (infografika)"], ["k12", "2.4c Adres opisowy, DNS i konfiguracja"], ["k13", "2.5 Usługi internetowe"], ["k14", "2.6 Diagnostyka dostępu do sieci"], ["k15", "Zadania z rozdziału 2 (sieci)"]],
       animacje: ["dns", "dhcp", "ping", "tracert"],
@@ -528,7 +763,64 @@ window.FABULA = {
           { typ: "wybor", fab: "{pomocnik} wysyła ping do naszego routera i dostaje odpowiedź.",
             q: "Co potwierdza udane polecenie ping do routera?", o: ["Że komunikacja z bramą działa prawidłowo", "Że router się zepsuł", "Że Internet jest wolny", "Że brak zasilania"], a: 0,
             h: ["Router odesłał pakiety.", "Odpowiedź = połączenie działa.", "Router to brama do Internetu."],
-            why: "Skoro router odpowiedział, komunikacja z bramą działa." }
+            why: "Skoro router odpowiedział, komunikacja z bramą działa." },
+          { typ: "wybor", fab: "{pomocnik} podsłuchuje, jakich protokołów używał {wrog}.",
+            q: "x",
+            wz: [
+              { q: "Którego protokołu używa się do bezpiecznego (szyfrowanego) otwierania stron WWW?", o: ["HTTPS", "HTTP", "FTP", "DHCP"], a: 0 },
+              { q: "Który protokół służy do wysyłania poczty elektronicznej?", o: ["SMTP", "DNS", "HTTPS", "DHCP"], a: 0 },
+              { q: "Co oznacza kłódka obok adresu strony w przeglądarce?", o: ["Połączenie ze stroną jest szyfrowane (HTTPS)", "Strona na pewno jest prawdziwa i bezpieczna", "Strona jest zablokowana przez szkołę", "Strona wymaga hasła do komputera"], a: 0 },
+              { q: "Który protokół służy do przesyłania plików na serwer?", o: ["FTP", "SMTP", "DNS", "HTTP"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["HTTPS to HTTP z szyfrowaniem.", "SMTP – „wysyłanie” listów.", "FTP = File Transfer Protocol."],
+            why: "HTTPS – szyfrowane strony, SMTP – wysyłanie poczty, FTP – przesyłanie plików. Kłódka oznacza tylko szyfrowanie połączenia, a nie uczciwość właściciela strony." },
+          { typ: "wpisz", ph: "skrót lub liczba", fab: "{szef} egzaminuje Cię z podstaw sieci.",
+            wz: [
+              { q: "Wpisz skrót (3 litery) systemu zamieniającego adresy opisowe na adresy IP.", ok: ["dns"], why: "DNS = Domain Name System." },
+              { q: "Wpisz skrót (4 litery) usługi, która automatycznie przydziela adresy IP.", ok: ["dhcp"], why: "DHCP = Dynamic Host Configuration Protocol." },
+              { q: "Wpisz numer portu, którego używa bezpieczny protokół HTTPS.", ok: ["443"], why: "HTTPS domyślnie używa portu 443." },
+              { q: "Wpisz numer portu, którego używa zwykły protokół HTTP.", ok: ["80"], why: "HTTP domyślnie używa portu 80." }
+            ],
+            q: "x", why: "x",
+            h: ["Skrót tworzą pierwsze litery angielskiej nazwy.", "HTTP – 80, HTTPS – 443, DNS – 53.", "Pisz małymi lub wielkimi – bez znaczenia."] },
+          { typ: "blad", fab: "{wrog} wpisał w logach nieprawidłowy adres IP. Znajdź go.",
+            q: "Kliknij adres, który NIE może być adresem IPv4.", el: ["a", "b"], a: 0,
+            gen: (r) => {
+              const ad = () => `${r.int(1, 223)}.${r.int(0, 255)}.${r.int(0, 255)}.${r.int(1, 254)}`;
+              const el = [ad(), ad(), ad(), ad()], k = r.int(0, 3), p = el[k].split(".");
+              p[r.int(1, 3)] = String(r.int(256, 999)); el[k] = p.join(".");
+              return { el, a: k };
+            },
+            h: ["Każda z czterech liczb musi mieścić się w zakresie 0–255.", "Sprawdź liczby po kolei.", "Szukaj liczby większej niż 255."],
+            why: "Adres IPv4 składa się z czterech liczb 0–255. Liczba większa niż 255 nie mieści się w jednym bajcie." },
+          { typ: "kat", fab: "{pomocnik} sortuje adresy z historii przeglądarki.",
+            q: "Przypisz każdy adres do rodzaju.",
+            wz: [
+              { el: ["wp.pl", "8.8.8.8", "onet.pl", "142.250.74.14"], kat: ["Adres opisowy (domena)", "Adres IP"], a: [0, 1, 0, 1] },
+              { el: ["192.168.1.1", "gov.pl", "wikipedia.org", "10.0.0.5"], kat: ["Adres opisowy (domena)", "Adres IP"], a: [1, 0, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Adres IP to cztery liczby z kropkami.", "Domena to nazwa z literami, np. wp.pl.", "DNS zamienia pierwsze na drugie."],
+            why: "Adres opisowy (domena) łatwo zapamiętać, a komputer i tak zamienia go przez DNS na adres IP." },
+          { typ: "luka", fab: "{pomocnik} dyktuje, jak działa DNS.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Gdy wpisujesz w przeglądarce nazwę strony, komputer pyta serwer {0}, który odpowiada adresem {1}.", luki: [["DNS", "DHCP", "SMTP"], ["IP", "MAC", "e-mail"]], a: [0, 0] },
+              { tx: "Serwer {0} zamienia nazwę domeny na liczbowy adres {1}, dzięki czemu komputer wie, z kim się połączyć.", luki: [["DNS", "FTP", "SMTP"], ["IP", "MAC", "poczty"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Kto zamienia nazwy na numery?", "Komputery łączą się po adresach IP.", "DNS to „książka telefoniczna” Internetu."],
+            why: "DNS to „książka telefoniczna” Internetu – zamienia nazwę domeny na adres IP." },
+          { typ: "para", fab: "{szef} układa ściągę ze skrótów, które padły na odprawie.",
+            q: "Połącz skrót z jego znaczeniem.",
+            wz: [
+              { l: ["DNS", "DHCP", "HTTP", "FTP"], r: ["Zamiana nazw na adresy IP", "Automatyczne przydzielanie adresów IP", "Przesyłanie stron WWW", "Przesyłanie plików"] },
+              { l: ["SMTP", "IP", "WWW", "DNS"], r: ["Wysyłanie poczty", "Adres urządzenia w sieci", "Strony internetowe", "Książka telefoniczna Internetu"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Zacznij od tych, które znasz.", "Reszta – metodą eliminacji.", "DNS i DHCP łatwo pomylić: pierwszy tłumaczy nazwy, drugi rozdaje adresy."],
+            why: "DNS tłumaczy nazwy na adresy, DHCP rozdaje adresy, HTTP przenosi strony, FTP – pliki, SMTP – pocztę." }
         ],
         agent: [
           { typ: "wiele", fab: "W naszej sieci padł serwer DHCP. Komputer trzeba skonfigurować ręcznie, żeby iść dalej tropem {wrog}.",
@@ -581,7 +873,61 @@ przewyższającej maksymalną liczbę przeskoków 30:
             q: "Kliknij błędne ustawienie.",
             el: ["Adres IP: 192.168.1.256", "Maska podsieci: 255.255.255.0", "Brama domyślna: 192.168.1.1", "Serwer DNS: 8.8.8.8"], a: 0,
             h: ["Każda liczba w adresie IPv4 mieści się w zakresie 0–255.", "Sprawdź każdą liczbę po kolei.", "Szukaj liczby większej niż 255."],
-            why: "256 przekracza zakres 0–255, więc 192.168.1.256 nie jest poprawnym adresem." }
+            why: "256 przekracza zakres 0–255, więc 192.168.1.256 nie jest poprawnym adresem." },
+          { typ: "wpisz", przel: true, ph: "liczba",
+            gen: (r) => { const v = r.int(1, 255), b = v.toString(2).padStart(8, "0"); return { q: `Jeden bajt adresu IP zapisano w systemie dwójkowym jako ${b}. Ile to jest w systemie dziesiętnym?`, ok: [String(v)] }; },
+            q: "x", fab: "{pomocnik} odczytuje adres z pamięci routera – zapisano go binarnie. Każdy dostał inny bajt.",
+            h: ["Wagi bitów od lewej: 128, 64, 32, 16, 8, 4, 2, 1.", "Dodaj wagi tych pozycji, na których stoi 1.", "Możesz użyć 🧮 Przelicznika (kreator bez kary)."],
+            why: "Adres IPv4 to cztery bajty (po 8 bitów). Wartość bajtu = suma wag tych bitów, które są jedynkami." },
+          { typ: "wiele", fab: "{wrog} zostawił w logach kilka adresów. Które są poprawnymi adresami IPv4?",
+            q: "Zaznacz WSZYSTKIE poprawne adresy IPv4.",
+            wz: [
+              { o: ["192.168.0.15", "10.0.0.1", "172.16.254.3", "192.168.1", "300.10.10.10", "a.b.c.d"], a: [0, 1, 2] },
+              { o: ["8.8.8.8", "127.0.0.1", "255.255.255.0", "1.2.3.4.5", "192.168.1.256", "10.10.10"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Cztery liczby oddzielone trzema kropkami.", "Każda liczba w zakresie 0–255.", "Za mało lub za dużo liczb – to nie jest IPv4."],
+            why: "Poprawny adres IPv4 ma dokładnie cztery liczby 0–255 oddzielone kropkami." },
+          { typ: "kolej", fab: "{szef} sprawdza, czy znasz procedury konfiguracji sieci.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Komputer rozgłasza prośbę o adres (DHCP Discover)", "Serwer DHCP proponuje adres (Offer)", "Komputer akceptuje propozycję (Request)", "Serwer potwierdza przydział adresu (Acknowledge)"] },
+              { el: ["Otwierasz właściwości karty sieciowej", "Wybierasz protokół internetowy w wersji 4 (IPv4)", "Wpisujesz adres IP, maskę, bramę i serwer DNS", "Zatwierdzasz i sprawdzasz połączenie poleceniem ping"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw prośba, potem oferta.", "Potwierdzenie jest na końcu.", "Przy ręcznej konfiguracji na końcu zawsze sprawdź, czy działa."],
+            why: "DHCP działa w czterech krokach (DORA): Discover, Offer, Request, Acknowledge. Ręcznie wpisujemy IP, maskę, bramę i DNS, a na końcu sprawdzamy ping." },
+          { typ: "kat", fab: "{pomocnik} porządkuje cechy protokołów w notatce.",
+            q: "Przypisz cechę do właściwego protokołu.",
+            wz: [
+              { el: ["Dane są szyfrowane", "Domyślny port 80", "Kłódka w przeglądarce", "Domyślny port 443", "Dane można łatwo podsłuchać"], kat: ["HTTP", "HTTPS"], a: [1, 0, 1, 1, 0] },
+              { el: ["Zamienia nazwę na adres IP", "Przydziela adres IP urządzeniu", "Podaje komputerowi bramę i maskę", "Odpowiada na zapytanie o domenę"], kat: ["DNS", "DHCP"], a: [0, 1, 1, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["HTTPS = HTTP + szyfrowanie.", "DNS tłumaczy, DHCP rozdaje.", "Port 80 i 443 – które do którego?"],
+            why: "HTTPS szyfruje dane (port 443), a HTTP nie (port 80). DNS zamienia nazwy na adresy, DHCP przydziela konfigurację sieci." },
+          { typ: "luka", fab: "{szef} dyktuje fragment raportu o adresie strony.",
+            q: "Uzupełnij opis adresu.",
+            wz: [
+              { tx: "W adresie https://www.agencja.edu.pl/kontakt protokół to {0}, nazwa domeny to {1}, a końcówka .pl oznacza {2}.", luki: [["https", "www", "kontakt"], ["www.agencja.edu.pl", "kontakt", "https"], ["Polskę (domena krajowa)", "firmę", "port serwera"]], a: [0, 0, 0] },
+              { tx: "W adresie http://sklep.example.com/oferta protokół to {0}, a końcówka .com oznacza zwykle {1}. Połączenie {2}.", luki: [["http", "sklep", "oferta"], ["domenę komercyjną", "Polskę", "szkołę"], ["nie jest szyfrowane", "jest szyfrowane", "jest zablokowane"]], a: [0, 0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Protokół stoi przed „://”.", "Końcówka domeny mówi o kraju lub rodzaju strony.", "HTTP bez „s” nie szyfruje."],
+            why: "Adres składa się z protokołu, nazwy domeny i ścieżki do zasobu na serwerze." },
+          { typ: "blad", fab: "{wrog} podmienił ściągę z usługami. Jedna linijka jest nieprawdziwa.",
+            q: "Kliknij błędny opis.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["HTTP – przesyłanie stron WWW", "SMTP – wysyłanie poczty", "DNS – szyfrowanie haseł", "FTP – przesyłanie plików"], a: 2 },
+              { el: ["80 – HTTP", "443 – HTTPS", "53 – SMTP", "21 – FTP"], a: 2 },
+              { el: ["Ping – sprawdza, czy urządzenie odpowiada", "Tracert – pokazuje trasę pakietów", "Ipconfig – pokazuje konfigurację karty", "Nslookup – wyłącza komputer"], a: 3 }
+            ],
+            h: ["Sprawdź każdą linijkę osobno.", "Którą usługę lub polecenie opisano niezgodnie z prawdą?", "DNS zamienia nazwy na adresy, a nie szyfruje."],
+            why: "DNS zamienia nazwy na adresy (port 53), SMTP wysyła pocztę (port 25), a nslookup tylko odpytuje DNS – niczego nie wyłącza." },
+          { typ: "wpisz", real: "dns", konsola: true, wzor: "^\\d{1,3}(\\.\\d{1,3}){3}$", fab: "{pomocnik} sprawdza, kto w naszej sieci tłumaczy nazwy na adresy.",
+            q: "W Wierszu polecenia wpisz ipconfig /all. Podaj adres serwera DNS swojego komputera.", ph: "adres IP",
+            h: ["Użyj ipconfig /all – samo ipconfig nie pokaże serwera DNS.", "Szukaj wiersza „Serwery DNS”.", "Cztery liczby oddzielone kropkami."],
+            why: "ipconfig /all pokazuje m.in. adres serwera DNS, który komputer pyta o adresy stron." }
         ],
         elita: [
           { typ: "wpisz", real: { tracert: "{cel}" }, cele: ["onet.pl", "wp.pl", "interia.pl", "allegro.pl", "gov.pl", "nask.pl", "wikipedia.org", "pw.edu.pl"], konsola: true,
@@ -643,7 +989,62 @@ Addresses:  13.227.146.66
             q: "Ułóż kroki diagnozy połączenia od najbliższego do najdalszego.",
             el: ["ping 127.0.0.1 – czy działa karta i system", "ping brama – czy działa sieć lokalna i router", "ping 8.8.8.8 – czy jest połączenie z Internetem", "ping google.pl – czy działa DNS"],
             h: ["127.0.0.1 to Twój własny komputer.", "Brama to router w Twojej sieci.", "Nazwa (google.pl) wymaga jeszcze DNS."],
-            why: "Diagnozę zaczyna się od siebie: komputer → router → Internet (adres IP) → DNS (nazwa)." }
+            why: "Diagnozę zaczyna się od siebie: komputer → router → Internet (adres IP) → DNS (nazwa)." },
+          { typ: "wpisz", real: { ping: "{cel}" }, cele: ["wp.pl", "onet.pl", "interia.pl", "gov.pl", "wikipedia.org", "8.8.8.8"], konsola: true,
+            wzor: "^\\d{1,4}$", fab: "{wrog} ukrywa się na różnych serwerach. Zmierz, jak szybko odpowiadają.",
+            q: "W Wierszu polecenia wpisz: ping {cel}. Jaki był średni czas odpowiedzi w ms?", ph: "liczba (ms)",
+            h: ["Odpowiedzi ping to wiersze „Odpowiedź z …”.", "Na końcu wyniku: „Czas średni” / „Average”.", "Przepisz samą liczbę milisekund."],
+            why: "ping mierzy czas odpowiedzi serwera. Im dalej serwer, tym zwykle dłuższy czas." },
+          { typ: "wpisz", ph: "adres IP", q: "x", why: "x", fab: "{pomocnik} wyznacza zasięg sieci, w której ukrywał się {wrog}.",
+            gen: (r) => {
+              const x = r.int(1, 250), y = r.int(2, 250);
+              return r.int(0, 1)
+                ? { q: `Komputer ma adres 192.168.${x}.${y} i maskę 255.255.255.0. Jaki jest adres tej sieci (pierwszy w sieci, z końcówką .0)?`, ok: [`192.168.${x}.0`], why: `Maska 255.255.255.0 oznacza, że trzy pierwsze liczby wskazują sieć, a ostatnia – urządzenie. Adres sieci to 192.168.${x}.0.` }
+                : { q: `Komputer ma adres 10.0.${x}.${y} i maskę 255.255.255.0. Jaki jest adres rozgłoszeniowy tej sieci (z końcówką .255)?`, ok: [`10.0.${x}.255`], why: `Adres rozgłoszeniowy to ostatni adres sieci – końcówka .255, czyli 10.0.${x}.255.` };
+            },
+            h: ["Maska 255.255.255.0 – trzy pierwsze liczby to sieć.", "Adres sieci kończy się na .0, rozgłoszeniowy na .255.", "Przepisz trzy pierwsze liczby i dopisz właściwą końcówkę."] },
+          { typ: "wiele", fab: "{szef}: „Ping na 8.8.8.8 działa, a strony się nie otwierają. Co może być przyczyną?”",
+            q: "x",
+            wz: [
+              { q: "Ping 8.8.8.8 działa, ale strony po nazwie się nie otwierają. Zaznacz WSZYSTKIE możliwe przyczyny.", o: ["Serwer DNS nie odpowiada", "Komputer ma błędny adres serwera DNS", "Przerwany kabel do routera", "Karta sieciowa jest wyłączona", "Router blokuje zapytania DNS"], a: [0, 1, 4] },
+              { q: "Ping do bramy działa, ale ping do 8.8.8.8 nie. Zaznacz WSZYSTKIE możliwe przyczyny.", o: ["Router nie ma połączenia z Internetem", "Awaria u dostawcy Internetu", "Komputer ma wyłączoną kartę sieciową", "Zły adres serwera DNS", "Zapora blokuje ruch na zewnątrz"], a: [0, 1, 4] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Zastanów się, co już działa, skoro ping przechodzi.", "Wyklucz te przyczyny, które przeczą działającemu pingowi.", "Trzy odpowiedzi są poprawne."],
+            why: "Diagnozę zawężasz do tego, co NIE zostało potwierdzone: gdy działa ping po IP, a nie po nazwie – winne jest DNS; gdy działa brama, a Internet nie – problem leży za routerem." },
+          { typ: "luka", fab: "{pomocnik} dyktuje wnioski z diagnozy.",
+            q: "Uzupełnij wnioski.",
+            tx: "Jeśli ping do bramy działa, a do 8.8.8.8 nie, problem leży {0}. Jeśli działa do 8.8.8.8, ale nie do nazwy strony, winny jest {1}.",
+            luki: [["poza siecią lokalną (u operatora lub w routerze)", "w karcie sieciowej komputera", "w klawiaturze"], ["serwer DNS", "serwer DHCP", "kabel"]], a: [0, 0],
+            h: ["Ping do bramy – sieć lokalna działa.", "Ping po IP działa, po nazwie nie – brak tłumaczenia nazwy.", "Kto tłumaczy nazwy na adresy?"],
+            why: "Każdy udany ping zawęża podejrzenia: lokalna sieć działa, więc problem jest dalej; adres IP działa, nazwa nie – to DNS." },
+          { typ: "para", fab: "{szef} układa zestaw narzędzi diagnostycznych.",
+            q: "Połącz polecenie z tym, co robi.",
+            wz: [
+              { l: ["ping", "tracert", "nslookup", "ipconfig"], r: ["Sprawdza, czy urządzenie odpowiada, i mierzy czas", "Pokazuje kolejne routery na trasie do celu", "Pyta serwer DNS o adres IP nazwy", "Pokazuje adres IP, maskę i bramę komputera"] },
+              { l: ["ipconfig /all", "getmac", "tracert", "ping"], r: ["Pokazuje pełną konfigurację kart, także DNS i MAC", "Wyświetla adres MAC karty sieciowej", "Śledzi trasę pakietów do celu", "Mierzy czas odpowiedzi urządzenia"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Nazwa polecenia często zdradza jego zadanie.", "tracert = trace route (śledzenie trasy).", "nslookup = name server lookup."],
+            why: "ping – odpowiedź i czas, tracert – trasa, nslookup – DNS, ipconfig – konfiguracja karty, getmac – adres MAC." },
+          { typ: "blad", fab: "{wrog} wpisał bramy domyślne na kilku komputerach. Jedna nie pasuje do swojej sieci.",
+            q: "Kliknij konfigurację z błędną bramą domyślną (maska 255.255.255.0).", el: ["a", "b"], a: 0,
+            gen: (r) => {
+              const x = r.int(1, 200), k = r.int(0, 3), nazwy = ["Komputer A", "Komputer B", "Komputer C", "Komputer D"];
+              const el = nazwy.map((n, i) => { const y = r.int(10, 200), br = i === k ? x + r.int(1, 5) : x; return `${n}: IP 192.168.${x}.${y}, brama 192.168.${br}.1`; });
+              return { el, a: k };
+            },
+            h: ["Maska 255.255.255.0 – trzy pierwsze liczby muszą być takie same.", "Porównaj trzecią liczbę IP i bramy w każdym wierszu.", "Szukaj wiersza, w którym trzecie liczby się różnią."],
+            why: "Brama domyślna musi leżeć w tej samej podsieci co komputer – przy masce 255.255.255.0 trzy pierwsze liczby adresu muszą być identyczne." },
+          { typ: "kolej", fab: "{pomocnik} rysuje drogę żądania strony od komputera do serwera {wrog}.",
+            q: "Ułóż drogę żądania od Twojego komputera do serwera.",
+            wz: [
+              { el: ["Komputer w pracowni", "Przełącznik w sieci szkoły", "Router (brama domyślna)", "Routery operatora w Internecie", "Serwer WWW"] },
+              { el: ["Przeglądarka tworzy żądanie", "Komputer wysyła je do bramy domyślnej", "Routery przekazują pakiety kolejnymi skokami", "Serwer WWW odbiera żądanie", "Serwer odsyła stronę tą samą drogą z powrotem"] }
+            ],
+            el: ["a", "b"],
+            h: ["Zacznij od swojego komputera.", "Brama to pierwsze urządzenie za siecią lokalną.", "Serwer jest na końcu drogi, odpowiedź wraca."],
+            why: "Dane z komputera trafiają przez przełącznik do routera (bramy), potem przez kolejne routery w Internecie do serwera, a odpowiedź wraca tą samą drogą." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: adres IPv4 ma 32 bity.", q: "Ile bitów ma adres IPv6?", ok: ["128"], ph: "liczba",

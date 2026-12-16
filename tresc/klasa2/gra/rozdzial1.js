@@ -55,7 +55,7 @@
     },
 
     {
-      id: "m1", typ: "misja", lekcja: "Strony WWW (1/3) · HTML, struktura strony", tytul: { det: "Kod podróbki" },
+      id: "m1", typ: "misja", losuj: 6, lekcja: "Strony WWW (1/3) · HTML, struktura strony", tytul: { det: "Kod podróbki" },
       lekcje: [["l1", "1.1 Jak stworzyć stronę WWW?"], ["l2", "1.2 Poznajemy język HTML"]],
       karta: "c1",
       wstep: W([
@@ -101,7 +101,39 @@
             q: "Jak w Notatniku zapisać plik z rozszerzeniem html?",
             o: ["Wybrać typ „Wszystkie pliki” i dopisać rozszerzenie", "Nic nie zmieniać", "Zapisać jako dokument Word", "Zmienić ikonę pliku"], a: 0,
             h: ["Notatnik sam dopisuje .txt.", "Zmień typ pliku.", "„Wszystkie pliki”."],
-            why: "Bez zmiany typu na „Wszystkie pliki” Notatnik doda rozszerzenie .txt." }
+            why: "Bez zmiany typu na „Wszystkie pliki” Notatnik doda rozszerzenie .txt." },
+          { typ: "wybor", fab: "{pomocnik} czyta kod podróbki i sprawdza znaczniki.",
+            q: "x",
+            wz: [
+              { q: "Którym znacznikiem tworzymy akapit tekstu?", o: ["<p>", "<a>", "<img>", "<table>"], a: 0 },
+              { q: "Którym znacznikiem tworzymy najważniejszy nagłówek na stronie?", o: ["<h1>", "<p>", "<head>", "<li>"], a: 0 },
+              { q: "Którym znacznikiem tworzymy odnośnik (link)?", o: ["<a>", "<img>", "<br>", "<title>"], a: 0 },
+              { q: "Którym znacznikiem wstawiamy obraz?", o: ["<img>", "<a>", "<p>", "<ul>"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Zapamiętaj pierwsze litery: p, h, a, img.", "Nazwy pochodzą od angielskich słów.", "Znacznik ma nawiasy < >."],
+            why: "<p> – akapit, <h1> – nagłówek, <a> – odnośnik, <img> – obraz." },
+          { typ: "kat", fab: "{szef} sprawdza, co gdzie trafia w kodzie strony.",
+            q: "Czy element należy do HEAD, czy do BODY?",
+            wz: [
+              { el: ["<title>", "Akapit tekstu <p>", "<meta charset>", "Obraz <img>"], kat: ["HEAD", "BODY"], a: [0, 1, 0, 1] },
+              { el: ["Kodowanie znaków (meta)", "Tabela <table>", "Tytuł na karcie przeglądarki", "Lista <ul>"], kat: ["HEAD", "BODY"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["HEAD to informacje dla przeglądarki.", "BODY to to, co widzi użytkownik w oknie.", "Tytuł strony jest w HEAD."],
+            why: "W HEAD są metadane i tytuł, a w BODY – treść widoczna na stronie." },
+          { typ: "luka", fab: "{pomocnik} dyktuje szkielet strony.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Dokument HTML zaczyna się od {0}, a jego widoczna treść znajduje się w części {1}.", luki: [["<!DOCTYPE html>", "<br>", "<img>"], ["BODY", "HEAD", "TITLE"]], a: [0, 0] },
+              { tx: "Znacznik otwierający zapisujemy jako <p>, a zamykający jako {0}. Atrybuty wpisujemy w znaczniku {1}.", luki: [["</p>", "<p/>", "[p]"], ["otwierającym", "zamykającym", "w komentarzu"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["DOCTYPE jest na samym początku.", "Zamykający ma ukośnik.", "Atrybuty – w otwierającym."],
+            why: "HTML zaczyna się od DOCTYPE, treść jest w BODY, a znacznik zamykający ma ukośnik." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy znaczniki w kodzie podróbki.",
+            gen: (r) => { const n = r.int(3, 12); return { q: `Liczba akapitów w kodzie strony: ${n}, każdy zapisany jako <p>…</p>. Ile znaczników (otwierających i zamykających razem) tworzy te akapity?`, ok: [String(2 * n)], why: `Każdy akapit to dwa znaczniki (<p> i </p>), więc ${n} × 2 = ${2 * n}.` }; },
+            h: ["Każdy akapit ma znacznik otwierający i zamykający.", "To dwa znaczniki na akapit.", "Pomnóż liczbę akapitów przez 2."] }
         ],
         agent: [
           { typ: "kolej", fab: "Odtwórz szkielet podróbki w dobrej kolejności.",
@@ -134,7 +166,42 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Znaczniki można zagnieżdżać.", "Wartości atrybutów zapisujemy w cudzysłowie.", "Zawartość BODY jest niewidoczna dla użytkownika.", "Poprawność kodu sprawdzisz w walidatorze W3C."], a: 2,
             h: ["Jedna część strony jest widoczna.", "Co widzi użytkownik?", "BODY jest widoczne."],
-            why: "BODY zawiera wszystko, co widać na stronie. Niewidoczne są informacje z HEAD." }
+            why: "BODY zawiera wszystko, co widać na stronie. Niewidoczne są informacje z HEAD." },
+          { typ: "kat", fab: "{pomocnik} rozbiera znacznik na części.",
+            q: "Czym jest każda część zapisu <a href=\"strona.html\">Kliknij</a>?",
+            wz: [
+              { el: ["a", "href", "strona.html"], kat: ["Nazwa znacznika", "Atrybut", "Wartość atrybutu"], a: [0, 1, 2] },
+              { el: ["img", "src", "logo.png"], kat: ["Nazwa znacznika", "Atrybut", "Wartość atrybutu"], a: [0, 1, 2] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Nazwa znacznika stoi zaraz po <.", "Atrybut to nazwa przed znakiem =.", "Wartość jest w cudzysłowie."],
+            why: "W <a href=\"…\"> a to znacznik, href – atrybut, a tekst w cudzysłowie – jego wartość." },
+          { typ: "kolej", fab: "{szef} sprawdza, czy znasz podstawową strukturę dokumentu.",
+            q: "Ułóż linie w prawidłowej kolejności.",
+            wz: [
+              { el: ["<!DOCTYPE html>", "<html>", "<head> z tytułem strony </head>", "<body> z treścią strony </body>"] },
+              { el: ["<html>", "<head>", "<title>Nazwa strony</title>", "</head>"] }
+            ],
+            el: ["a", "b"],
+            h: ["Na początku jest typ dokumentu lub znacznik html.", "HEAD jest przed BODY.", "Tytuł leży wewnątrz HEAD."],
+            why: "Kolejność: DOCTYPE, html, head z tytułem, body z treścią." },
+          { typ: "wiele", fab: "{pomocnik} sprawdza kod podróbki.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE elementy, które umieszcza się w części HEAD.", o: ["Tytuł strony <title>", "Kodowanie znaków <meta charset>", "Opis strony <meta name=\"description\">", "Akapit tekstu <p>", "Obraz <img>"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE elementy widoczne w oknie strony (w części BODY).", o: ["Nagłówek <h1>", "Akapit <p>", "Lista <ul>", "Kodowanie <meta charset>", "Tytuł karty <title>"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["HEAD – dla przeglądarki i wyszukiwarek.", "BODY – dla czytelnika.", "Metadane są w HEAD."],
+            why: "W HEAD są tytuł i metadane, a w BODY wszystko, co użytkownik widzi na stronie." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe porady o HTML.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Plik strony ma rozszerzenie html lub htm.", "Znacznik zamykający nie ma ukośnika.", "Atrybut zapisujemy w znaczniku otwierającym.", "Przeglądarka odczytuje kod i wyświetla stronę."], a: 1 },
+              { el: ["HTML to język znaczników.", "Część HEAD zawiera metadane.", "Tytuł strony widać na karcie przeglądarki.", "Atrybuty piszemy w znaczniku zamykającym."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Zamykający ma ukośnik.", "Atrybuty są w otwierającym."],
+            why: "Znacznik zamykający ma ukośnik, a atrybuty zapisujemy w znaczniku otwierającym." }
         ],
         elita: [
           { typ: "kolej", fab: "Zbuduj własną stronę do porównania z podróbką.",
@@ -166,7 +233,43 @@
             q: "Zadanie praktyczne. Utwórz plik index.html z podstawową strukturą i tytułem <title>Agencja</title>. Otwórz go w przeglądarce. Jaki tekst widać na karcie przeglądarki?",
             ok: ["agencja"], ph: "tekst z karty",
             h: ["Tytuł z HEAD jest widoczny na karcie.", "Spójrz na górę okna przeglądarki.", "To słowo wpisane w <title>."],
-            why: "Zawartość <title> wyświetla się na karcie przeglądarki." }
+            why: "Zawartość <title> wyświetla się na karcie przeglądarki." },
+          { typ: "blad", fab: "{pomocnik} sprawdza poprawność zagnieżdżania znaczników.",
+            q: "Kliknij NIEPOPRAWNIE zagnieżdżone znaczniki.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["<p>Tekst <b>pogrubiony</b></p>", "<p>Tekst <b>pogrubiony</p></b>", "<ul><li>Punkt</li></ul>", "<a href=\"x.html\"><b>Link</b></a>"], a: 1 },
+              { el: ["<h1><i>Tytuł</i></h1>", "<table><tr><td>A</td></tr></table>", "<p>Akapit z <a href=\"x.html\">linkiem</a></p>", "<a href=\"x.html\"><i>Link</a></i>"], a: 3 }
+            ],
+            h: ["Znacznik otwarty później zamykamy wcześniej.", "Znaczniki nie mogą się krzyżować.", "Szukaj zamknięcia w złej kolejności."],
+            why: "Znaczniki zagnieżdżamy jak nawiasy: ten, który otwarto później, zamykamy wcześniej." },
+          { typ: "luka", fab: "{szef} dopisuje brakujące elementy kodu.",
+            q: "Uzupełnij fragmenty kodu.",
+            wz: [
+              { tx: "Odnośnik zapisujemy jako <a {0}=\"strona.html\">Dalej</a>, a obraz jako <img {1}=\"logo.png\">.", luki: [["href", "src", "alt"], ["src", "href", "title"]], a: [0, 0] },
+              { tx: "Kodowanie znaków podajemy w znaczniku <meta {0}=\"UTF-8\"> umieszczonym w części {1}.", luki: [["charset", "name", "lang"], ["HEAD", "BODY", "TITLE"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["href wskazuje cel linku.", "src wskazuje plik obrazu.", "charset = kodowanie."],
+            why: "href wskazuje adres linku, src – plik obrazu, a charset – kodowanie; meta leży w HEAD." },
+          { typ: "wybor", fab: "{pomocnik} diagnozuje problemy z podróbką.",
+            q: "x",
+            wz: [
+              { q: "Na stronie zamiast polskich liter widać „krzaczki”. Czego prawdopodobnie brakuje?", o: ["Znacznika <meta charset=\"UTF-8\"> w HEAD", "Obrazu <img>", "Znacznika <br>", "Nagłówka <h1>"], a: 0 },
+              { q: "Edytujesz plik strony w Notatniku, ale po zapisie nie widzisz zmian. Co zrobisz?", o: ["Odświeżysz stronę w przeglądarce (F5)", "Zmienisz rozszerzenie na .txt", "Usuniesz HEAD", "Zamkniesz komputer"], a: 0 },
+              { q: "Po dwukliku plik otwiera się w Notatniku zamiast w przeglądarce. Co mogło się stać?", o: ["Plik zapisano z rozszerzeniem .txt zamiast .html", "Brakuje znacznika <p>", "Zbyt dużo nagłówków", "Zapomniano <br>"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Polskie litery wymagają odpowiedniego kodowania.", "Przeglądarka pokazuje zapisaną wersję pliku.", "Rozszerzenie decyduje, czym plik się otworzy."],
+            why: "UTF-8 poprawia polskie litery, po zmianach odświeżamy stronę, a rozszerzenie musi być .html." },
+          { typ: "wiele", fab: "{szef} układa listę kontrolną dobrego kodu.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zasady poprawnego kodu HTML.", o: ["Zamykamy znaczniki, które tego wymagają", "Atrybuty wpisujemy w cudzysłowie", "Zagnieżdżamy znaczniki bez krzyżowania", "Atrybuty wpisujemy w znaczniku zamykającym", "Tytuł strony umieszczamy w BODY"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o pliku strony.", o: ["Może mieć rozszerzenie html lub htm", "Można go napisać w Notatniku", "Otwieramy go w przeglądarce", "Wymaga programu Word", "Musi mieć rozszerzenie .txt"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Porządek w kodzie to czytelność i poprawność.", "Atrybuty są w znaczniku otwierającym.", "HTML to zwykły tekst."],
+            why: "Poprawny kod ma zamknięte znaczniki, atrybuty w cudzysłowie i prawidłowo zagnieżdżone elementy." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: pierwsza dokumentacja HTML powstała dokładnie 35 lat przed rokiem 2026.",
@@ -175,7 +278,7 @@
     },
 
     {
-      id: "m2", typ: "misja", lekcja: "Strony WWW (2/3) · nagłówki, grafika, linki, tabele, listy", tytul: { det: "Formularz nagród" },
+      id: "m2", typ: "misja", losuj: 6, lekcja: "Strony WWW (2/3) · nagłówki, grafika, linki, tabele, listy", tytul: { det: "Formularz nagród" },
       lekcje: [["l3", "1.3a Nagłówki, akapity, linie, grafika"], ["l4", "1.3b Hiperłącza, tabele, listy"]],
       karta: "c2",
       wstep: W([
@@ -222,7 +325,38 @@
             q: "Po co stosujemy atrybut alt w znaczniku <img>?",
             o: ["Daje tekst zastępczy, gdy obraz się nie wczyta, i pomaga czytnikom ekranu", "Zmienia rozmiar obrazu", "Wskazuje ścieżkę do pliku", "Dodaje ramkę"], a: 0,
             h: ["alt od alternative.", "Pomaga osobom niewidomym.", "Tekst zastępczy."],
-            why: "alt to tekst zastępczy – widać go, gdy obraz się nie wczyta, i czytają go czytniki ekranu." }
+            why: "alt to tekst zastępczy – widać go, gdy obraz się nie wczyta, i czytają go czytniki ekranu." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza, jakie znaczniki użył {wrog}.",
+            q: "x",
+            wz: [
+              { q: "Którym znacznikiem tworzymy listę punktowaną?", o: ["<ul>", "<ol>", "<table>", "<h1>"], a: 0 },
+              { q: "Którym znacznikiem tworzymy listę numerowaną?", o: ["<ol>", "<ul>", "<li>", "<td>"], a: 0 },
+              { q: "Którym znacznikiem tworzymy wiersz tabeli?", o: ["<tr>", "<td>", "<th>", "<ul>"], a: 0 },
+              { q: "Którym znacznikiem oznaczamy pojedynczą pozycję listy?", o: ["<li>", "<ul>", "<tr>", "<h2>"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["ul – nieuporządkowana, ol – uporządkowana.", "tr = table row.", "li = list item."],
+            why: "<ul> – lista punktowana, <ol> – numerowana, <li> – pozycja, <tr> – wiersz tabeli." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy komórki w tabeli z podróbki.",
+            gen: (r) => { const w = r.int(2, 8), k = r.int(2, 6); return { q: `Liczba wierszy tabeli: ${w}, liczba kolumn: ${k} (bez scalania komórek). Ile ma komórek?`, ok: [String(w * k)], why: `${w} × ${k} = ${w * k} komórek.` }; },
+            h: ["Komórki tworzą siatkę.", "Wiersze razy kolumny.", "Pomnóż obie liczby."] },
+          { typ: "kat", fab: "{pomocnik} sprawdza, kiedy użyć której listy.",
+            q: "Jaką listę wybierzesz?",
+            wz: [
+              { el: ["Składniki na pizzę", "Kroki instalacji programu", "Elementy wyposażenia pracowni", "Ranking od najlepszego do najgorszego"], kat: ["Lista punktowana <ul>", "Lista numerowana <ol>"], a: [0, 1, 0, 1] },
+              { el: ["Lista zakupów", "Instrukcja zapisywania pliku krok po kroku", "Cechy dobrej strony WWW", "Kolejność uruchamiania programów"], kat: ["Lista punktowana <ul>", "Lista numerowana <ol>"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Gdy liczy się kolejność – numeracja.", "Gdy kolejność bez znaczenia – punkty.", "Kroki mają numery."],
+            why: "Listę numerowaną stosujemy, gdy ważna jest kolejność; punktową – gdy nie ma znaczenia." },
+          { typ: "luka", fab: "{szef} dyktuje opis obrazu na stronie.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Aby wstawić obraz, używamy znacznika <img> z atrybutem {0}, a tekst zastępczy podajemy w atrybucie {1}.", luki: [["src", "href", "lang"], ["alt", "href", "src"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["src = source, źródło obrazu.", "alt to opis dla osób niewidzących.", "href dotyczy linków."],
+            why: "src wskazuje plik obrazu, a alt zawiera tekst zastępczy." }
         ],
         agent: [
           { typ: "wybor", fab: "Obraz na podróbce ma ścieżkę src=\"..\\logo.jpg\".",
@@ -255,7 +389,36 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["<br> i <hr> to znaczniki puste – nie mają znacznika zamykającego.", "Komentarz <!-- … --> jest widoczny na stronie.", "id musi być niepowtarzalny na stronie.", "W komórkach tabeli mogą być zdjęcia i listy."], a: 1,
             h: ["Komentarz to notatka dla twórcy.", "Przeglądarka go pomija.", "Komentarz jest niewidoczny."],
-            why: "Komentarza <!-- … --> nie widać na stronie – jest tylko w kodzie." }
+            why: "Komentarza <!-- … --> nie widać na stronie – jest tylko w kodzie." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} liczy znaczniki w tabeli ze scalonymi komórkami.",
+            gen: (r) => { const c = r.int(4, 7), k = r.int(2, 3), w = r.int(2, 5); return { q: `Tabela ma ${c} kolumn. W jednym wierszu pierwszą komórkę zapisano jako <td colspan="${k}"> (zajmuje ${k} kolumny). Ile znaczników <td> ma ten wiersz, jeśli pozostałe komórki są zwykłe?`, ok: [String(c - k + 1)], why: `Scalona komórka zajmuje ${k} kolumny, więc zostaje ${c - k} zwykłych komórek plus ta jedna: ${c - k + 1}.` }; },
+            h: ["colspan scala komórki w poziomie.", "Scalona komórka zastępuje kilka zwykłych.", "Liczba <td> = kolumny − scalone + 1."] },
+          { typ: "kat", fab: "{szef} sprawdza ścieżki do plików na stronie.",
+            q: "Jaka to ścieżka?",
+            wz: [
+              { el: ["images/logo.jpg", "https://agencja.pl/logo.jpg", "../zdjecia/foto.png", "http://example.com/obraz.gif"], kat: ["Względna", "Bezwzględna (adres w Internecie)"], a: [0, 1, 0, 1] },
+              { el: ["logo.png", "https://szkola.edu.pl/index.html", "img/tlo.jpg", "https://cdn.example.org/a.png"], kat: ["Względna", "Bezwzględna (adres w Internecie)"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Pełny adres z https to ścieżka bezwzględna.", "Względna zależy od położenia pliku strony.", "../ oznacza folder wyżej."],
+            why: "Ścieżka względna zależy od położenia strony, bezwzględna zawiera pełny adres (np. z https://)." },
+          { typ: "kolej", fab: "{pomocnik} układa fragmenty kodu.",
+            q: "Ułóż kod w prawidłowej kolejności.",
+            wz: [
+              { el: ["<ul>", "<li>Pierwszy punkt</li>", "<li>Drugi punkt</li>", "</ul>"] },
+              { el: ["<table>", "<tr>", "<td>Komórka</td>", "</tr>"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw otwieramy całą strukturę.", "Pozycje są w środku.", "Zamykanie odbywa się od końca."],
+            why: "Struktura otwiera się znacznikiem zewnętrznym, pozycje są w środku, a zamyka się je w odwrotnej kolejności." },
+          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe wskazówki o tabelach i linkach.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Atrybut alt opisuje obraz, gdy się nie wyświetli.", "Atrybut target=\"_blank\" zamyka stronę.", "Znacznik <th> to komórka nagłówkowa tabeli.", "Link zapisujemy znacznikiem <a>."], a: 1 },
+              { el: ["Lista <ol> numeruje pozycje.", "Znacznik <tr> tworzy wiersz tabeli.", "Atrybut src wskazuje plik obrazu.", "Znacznik <td> tworzy nagłówek najwyższego poziomu na stronie."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "target=\"_blank\" otwiera link w nowej karcie.", "<td> to zwykła komórka."],
+            why: "target=\"_blank\" otwiera link w nowej karcie, a <td> to zwykła komórka tabeli." }
         ],
         elita: [
           { typ: "wpisz", fab: "Tabela ma 3 wiersze. Pierwszy ma jedną komórkę <th colspan=\"2\">, pozostałe po dwie komórki.",
@@ -287,7 +450,46 @@
             q: "Zadanie praktyczne. Utwórz tabelę z jednym wierszem <th>Agent</th> i jednym <td>Agent</td>. Otwórz w przeglądarce. Który napis jest pogrubiony: z <th> czy z <td>? Wpisz th albo td.",
             ok: ["th"], ph: "th albo td",
             h: ["Komórka nagłówka różni się od zwykłej.", "Jest pogrubiona i wyśrodkowana.", "To komórka nagłówka."],
-            why: "Komórka <th> jest domyślnie pogrubiona i wyśrodkowana." }
+            why: "Komórka <th> jest domyślnie pogrubiona i wyśrodkowana." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} analizuje tabelę z podróbki.",
+            gen: (r) => { const w = r.int(3, 6), c = r.int(3, 5), k = r.int(2, 3); return { q: `Liczba wierszy tabeli: ${w}, kolumn: ${c}. Jedną komórkę scalono w poziomie (colspan="${k}"), a pozostałe są zwykłe. Ile komórek (znaczników <td>) ma cała tabela?`, ok: [String(w * c - k + 1)], why: `Bez scalania byłoby ${w} × ${c} = ${w * c} komórek. Scalenie ${k} komórek w jedną zmniejsza ich liczbę o ${k - 1}: ${w * c - k + 1}.` }; },
+            h: ["Policz komórki bez scalania.", "Scalenie k komórek zostawia jedną.", "Odejmij k − 1."] },
+          { typ: "wybor", fab: "{pomocnik} szuka przyczyn błędów na stronie.",
+            q: "x",
+            wz: [
+              { q: "Obraz nie wyświetla się, choć plik istnieje. Co najpewniej jest nie tak?", o: ["Błędna ścieżka lub nazwa pliku w atrybucie src", "Brak znacznika <br>", "Za dużo nagłówków", "Zbyt krótki akapit"], a: 0 },
+              { q: "Link ma otworzyć stronę w nowej karcie. Którego atrybutu użyjesz?", o: ["target=\"_blank\"", "alt=\"nowa\"", "src=\"_blank\"", "lang=\"pl\""], a: 0 },
+              { q: "Obraz ma być klikalny (linkiem). Co zrobisz?", o: ["Umieścisz znacznik <img> wewnątrz znacznika <a>", "Dodasz do <img> atrybut lang", "Zamienisz <img> na <p>", "Wstawisz obraz do <head>"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Najczęstszy błąd to literówka w nazwie.", "Nowa karta – target.", "Link może zawierać obraz."],
+            why: "Błędy obrazów to zwykle zła ścieżka lub nazwa; link do nowej karty ma target=\"_blank\", a obraz można zagnieździć w <a>." },
+          { typ: "wiele", fab: "{szef} sprawdza wiedzę o tabelach i listach.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o tabelach.", o: ["<tr> tworzy wiersz", "<td> tworzy zwykłą komórkę", "<th> tworzy komórkę nagłówkową", "<tr> tworzy kolumnę", "colspan scala komórki w pionie"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE poprawne ścieżki względne do obrazu w folderze images.", o: ["images/logo.png", "./images/logo.png", "../images/logo.png", "C:\\Users\\Jan\\logo.png", "https://"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["tr = row, td = data.", "colspan – poziomo, rowspan – pionowo.", "Ścieżka z dysku C: nie zadziała u innych."],
+            why: "tr tworzy wiersz, td – zwykłą komórkę, th – nagłówkową; ścieżki względne nie zawierają dysku." },
+          { typ: "luka", fab: "{pomocnik} dopisuje brakujące części kodu.",
+            q: "Uzupełnij fragmenty.",
+            wz: [
+              { tx: "Komórkę scalamy w poziomie atrybutem {0}, a w pionie – atrybutem {1}.", luki: [["colspan", "rowspan", "href"], ["rowspan", "colspan", "src"]], a: [0, 0] },
+              { tx: "Numerację listy <ol> można zacząć od innej liczby atrybutem {0}, a odwrócić jej kolejność atrybutem {1}.", luki: [["start", "src", "alt"], ["reversed", "href", "lang"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["colspan – kolumny.", "rowspan – wiersze.", "start zmienia numer początkowy."],
+            why: "colspan scala komórki w poziomie, rowspan – w pionie; start i reversed zmieniają numerowanie listy." },
+          { typ: "kolej", fab: "{szef} chce zobaczyć kolejność kroków przy dodawaniu zdjęcia.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Skopiuj zdjęcie do folderu ze stroną", "Wpisz znacznik <img> w kodzie strony", "Dodaj atrybuty src i alt", "Zapisz plik i odśwież stronę w przeglądarce"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw plik musi być w folderze.", "Znacznik wpisujesz po przygotowaniu pliku.", "Sprawdzenie na końcu."],
+            why: "Zdjęcie wstawiamy: kopiujemy plik, wpisujemy <img>, dodajemy atrybuty, zapisujemy i odświeżamy." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: tabela ma 4 wiersze i 3 kolumny, bez scalania.",
@@ -296,7 +498,7 @@
     },
 
     {
-      id: "m3", typ: "misja", lekcja: "Strony WWW (3/3) · SEO, kolory, CSS, responsywność", tytul: { det: "Skradzione style" },
+      id: "m3", typ: "misja", losuj: 6, lekcja: "Strony WWW (3/3) · SEO, kolory, CSS, responsywność", tytul: { det: "Skradzione style" },
       lekcje: [["l5", "1.4–1.5 Pozycjonowanie i kolory"], ["l6", "1.6–1.7 CSS, responsywność i dostępność"], ["l7", "Zadania z końca rozdziału 1"]],
       karta: "c3",
       wstep: W([
@@ -341,7 +543,37 @@
             q: "Jak nazywamy analizowanie treści stron przez roboty wyszukiwarek?",
             o: ["Indeksowanie", "Kadrowanie", "Kompresja", "Publikowanie"], a: 0,
             h: ["Robot tworzy „indeks” stron.", "Dzięki temu wyszukiwarka szybko odpowiada.", "Indeks…"],
-            why: "Indeksowanie to analiza treści stron przez roboty wyszukiwarek." }
+            why: "Indeksowanie to analiza treści stron przez roboty wyszukiwarek." },
+          { typ: "wpisz", ph: "liczba 0–255", q: "x", why: "x", fab: "{pomocnik} rozszyfrowuje kolor ze strony podróbki.",
+            gen: (r) => { const v = r.int(16, 255), h = v.toString(16).toUpperCase(), z = r.int(0, 2), n = ['czerwona (R)', 'zielona (G)', 'niebieska (B)'][z], kod = z === 0 ? '#' + h + '0000' : z === 1 ? '#00' + h + '00' : '#0000' + h; return { q: `Kolor ${kod} zapisano szesnastkowo (RRGGBB). Ile wynosi jego składowa ${n} w zapisie dziesiętnym?`, ok: [String(v)], why: `Dwie cyfry szesnastkowe ${h} to ${v} dziesiętnie (pierwsza cyfra × 16 + druga).` }; },
+            h: ["Szukaj pary cyfr, która nie jest 00.", "Pierwsza cyfra liczy szesnastki, druga – jedności.", "Skorzystaj z 🧮 Przelicznika."] },
+          { typ: "kat", fab: "{szef} porządkuje, za co odpowiadają HTML i CSS.",
+            q: "Za co odpowiada dany język?",
+            wz: [
+              { el: ["Struktura i treść strony", "Kolory i czcionki", "Akapity i nagłówki", "Układ i marginesy"], kat: ["HTML", "CSS"], a: [0, 1, 0, 1] },
+              { el: ["Znaczniki <p> i <h1>", "Reguły color i font-size", "Tekst i obrazy na stronie", "Wygląd elementów strony"], kat: ["HTML", "CSS"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["HTML = co jest na stronie.", "CSS = jak to wygląda.", "Wygląd to kolory, czcionki, układ."],
+            why: "HTML opisuje strukturę i treść, a CSS – wygląd (kolory, czcionki, układ)." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza podstawy CSS.",
+            q: "x",
+            wz: [
+              { q: "Którą właściwością CSS zmienisz kolor tekstu?", o: ["color", "font-size", "margin", "width"], a: 0 },
+              { q: "Którą właściwością CSS zmienisz rozmiar czcionki?", o: ["font-size", "color", "background", "href"], a: 0 },
+              { q: "Którą właściwością CSS ustawisz kolor tła elementu?", o: ["background-color", "color", "font-family", "src"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["color – tekst, background-color – tło.", "font-size – wielkość liter.", "Nazwy to angielskie słowa."],
+            why: "color zmienia kolor tekstu, font-size – wielkość czcionki, background-color – kolor tła." },
+          { typ: "luka", fab: "{szef} dyktuje budowę reguły CSS.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Reguła CSS ma postać: {0} { właściwość: {1}; }, np. p { color: red; }.", luki: [["selektor", "atrybut", "znacznik zamykający"], ["wartość", "adres", "tytuł"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Najpierw wybieramy, do czego odnosi się reguła.", "Po dwukropku stoi wartość.", "Wszystko w nawiasach klamrowych."],
+            why: "Reguła CSS to selektor i w klamrach pary właściwość: wartość." }
         ],
         agent: [
           { typ: "wybor", fab: "Kolor napisu „Wygraj!” to rgb(255, 0, 0).",
@@ -375,7 +607,45 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Zewnętrzny arkusz pozwala zmienić wygląd wszystkich stron w jednym pliku.", "Style można też zapisać w znaczniku <style> w HEAD.", "Każda podstrona musi mieć własny, osobny plik CSS.", "Obraz skalujemy stylem max-width:100%; height:auto;."], a: 2,
             h: ["Po co jest zewnętrzny arkusz?", "Wszystkie podstrony mogą korzystać z jednego pliku.", "Fałszywe jest zdanie o osobnych plikach."],
-            why: "Wszystkie podstrony mogą korzystać z jednego wspólnego arkusza – każda musi tylko mieć do niego link." }
+            why: "Wszystkie podstrony mogą korzystać z jednego wspólnego arkusza – każda musi tylko mieć do niego link." },
+          { typ: "wpisz", ph: "dwie cyfry szesnastkowe", q: "x", why: "x", fab: "{pomocnik} zamienia kolor z dziesiętnego na szesnastkowy.",
+            gen: (r) => { const v = r.int(32, 255), h = v.toString(16).toUpperCase(); return { q: `Składowa czerwona koloru wynosi ${v} (dziesiętnie). Zapisz ją szesnastkowo (dwie cyfry).`, ok: [h, h.toLowerCase()], why: `${v} : 16 = ${Math.floor(v / 16)} reszty ${v % 16}, czyli ${h}.` }; },
+            h: ["Podziel liczbę przez 16 – wynik to pierwsza cyfra.", "Reszta to druga cyfra.", "10–15 zapisujemy jako A–F."] },
+          { typ: "kat", fab: "{szef} sprawdza jednostki w CSS.",
+            q: "Jaka to jednostka?",
+            wz: [
+              { el: ["px", "%", "em", "cm"], kat: ["Bezwzględna", "Względna"], a: [0, 1, 1, 0] },
+              { el: ["mm", "rem", "%", "pt"], kat: ["Bezwzględna", "Względna"], a: [0, 1, 1, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Piksel i cm mają stałą wielkość.", "%, em i rem zależą od otoczenia.", "Względne skalują się z rozmiarem elementu."],
+            why: "Jednostki bezwzględne (px, cm, mm, pt) mają stałą wielkość, a względne (%, em, rem) zależą od rodzica." },
+          { typ: "wiele", fab: "{pomocnik} optymalizuje stronę pod wyszukiwarki.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE elementy, które pomagają w pozycjonowaniu.", o: ["Opisowy tytuł strony", "Atrybut alt przy obrazach", "Czytelne nagłówki <h1>–<h3>", "Ukryty tekst ze słowami kluczowymi", "Brak opisu strony"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE zalety strony responsywnej.", o: ["Dobrze wygląda na telefonie", "Dopasowuje się do szerokości ekranu", "Jest wygodniejsza dla użytkowników", "Działa tylko na dużym monitorze", "Wymaga osobnej wersji na każdy telefon"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["SEO to sztuka bycia znalezionym.", "Ukryty tekst to oszustwo.", "Responsywność – jedna strona, wiele ekranów."],
+            why: "Pozycjonują opisowe tytuły, alt i nagłówki; responsywna strona dopasowuje się do każdego ekranu." },
+          { typ: "kolej", fab: "{szef} układa elementy reguły CSS.",
+            q: "Ułóż elementy reguły w prawidłowej kolejności.",
+            wz: [
+              { el: ["h1", "{", "color: blue;", "}"] },
+              { el: ["p", "{", "font-size: 16px;", "}"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw selektor.", "Potem nawias klamrowy otwierający.", "Na końcu klamra zamykająca."],
+            why: "Reguła: selektor, klamra otwierająca, deklaracja, klamra zamykająca." },
+          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe zasady CSS.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Arkusz stylów ma rozszerzenie .css.", "Kolor tekstu w CSS ustawia się właściwością font-size.", "Arkusz łączymy z HTML znacznikiem <link>.", "Reguła CSS składa się z selektora i deklaracji."], a: 1 },
+              { el: ["RGB to trzy składowe: czerwona, zielona, niebieska.", "Responsywna strona dopasowuje się do ekranu.", "Deklaracja zapisana jest jako właściwość: wartość;", "Każda składowa RGB ma zakres od 0 do 1000."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Kolor – właściwość color.", "Składowe RGB mają zakres 0–255."],
+            why: "color ustawia kolor tekstu, a składowe RGB mają zakres 0–255." }
         ],
         elita: [
           { typ: "wpisz", fab: "Kolor nagłówków podróbki to #99680A.",
@@ -407,7 +677,40 @@
             q: "Zadanie praktyczne. Utwórz akapit <p style=\"color: #0000ff;\">Agencja</p> i otwórz go w przeglądarce. Jakiego koloru jest tekst? (jedno słowo)",
             ok: ["niebieski", "niebieskiego"], ph: "kolor",
             h: ["Zapis #RRGGBB.", "Maksymalna jest tylko ostatnia para.", "Ostatnia para to niebieski."],
-            why: "#0000ff to maksymalna składowa niebieska – tekst jest niebieski." }
+            why: "#0000ff to maksymalna składowa niebieska – tekst jest niebieski." },
+          { typ: "wpisz", ph: "dwie cyfry szesnastkowe", q: "x", why: "x", fab: "{szef} zamienia kolor zapisany jako rgb(R, G, B) na zapis szesnastkowy.",
+            gen: (r) => { const v = r.int(16, 255), h = v.toString(16).toUpperCase(), z = r.int(0, 2), n = ['R', 'G', 'B'][z], c = [r.int(0, 255), r.int(0, 255), r.int(0, 255)]; c[z] = v; return { q: `Kolor ma zapis rgb(${c.join(', ')}). Jak zapiszesz jego składową ${n} szesnastkowo (dwie cyfry)?`, ok: [h, h.toLowerCase()], why: `${v} dziesiętnie to ${h} szesnastkowo.` }; },
+            h: ["Wybierz właściwą liczbę z rgb(...).", "Podziel ją przez 16.", "Użyj 🧮 Przelicznika."] },
+          { typ: "wpisz", ph: "liczba 0–255", q: "x", why: "x", fab: "{pomocnik} odczytuje kolor z kodu CSS.",
+            gen: (r) => { const a = r.int(16, 255), b = r.int(16, 255), c = r.int(16, 255), z = r.int(0, 2), H = (x) => x.toString(16).toUpperCase().padStart(2, '0'), v = [a, b, c][z]; return { q: `W CSS zapisano color: #${H(a)}${H(b)}${H(c)};. Ile wynosi składowa ${['czerwona (R)', 'zielona (G)', 'niebieska (B)'][z]} w zapisie dziesiętnym?`, ok: [String(v)], why: `Odpowiednią parę cyfr (${H(v)}) zamieniamy na dziesiętną: ${v}.` }; },
+            h: ["Kod #RRGGBB: pary to R, G, B.", "Wybierz właściwą parę.", "Pierwsza cyfra × 16 + druga."] },
+          { typ: "wiele", fab: "{szef} omawia responsywność i dostępność.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE działania, które zwiększają responsywność strony.", o: ["Użycie jednostek względnych (%, rem)", "Ustawienie meta viewport", "Zastosowanie zapytań o szerokość ekranu (media queries)", "Stała szerokość w pikselach dla wszystkich elementów", "Wyłączenie skalowania przez użytkownika"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE cechy strony dostępnej dla osób z niepełnosprawnościami.", o: ["Tekst alternatywny przy obrazach", "Wystarczający kontrast tekstu z tłem", "Możliwość obsługi strony klawiaturą", "Informacje przekazane wyłącznie kolorem", "Bardzo mała czcionka"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Elastyczne jednostki i viewport pomagają.", "Dostępność to też kontrast i alt.", "Nie opieraj się wyłącznie na kolorze."],
+            why: "Responsywność wymaga elastycznych jednostek i viewport; dostępność – alt, kontrastu i obsługi klawiaturą." },
+          { typ: "wybor", fab: "{pomocnik} diagnozuje problemy ze stylami.",
+            q: "x",
+            wz: [
+              { q: "Strona na telefonie jest bardzo mała i trzeba ją powiększać. Co warto dodać do HEAD?", o: ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<meta charset=\"UTF-8\">", "<title>Strona</title>", "<br>"], a: 0 },
+              { q: "Szary tekst na białym tle jest ledwo widoczny. Co poprawić?", o: ["Kontrast między tekstem a tłem", "Rozszerzenie pliku", "Liczbę akapitów", "Nazwę pliku"], a: 0 },
+              { q: "Styl z pliku .css nie działa na stronie. Co jest najbardziej prawdopodobną przyczyną?", o: ["Brak lub błąd znacznika <link> łączącego arkusz z HTML", "Zbyt wiele nagłówków", "Brak tytułu", "Zbyt długi akapit"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Viewport – skalowanie na telefonach.", "Dostępność = kontrast.", "Arkusz trzeba połączyć znacznikiem <link>."],
+            why: "Viewport poprawia wygląd na telefonie, kontrast – czytelność, a <link> łączy arkusz stylów z HTML." },
+          { typ: "luka", fab: "{szef} kończy raport o stylach.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Arkusz stylów łączymy z dokumentem w części {0} znacznikiem {1}.", luki: [["HEAD", "BODY", "TITLE"], ["<link>", "<img>", "<br>"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Połączenie stylów to metadane.", "Znacznik <link>.", "HEAD."],
+            why: "Arkusz CSS łączymy z HTML znacznikiem <link> umieszczonym w części HEAD." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: ile różnych kolorów można zapisać w modelu RGB (256 × 256 × 256)?",
@@ -416,7 +719,7 @@
     },
 
     {
-      id: "m4", typ: "misja", lekcja: "Wizualne tworzenie stron (1/2) · CMS i Mobirise", tytul: { det: "Strona z klocków" },
+      id: "m4", typ: "misja", losuj: 6, lekcja: "Wizualne tworzenie stron (1/2) · CMS i Mobirise", tytul: { det: "Strona z klocków" },
       lekcje: [["l8", "2.1 Wizualne tworzenie treści i CMS"], ["l9", "2.2 Program Mobirise: okno i start"]],
       wstep: W([
         ["n", "Poprzednio: pierwsza podróbka zniknęła. Pojawiła się nowa – zbudowana z gotowych bloków."],
@@ -460,7 +763,43 @@
             q: "Dlaczego treść wygenerowaną przez SI trzeba sprawdzać?",
             o: ["Bo może zawierać błędy", "Bo zawsze jest po angielsku", "Bo nie da się jej edytować", "Bo jest zbyt krótka"], a: 0,
             h: ["SI nie zawsze ma rację.", "Właśnie dlatego podróbka ma błędy.", "Błędy."],
-            why: "Treść z SI może zawierać różne błędy – zawsze ją sprawdzamy." }
+            why: "Treść z SI może zawierać różne błędy – zawsze ją sprawdzamy." },
+          { typ: "kat", fab: "{szef} sprawdza, które narzędzia to systemy CMS.",
+            q: "Czy to system CMS?",
+            wz: [
+              { el: ["WordPress", "Notatnik", "Joomla", "Paint"], kat: ["System CMS", "Nie jest CMS"], a: [0, 1, 0, 1] },
+              { el: ["Drupal", "Kalkulator", "WordPress", "Odtwarzacz muzyki"], kat: ["System CMS", "Nie jest CMS"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["CMS służy do zarządzania treścią strony.", "WordPress, Joomla, Drupal to popularne CMS-y.", "Notatnik i Paint to zwykłe programy."],
+            why: "WordPress, Joomla i Drupal to systemy CMS – służą do zarządzania treścią stron." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza pojęcia związane z tworzeniem stron.",
+            q: "x",
+            wz: [
+              { q: "Co oznacza WYSIWYG?", o: ["To, co widzisz, otrzymasz (edycja jak w wydruku)", "Szybka instalacja programu", "Szyfrowanie danych", "Wyszukiwanie w sieci"], a: 0 },
+              { q: "Co to jest CMS?", o: ["System do zarządzania treścią strony", "Program do retuszu zdjęć", "Przeglądarka internetowa", "Edytor tekstu"], a: 0 },
+              { q: "Dlaczego treść wygenerowaną przez SI trzeba sprawdzać?", o: ["Może zawierać błędy lub nieprawdziwe informacje", "Zawsze jest idealna", "Nie można jej edytować", "Jest zawsze za krótka"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["WYSIWYG – What You See Is What You Get.", "CMS = Content Management System.", "Sztuczna inteligencja się myli."],
+            why: "WYSIWYG pokazuje efekt podczas edycji, CMS zarządza treścią, a treść z SI zawsze sprawdzamy." },
+          { typ: "luka", fab: "{szef} dyktuje opis systemu CMS.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "W CMS treść strony jest przechowywana w {0}, a wygląd określa {1}.", luki: [["bazie danych", "kalkulatorze", "notatniku"], ["szablon", "klawiatura", "drukarka"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Treść siedzi w bazie.", "Szablon odpowiada za wygląd.", "Dzięki temu treść i wygląd są niezależne."],
+            why: "CMS przechowuje treść w bazie danych, a wygląd zapewnia szablon." },
+          { typ: "para", fab: "{pomocnik} układa ściągę pojęć.",
+            q: "Połącz pojęcie z opisem.",
+            wz: [
+              { l: ["CMS", "WYSIWYG", "Szablon", "Hosting"], r: ["System zarządzania treścią", "Edycja, w której widać efekt na bieżąco", "Gotowy wygląd strony", "Miejsce na serwerze, gdzie jest strona"] },
+              { l: ["Domena", "Edytor wizualny", "Wtyczka", "Panel administracyjny"], r: ["Adres strony w Internecie", "Tworzenie strony bez pisania kodu", "Dodatek rozszerzający możliwości systemu", "Miejsce zarządzania stroną"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Zacznij od pewnych par.", "Domena to adres.", "Hosting to „wynajęte miejsce”."],
+            why: "CMS zarządza treścią, szablon daje wygląd, hosting to miejsce na serwerze, a domena – adres." }
         ],
         agent: [
           { typ: "wybor", fab: "Mobirise wygląda jak CMS, ale nim nie jest.",
@@ -493,7 +832,42 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["W CMS o wyglądzie decyduje szablon.", "Do korzystania z narzędzi wizualnych trzeba znać HTML i CSS.", "Mobirise działa w systemach Windows i macOS.", "Treścią w CMS zarządzamy przez interfejs graficzny."], a: 1,
             h: ["Po co są narzędzia wizualne?", "Stronę buduje się z gotowych bloków.", "Znajomość kodu nie jest konieczna."],
-            why: "Narzędzia do wizualnego tworzenia treści nie wymagają znajomości HTML i CSS." }
+            why: "Narzędzia do wizualnego tworzenia treści nie wymagają znajomości HTML i CSS." },
+          { typ: "kat", fab: "{szef} porównuje ręczne pisanie kodu z użyciem CMS lub edytora wizualnego.",
+            q: "Gdzie zwykle ta cecha jest prawdziwa?",
+            wz: [
+              { el: ["Pełna kontrola nad każdym szczegółem", "Szybkie tworzenie strony bez znajomości kodu", "Wymaga znajomości HTML i CSS", "Gotowe szablony i wtyczki"], kat: ["Ręczne pisanie kodu", "CMS lub edytor wizualny"], a: [0, 1, 0, 1] },
+              { el: ["Strona może być lżejsza i dokładnie dopasowana", "Łatwa zmiana treści przez osoby bez wiedzy technicznej", "Każdy element trzeba napisać samodzielnie", "Treść można edytować w panelu administracyjnym"], kat: ["Ręczne pisanie kodu", "CMS lub edytor wizualny"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Kod daje kontrolę, ale wymaga wiedzy.", "CMS i edytory ułatwiają pracę.", "Szablony przyspieszają tworzenie."],
+            why: "Ręczny kod daje pełną kontrolę kosztem wiedzy i czasu, a CMS/edytor wizualny przyspiesza pracę." },
+          { typ: "kolej", fab: "{pomocnik} sprawdza, czy znasz procedurę publikowania treści.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Zaloguj się do panelu administracyjnego", "Utwórz nowy wpis lub stronę", "Wpisz treść i dodaj zdjęcia", "Opublikuj i sprawdź efekt na stronie"] },
+              { el: ["Wybierz szablon witryny", "Dodaj nową stronę", "Uzupełnij treść i obrazy", "Zapisz lub opublikuj witrynę"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw dostęp lub szablon.", "Treść dodajesz po utworzeniu strony.", "Publikacja na końcu."],
+            why: "Najpierw logowanie lub szablon, potem nowa strona, treść i publikacja." },
+          { typ: "wiele", fab: "{szef} zbiera wiedzę o CMS.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o CMS.", o: ["Treść można zmieniać bez znajomości kodu", "Wygląd zapewnia szablon", "Można rozszerzać możliwości wtyczkami", "Strona zawsze działa bez serwera", "Zmiana treści wymaga ręcznej edycji plików HTML"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE rzeczy, które można zwykle zmienić w edytorze wizualnym.", o: ["Kolory i czcionki", "Teksty i obrazy", "Kolejność sekcji na stronie", "Rodzaj procesora serwera", "Rozdzielczość monitora odbiorcy"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["CMS ułatwia zarządzanie treścią.", "Edytor wizualny zmienia wygląd i treść.", "Sprzętu serwera nie zmieniasz w edytorze."],
+            why: "CMS i edytory wizualne umożliwiają zmianę treści i wyglądu bez pisania kodu." },
+          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe zdania o tworzeniu stron.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["CMS służy do zarządzania treścią strony.", "Strony z CMS nie mogą mieć własnego wyglądu.", "WYSIWYG pokazuje efekt podczas edycji.", "Treść z SI trzeba sprawdzić przed publikacją."], a: 1 },
+              { el: ["Szablon określa wygląd strony.", "Edytory wizualne pozwalają tworzyć strony bez kodu.", "Gotowy szablon można dostosować.", "Treść z SI zawsze jest bezbłędna i nie wymaga sprawdzenia."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Szablony można zmieniać.", "SI bywa nieprecyzyjna."],
+            why: "Wygląd strony z CMS można zmieniać, a treść z SI trzeba sprawdzać." }
         ],
         elita: [
           { typ: "wiele", fab: "{szef} chce porównać sposoby tworzenia stron.",
@@ -526,7 +900,50 @@
             q: "Zadanie praktyczne. Uruchom Mobirise i dodaj do pustej strony jeden segment z kategorii Menu i jeden dowolny inny. Ile segmentów ma teraz strona? Wpisz liczbę.",
             ok: ["2", "dwa"], ph: "liczba",
             h: ["Segment dodasz przyciskiem w prawym dolnym rogu.", "Policz bloki na podglądzie.", "1 + 1."],
-            why: "Strona ma dwa segmenty: menu i jeden dodatkowy." }
+            why: "Strona ma dwa segmenty: menu i jeden dodatkowy." },
+          { typ: "wybor", fab: "{pomocnik} podpowiada, jakie narzędzie wybrać w danej sytuacji.",
+            q: "x",
+            wz: [
+              { q: "Szkoła chce prowadzić stronę z aktualnościami, które pisze wielu nauczycieli. Co wybierzesz?", o: ["System CMS z panelem i kontami użytkowników", "Jeden plik HTML edytowany w Notatniku", "Edytor graficzny", "Arkusz kalkulacyjny"], a: 0 },
+              { q: "Potrzebna jest bardzo prosta strona-wizytówka bez wiedzy technicznej. Co wybierzesz?", o: ["Edytor wizualny (np. generator stron)", "Pisanie własnego frameworka", "Instalację serwera od zera", "Edytor dźwięku"], a: 0 },
+              { q: "Tekst na stronie wygenerowała sztuczna inteligencja. Co zrobisz przed publikacją?", o: ["Sprawdzisz fakty i poprawisz błędy", "Opublikujesz bez czytania", "Usuniesz wszystkie nagłówki", "Zamienisz tekst na obraz"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Wiele autorów – CMS.", "Brak wiedzy technicznej – edytor wizualny.", "SI trzeba weryfikować."],
+            why: "CMS sprawdza się przy wielu autorach, edytor wizualny – przy prostych stronach, a treść z SI zawsze weryfikujemy." },
+          { typ: "wiele", fab: "{szef} układa wnioski do raportu.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zalety edytorów wizualnych.", o: ["Szybkie tworzenie stron", "Gotowe bloki i szablony", "Brak konieczności pisania kodu", "Pełna kontrola nad każdym znacznikiem HTML w każdej sytuacji", "Gwarantują idealnie zoptymalizowany kod"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE zagrożenia przy używaniu treści wygenerowanej przez SI.", o: ["Błędy merytoryczne", "Niezamierzone powtórzenia cudzych treści", "Brak dopasowania do odbiorców", "Zawsze dłuższy czas publikacji", "Niemożność edycji tekstu"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Edytory przyspieszają, ale ograniczają szczegółowość.", "SI może się mylić.", "Treść trzeba dopasować do odbiorców."],
+            why: "Edytory wizualne przyspieszają pracę, a treść z SI wymaga weryfikacji i dopasowania." },
+          { typ: "para", fab: "{pomocnik} łączy rozwiązania z potrzebami.",
+            q: "Połącz element CMS z odpowiednikiem w ręcznym tworzeniu strony.",
+            wz: [
+              { l: ["Szablon", "Wpis lub strona w panelu", "Baza danych", "Wtyczka"], r: ["Plik CSS z wyglądem strony", "Plik HTML z treścią", "Zapisane na stałe teksty w plikach HTML", "Dodatkowy skrypt lub kod napisany samodzielnie"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Szablon odpowiada za wygląd – czyli CSS.", "Treść to HTML.", "Wtyczka to dodatek do funkcji."],
+            why: "Szablon CMS odpowiada plikowi CSS, wpis – plikowi HTML, a wtyczka – dodatkowemu skryptowi." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe informacje o CMS.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["WordPress to przykład CMS.", "Do używania CMS zawsze trzeba znać cały język HTML.", "Hosting to miejsce na serwerze, gdzie działa strona.", "Domena to adres strony w Internecie."], a: 1 },
+              { el: ["W CMS można dodawać użytkowników z różnymi uprawnieniami.", "Wtyczki rozszerzają możliwości systemu.", "Szablon pozwala zmienić wygląd strony.", "CMS nie przechowuje żadnych danych, wszystko jest w przeglądarce."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "CMS ułatwia pracę bez znajomości kodu.", "Dane są na serwerze."],
+            why: "CMS można obsługiwać bez znajomości HTML, a jego dane przechowywane są na serwerze." },
+          { typ: "luka", fab: "{szef} kończy podsumowanie.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Aby strona była dostępna w Internecie, potrzebuje {0} (miejsca na serwerze) i {1} (adresu).", luki: [["hostingu", "kalkulatora", "klawiatury"], ["domeny", "szablonu", "wtyczki"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Strona musi gdzieś leżeć.", "Użytkownicy wpisują adres.", "Hosting i domena."],
+            why: "Strona potrzebuje hostingu (miejsca na serwerze) i domeny (adresu)." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: WordPress podaje, że użytkownicy tworzą ok. 70 milionów postów miesięcznie.",
@@ -535,7 +952,7 @@
     },
 
     {
-      id: "m5", typ: "misja", lekcja: "Wizualne tworzenie stron (2/2) · segmenty, linki, publikowanie", tytul: { det: "Wyścig publikacji" },
+      id: "m5", typ: "misja", losuj: 6, lekcja: "Wizualne tworzenie stron (2/2) · segmenty, linki, publikowanie", tytul: { det: "Wyścig publikacji" },
       lekcje: [["l10", "2.3 Segmenty, edycja i hiperłącza"], ["l11", "2.4 Publikowanie witryny"]],
       karta: "c4",
       wstep: W([
@@ -580,7 +997,43 @@
             q: "Gdzie w Mobirise przełączysz podgląd na smartfon lub tablet?",
             o: ["Na górnym pasku, w środkowej części", "W menu Konto", "W ustawieniach segmentu", "Nie da się"], a: 0,
             h: ["Pasek u góry okna.", "Smartfon, tablet, monitor.", "Środek górnego paska."],
-            why: "Na środku górnego paska przełączasz podgląd: smartfon, tablet, monitor." }
+            why: "Na środku górnego paska przełączasz podgląd: smartfon, tablet, monitor." },
+          { typ: "kat", fab: "{szef} sprawdza, jakie linki można umieścić na stronie.",
+            q: "Dokąd prowadzi link?",
+            wz: [
+              { el: ["https://agencja.pl", "mailto:biuro@agencja.pl", "tel:+48123456789", "https://szkola.edu.pl"], kat: ["Do strony w Internecie", "Do wysłania e-maila", "Do wykonania połączenia telefonicznego"], a: [0, 1, 2, 0] },
+              { el: ["mailto:kontakt@firma.pl", "tel:+48987654321", "http://example.com", "mailto:jan@poczta.pl"], kat: ["Do strony w Internecie", "Do wysłania e-maila", "Do wykonania połączenia telefonicznego"], a: [1, 2, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["https – strona w sieci.", "mailto – wiadomość e-mail.", "tel – telefon."],
+            why: "Link https prowadzi do strony, mailto – do wiadomości e-mail, a tel – do połączenia telefonicznego." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza, co znaczy publikowanie.",
+            q: "x",
+            wz: [
+              { q: "Co znaczy „opublikować stronę”?", o: ["Udostępnić ją w Internecie innym osobom", "Wydrukować ją na papierze", "Zapisać ją na pulpicie", "Skopiować ją do notatnika"], a: 0 },
+              { q: "Do czego służy podgląd na smartfonie lub tablecie?", o: ["Do sprawdzenia, jak strona wygląda na małych ekranach", "Do wydrukowania strony", "Do zmiany adresu strony", "Do wysyłania poczty"], a: 0 },
+              { q: "Po co sprawdzamy stronę po publikacji?", o: ["Żeby upewnić się, że działa poprawnie i linki prowadzą we właściwe miejsca", "Żeby ją usunąć", "Żeby zmienić język", "Żeby wyłączyć serwer"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Publikacja = dostępność w sieci.", "Strony oglądamy na różnych ekranach.", "Testy zawsze po publikacji."],
+            why: "Opublikować stronę znaczy udostępnić ją w Internecie; warto sprawdzić ją na różnych ekranach i po publikacji." },
+          { typ: "luka", fab: "{pomocnik} dyktuje podstawy publikowania.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Stronę udostępniamy w Internecie na {0}, a odwiedzający wpisują jej {1}.", luki: [["serwerze (hostingu)", "pendrivie", "pulpicie"], ["adres (domenę)", "rozmiar pliku", "kolor tła"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Strona musi być na serwerze.", "Adres pozwala ją znaleźć.", "Hosting + domena."],
+            why: "Strona musi być na serwerze (hostingu), a odwiedzający trafiają do niej przez adres (domenę)." },
+          { typ: "para", fab: "{szef} układa ściągę z elementów stron.",
+            q: "Połącz pojęcie z opisem.",
+            wz: [
+              { l: ["Segment", "Menu", "Stopka", "Nagłówek strony"], r: ["Gotowy blok strony (np. menu, galeria)", "Lista odnośników do podstron", "Dolna część strony, np. z danymi kontaktowymi", "Górna część strony z tytułem lub logo"] },
+              { l: ["Link wewnętrzny", "Link zewnętrzny", "Kotwica", "Podgląd"], r: ["Prowadzi do innej strony w tej samej witrynie", "Prowadzi do strony w innej witrynie", "Link do miejsca na tej samej stronie", "Sprawdzenie wyglądu przed publikacją"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Menu prowadzi do podstron.", "Stopka jest na dole.", "Kotwica prowadzi w obrębie strony."],
+            why: "Segment to blok strony, menu – odnośniki, stopka – dolna część, a kotwica – link w obrębie strony." }
         ],
         agent: [
           { typ: "kolej", fab: "Dodaj link do tekstu ostrzeżenia.",
@@ -613,7 +1066,42 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Po publikacji dostajesz adres URL do przekazania innym.", "Publikowanie trwa zawsze dokładnie sekundę, niezależnie od witryny.", "Strona może być linkiem do pliku do pobrania.", "Obrazek może być linkiem."], a: 1,
             h: ["Od czego zależy czas wysyłania?", "Wielkość witryny i prędkość łącza.", "Fałszywe jest zdanie o sekundzie."],
-            why: "Czas publikacji zależy od wielkości witryny i prędkości łącza." }
+            why: "Czas publikacji zależy od wielkości witryny i prędkości łącza." },
+          { typ: "kolej", fab: "{szef} sprawdza, czy znasz procedurę publikowania.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Sprawdź stronę w podglądzie na komputerze i telefonie", "Wybierz miejsce publikacji", "Opublikuj stronę", "Sprawdź adres i działanie linków w Internecie"] },
+              { el: ["Utwórz stronę i dodaj segmenty", "Dodaj linki w menu", "Sprawdź podgląd", "Opublikuj witrynę"] }
+            ],
+            el: ["a", "b"],
+            h: ["Sprawdzenie przed publikacją.", "Wybór miejsca poprzedza publikację.", "Po publikacji testujesz adres."],
+            why: "Najpierw tworzymy i sprawdzamy, potem wybieramy miejsce i publikujemy, a na końcu testujemy w sieci." },
+          { typ: "wiele", fab: "{pomocnik} sprawdza, co można zmienić w segmentach.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE właściwości, które zwykle można zmienić w segmencie strony.", o: ["Tekst", "Kolor tła", "Zdjęcie", "Rodzaj procesora serwera", "Dźwięk systemowy komputera"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE elementy, do których można dodać link.", o: ["Tekst", "Obraz", "Przycisk", "Dźwięk systemowy", "Pasek zadań Windows"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Segment ma tekst, tło i obrazy.", "Link można dodać do elementów klikanych.", "Systemu komputera nie zmienisz w segmencie."],
+            why: "W segmencie zmieniamy treść i wygląd, a link można dodać do tekstu, obrazu i przycisku." },
+          { typ: "kat", fab: "{szef} sprawdza, jaki link zastosować.",
+            q: "Który link wybierzesz?",
+            wz: [
+              { el: ["Przejście z Strony głównej do Kontaktu w tej samej witrynie", "Odsyłacz do Wikipedii", "Przycisk „Napisz do nas”", "Powrót do strony głównej witryny"], kat: ["Link wewnętrzny", "Link zewnętrzny", "Link do e-maila"], a: [0, 1, 2, 0] },
+              { el: ["Przejście do galerii na tej samej witrynie", "Odnośnik do serwisu zewnętrznej instytucji", "Przycisk wysyłający wiadomość do administratora", "Przejście do podstrony „O nas”"], kat: ["Link wewnętrzny", "Link zewnętrzny", "Link do e-maila"], a: [0, 1, 2, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Wewnętrzny – ta sama witryna.", "Zewnętrzny – inny serwis.", "Do e-maila – mailto."],
+            why: "Link wewnętrzny prowadzi w obrębie witryny, zewnętrzny – do innej strony, a mailto – do wiadomości e-mail." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe wskazówki o publikowaniu.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Przed publikacją warto sprawdzić podgląd strony.", "Po publikacji strony nie można już jej zmienić.", "Linki trzeba sprawdzić po publikacji.", "Strona powinna dobrze wyglądać także na telefonie."], a: 1 },
+              { el: ["Menu pomaga poruszać się po witrynie.", "Stopka często zawiera dane kontaktowe.", "Adres strony powinien być łatwy do zapamiętania.", "Linki nie wymagają sprawdzenia po publikacji."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Stronę można poprawiać i publikować ponownie.", "Linki zawsze testujemy."],
+            why: "Opublikowaną stronę można zmieniać, a działanie linków zawsze sprawdzamy." }
         ],
         elita: [
           { typ: "kolej", fab: "Opublikuj stronę ostrzegawczą.",
@@ -645,7 +1133,42 @@
             q: "Którą opcję publikacji wybierzesz?",
             o: ["Folder na lokalnym dysku", "*.mobirisesite.com", "FTP", "Publikuj tylko zmienione"], a: 0,
             h: ["Nie ma Internetu.", "Pliki muszą być na komputerze.", "Lokalny dysk."],
-            why: "Bez Internetu publikujemy do folderu na lokalnym dysku." }
+            why: "Bez Internetu publikujemy do folderu na lokalnym dysku." },
+          { typ: "wybor", fab: "{pomocnik} diagnozuje problemy z publikacją.",
+            q: "x",
+            wz: [
+              { q: "Po opublikowaniu strony link w menu prowadzi do pustej strony. Co sprawdzisz?", o: ["Adres docelowy linku i nazwę podstrony", "Czcionkę nagłówka", "Rozmiar pliku zdjęcia", "Kolor tła"], a: 0 },
+              { q: "Na telefonie tekst nachodzi na zdjęcie. Co warto zrobić?", o: ["Sprawdzić i poprawić widok mobilny w podglądzie", "Usunąć menu", "Zmniejszyć rozdzielczość monitora", "Zmienić nazwę witryny"], a: 0 },
+              { q: "Chcesz, aby osoby odwiedzające strony mogły szybko do Ciebie zadzwonić z telefonu. Co dodasz?", o: ["Link z numerem telefonu (tel:)", "Link do e-maila", "Zdjęcie telefonu", "Tabelę z numerami"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Błąd w linku to zwykle zły adres.", "Widok mobilny sprawdzasz w podglądzie.", "tel: otwiera połączenie."],
+            why: "Błędy linków poprawiamy w adresie docelowym, układ na telefonie – w widoku mobilnym, a numer telefonu – linkiem tel:." },
+          { typ: "wiele", fab: "{szef} układa listę kontrolną publikacji.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE rzeczy, które sprawdzisz przed publikacją strony.", o: ["Poprawność tekstu i literówki", "Działanie linków", "Wygląd na komputerze i telefonie", "Rodzaj procesora serwera", "Kolor kabla sieciowego"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE elementy, które poprawiają wygodę poruszania się po długim artykule.", o: ["Spis treści z odnośnikami do sekcji", "Wyraźne nagłówki", "Przycisk powrotu na górę strony", "Ukryty tekst", "Brak nagłówków"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Kontrola obejmuje treść i wygląd.", "Nawigacja to menu, spis treści i nagłówki.", "Sprzętu serwera nie sprawdzasz."],
+            why: "Przed publikacją sprawdzamy treść, linki i wygląd na różnych ekranach; nawigację ułatwiają spis treści i nagłówki." },
+          { typ: "luka", fab: "{pomocnik} kończy opis procesu.",
+            q: "Uzupełnij zdania.",
+            wz: [
+              { tx: "Link do miejsca na tej samej stronie nazywamy {0}, a link do innej witryny – {1}.", luki: [["kotwicą", "stopką", "segmentem"], ["zewnętrznym", "wewnętrznym", "pustym"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Kotwica prowadzi na tej samej stronie.", "Zewnętrzny – poza witrynę.", "Wewnętrzny – w obrębie witryny."],
+            why: "Kotwica prowadzi do miejsca na tej samej stronie, a link zewnętrzny – poza witrynę." },
+          { typ: "kolej", fab: "{szef} chce zobaczyć pełną procedurę.",
+            q: "Ułóż kroki tworzenia i udostępniania witryny.",
+            wz: [
+              { el: ["Zaplanuj podstrony i menu", "Zbuduj strony z segmentów", "Dodaj linki i sprawdź podgląd", "Opublikuj witrynę i przetestuj ją"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw plan.", "Potem budowa.", "Publikacja i testy na końcu."],
+            why: "Zaczynamy od planu, potem budujemy strony, dodajemy linki i sprawdzamy podgląd, a na końcu publikujemy i testujemy." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: adres podróbki różni się od naszego jedną literą: agencja-0strzega zamiast agencja-ostrzega.",
@@ -654,7 +1177,7 @@
     },
 
     {
-      id: "m6", typ: "misja", lekcja: "Publikowanie w sieci (1/3) · odbiorcy i teksty", tytul: { det: "Wojna o kliknięcia" },
+      id: "m6", typ: "misja", losuj: 6, lekcja: "Publikowanie w sieci (1/3) · odbiorcy i teksty", tytul: { det: "Wojna o kliknięcia" },
       lekcje: [["l12", "3.1 Jak zainteresować odbiorców"], ["l13", "3.2 Teksty informacyjne"]],
       wstep: W([
         ["n", "Poprzednio: nasza strona ostrzegawcza działa, ale {wrog} zalewa sieć sensacyjnymi tytułami."],
@@ -699,7 +1222,37 @@
             q: "Czym jest konspekt?",
             o: ["Zarysem tekstu w punktach", "Gotowym artykułem", "Rodzajem filmu", "Nazwą serwisu"], a: 0,
             h: ["Przygotowujesz go przed pisaniem.", "Składa się z punktów.", "Zarys."],
-            why: "Konspekt to zarys tekstu w punktach." }
+            why: "Konspekt to zarys tekstu w punktach." },
+          { typ: "kat", fab: "{szef} ocenia tytuły materiałów.",
+            q: "Czy tytuł jest rzetelny, czy to clickbait?",
+            wz: [
+              { el: ["Jak zabezpieczyć konto – 5 prostych kroków", "Nie uwierzysz, co zrobił ten informatyk!", "Wyniki testu wydajności laptopów", "Ten trik zmieni Twoje życie na zawsze!"], kat: ["Rzetelny", "Clickbait"], a: [0, 1, 0, 1] },
+              { el: ["Jak zrobić kopię zapasową plików", "Szok! Lekarze go nienawidzą!", "Instrukcja zakładania konta e-mail", "Zobacz, co się stało później!"], kat: ["Rzetelny", "Clickbait"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Rzetelny tytuł mówi, o czym jest tekst.", "Clickbait kusi emocjami i niedomówieniem.", "Szukaj przesady i tajemnicy."],
+            why: "Rzetelny tytuł informuje o treści, a clickbait kusi emocjami i nie mówi, o czym jest tekst." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza podstawy przygotowania publikacji.",
+            q: "x",
+            wz: [
+              { q: "Co jest pierwszym krokiem przygotowania publikacji?", o: ["Ustalenie odbiorców i celu", "Wybór koloru czcionki", "Zrobienie zdjęć", "Wydrukowanie tekstu"], a: 0 },
+              { q: "Co to jest konspekt?", o: ["Plan z najważniejszymi punktami publikacji", "Gotowy artykuł", "Zdjęcie do publikacji", "Tytuł materiału"], a: 0 },
+              { q: "Co to jest lead?", o: ["Krótka zapowiedź treści na początku tekstu", "Ostatni akapit", "Podpis zdjęcia", "Przypis"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Najpierw – dla kogo i po co.", "Konspekt to plan.", "Lead zachęca do czytania."],
+            why: "Publikację zaczynamy od ustalenia odbiorców i celu, a konspekt to plan treści." },
+          { typ: "wpisz", ph: "liczba minut", q: "x", why: "x", fab: "{pomocnik} szacuje czas czytania artykułów.",
+            gen: (r) => { const m = r.int(2, 10), s = m * 200; return { q: `Artykuł ma ${s} słów. Czytasz średnio 200 słów na minutę. Ile minut zajmie przeczytanie artykułu?`, ok: [String(m)], why: `${s} : 200 = ${m} minut.` }; },
+            h: ["Podziel liczbę słów przez tempo czytania.", "Tempo to 200 słów na minutę.", "Wynik to liczba minut."] },
+          { typ: "luka", fab: "{szef} dyktuje podstawy dobrego tekstu.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Tytuł powinien być {0}, a materiał dopasowany do {1}.", luki: [["zgodny z treścią", "jak najdłuższy", "pełen wykrzykników"], ["odbiorców", "koloru tła", "marki procesora"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Tytuł nie może oszukiwać.", "Piszemy dla czytelników.", "Zgodność z treścią."],
+            why: "Tytuł ma być zgodny z treścią, a materiał dopasowany do odbiorców." }
         ],
         agent: [
           { typ: "wybor", fab: "Nasz tekst trzeba będzie może skrócić.",
@@ -731,7 +1284,42 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Tytuł musi odpowiadać tematowi.", "Hashtagi porządkują publikacje.", "Materiał z SI można publikować bez sprawdzania.", "Reklamy nie mogą być nachalne ani oszukiwać."], a: 2,
             h: ["SI może się mylić.", "Treści z SI trzeba weryfikować.", "Fałszywe jest zdanie o SI."],
-            why: "Materiały przygotowane z użyciem SI trzeba sprawdzić w rzetelnych źródłach przed publikacją." }
+            why: "Materiały przygotowane z użyciem SI trzeba sprawdzić w rzetelnych źródłach przed publikacją." },
+          { typ: "kolej", fab: "{szef} układa plan tworzenia publikacji.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Ustal odbiorców i cel", "Zbierz i sprawdź informacje", "Napisz konspekt i tekst", "Opublikuj i sprawdź reakcję odbiorców"] },
+              { el: ["Wybierz temat i grupę odbiorców", "Przygotuj konspekt", "Napisz treść i dodaj tytuł z leadem", "Sprawdź tekst i opublikuj"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw odbiorcy i cel.", "Informacje przed pisaniem.", "Publikacja na końcu."],
+            why: "Publikację planujemy: odbiorcy i cel, informacje, konspekt i tekst, a na końcu publikacja." },
+          { typ: "kat", fab: "{pomocnik} układa tekst w odwróconą piramidę.",
+            q: "Na którym miejscu powinna znaleźć się informacja?",
+            wz: [
+              { el: ["Najważniejsza wiadomość: co się stało", "Szczegóły techniczne", "Kto, gdzie i kiedy", "Dodatkowe ciekawostki"], kat: ["Na początku tekstu", "Dalej w tekście"], a: [0, 1, 0, 1] },
+              { el: ["Główny wniosek", "Opis tła historycznego", "Najważniejsze fakty", "Cytaty i przykłady"], kat: ["Na początku tekstu", "Dalej w tekście"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Odwrócona piramida: ważne na górze.", "Szczegóły i ciekawostki później.", "Czytelnik może przestać czytać w każdej chwili."],
+            why: "W odwróconej piramidzie najważniejsze informacje umieszczamy na początku, a szczegóły dalej." },
+          { typ: "wiele", fab: "{szef} zbiera sposoby na utrzymanie uwagi odbiorców.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE sposoby na utrzymanie uwagi odbiorców.", o: ["Krótkie akapity", "Tytuły śródtekstowe", "Obrazy lub grafiki", "Jak najdłuższe zdania", "Wielki blok tekstu bez przerw"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE cechy dobrego tytułu.", o: ["Informuje o treści", "Jest zwięzły", "Zawiera słowa, których szukają odbiorcy", "Zawiera wyłącznie emocje bez informacji", "Ma kilkadziesiąt wyrazów"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Ułatw czytanie.", "Tytuł ma informować.", "Unikaj ściany tekstu."],
+            why: "Uwagę utrzymują krótkie akapity, nagłówki i obrazy, a dobry tytuł jest zwięzły i informuje o treści." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe porady dla autorów.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Odbiorców dobiera się przed napisaniem tekstu.", "Im dłuższy tekst, tym więcej osób przeczyta go do końca.", "Konspekt pomaga uporządkować treść.", "Lead zapowiada treść artykułu."], a: 1 },
+              { el: ["Treść trzeba sprawdzić przed publikacją.", "Tytuł powinien odpowiadać treści.", "Dobór języka zależy od odbiorców.", "Do publikacji w sieci wystarczy jeden akapit bez żadnych nagłówków."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Długie teksty męczą odbiorców.", "Struktura ułatwia czytanie."],
+            why: "Zbyt długie teksty zniechęcają, a strukturę (nagłówki, akapity) warto stosować." }
         ],
         elita: [
           { typ: "para", fab: "Zaproszenie na webinarium ostrzegawcze według 5W.",
@@ -764,7 +1352,45 @@
             q: "Co warto zawrzeć w zapytaniu do SI o tekst?",
             o: ["Dla kogo jest tekst i jaką ma mieć długość", "Tylko jedno słowo", "Hasło do konta", "Nic – SI sama wie"], a: 0,
             h: ["Odbiorca: wiek, wykształcenie, zainteresowania.", "I objętość.", "Odbiorca i długość."],
-            why: "W zapytaniu określamy odbiorcę (wiek, wykształcenie, zainteresowania) i długość tekstu." }
+            why: "W zapytaniu określamy odbiorcę (wiek, wykształcenie, zainteresowania) i długość tekstu." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy zasięg publikacji.",
+            gen: (r) => { const w = r.int(2, 9) * 1000, p = [2, 5, 10, 20][r.int(0, 3)]; return { q: `Post obejrzało ${w} osób, a ${p}% z nich kliknęło link. Ile osób kliknęło?`, ok: [String(w * p / 100)], why: `${p}% z ${w} to ${w * p / 100} osób.` }; },
+            h: ["Policz procent z liczby osób.", "p% = p/100.", "Wynik to liczba osób."] },
+          { typ: "wybor", fab: "{pomocnik} podpowiada, jak poprawić publikacje.",
+            q: "x",
+            wz: [
+              { q: "Gdzie umieścić własne nazwisko lub pseudonim, budując markę autora?", o: ["W podpisie pod każdą publikacją", "Tylko w prywatnych wiadomościach", "W ukrytym akapicie", "Nigdzie"], a: 0 },
+              { q: "Co warto zawrzeć w poleceniu dla SI, aby otrzymać dobry tekst?", o: ["Odbiorców, cel, styl i długość tekstu", "Tylko słowo „napisz”", "Hasło do konta", "Własne dane osobowe"], a: 0 },
+              { q: "Tytuł „10 trików, które musisz znać” uczy, że…", o: ["Liczby i konkret przyciągają, ale tytuł nadal powinien odpowiadać treści", "Tytuły zawsze muszą kłamać", "Liczby w tytułach są zakazane", "Treść nie ma znaczenia"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Marka = rozpoznawalność autora.", "SI potrzebuje kontekstu.", "Tytuł nie może oszukiwać."],
+            why: "Podpisujemy swoje publikacje, SI dajemy jasne wskazówki, a tytuł ma odpowiadać treści." },
+          { typ: "wiele", fab: "{szef} układa listę kontrolną przed publikacją.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE rzeczy, które sprawdzamy przed publikacją.", o: ["Poprawność merytoryczną", "Błędy językowe i literówki", "Czy materiał pasuje do odbiorców", "Rodzaj klawiatury autora", "Kolor tapety komputera"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE sposoby zadbania o wiarygodność publikacji.", o: ["Podanie źródeł", "Sprawdzenie faktów", "Oznaczenie treści generowanych przez SI", "Usunięcie autora z tekstu", "Ukrycie daty publikacji"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Kontrola dotyczy treści i języka.", "Wiarygodność = źródła i fakty.", "Ukrywanie nie buduje zaufania."],
+            why: "Przed publikacją sprawdzamy treść, język i dopasowanie do odbiorców; wiarygodność budują źródła i weryfikacja faktów." },
+          { typ: "luka", fab: "{pomocnik} kończy opis procesu.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Przy publikowaniu w sieci pierwszym krokiem jest ustalenie {0}, a na końcu warto zbierać {1} od odbiorców.", luki: [["odbiorców i celu", "koloru tła", "rozmiaru czcionki"], ["opinie", "hasła", "adresy IP"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Zaczynamy od odbiorców.", "Reakcje pozwalają poprawiać treści.", "Opinie."],
+            why: "Publikację zaczynamy od odbiorców i celu, a opinie odbiorców pomagają ją ulepszać." },
+          { typ: "blad", fab: "{wrog} wprowadza w błąd w notatce o publikacjach.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Clickbait kusi emocjami, ale często nie odpowiada treści.", "Rzetelny autor zawsze ukrywa źródła informacji.", "Lead zachęca do przeczytania tekstu.", "Konspekt pomaga uporządkować treść."], a: 1 },
+              { el: ["Treść z SI trzeba sprawdzić.", "Piramida odwrócona stawia ważne informacje na początku.", "Tytuł powinien odpowiadać treści.", "Odbiorcy nigdy nie zwracają uwagi na tytuły."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Źródła zwiększają wiarygodność.", "Tytuł jest wizytówką tekstu."],
+            why: "Rzetelni autorzy podają źródła, a tytuł ma ogromne znaczenie dla odbiorców." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: ile pytań obejmuje zasada 5W?",
@@ -773,7 +1399,7 @@
     },
 
     {
-      id: "m7", typ: "misja", lekcja: "Publikowanie w sieci (2/3) · grafika i identyfikacja wizualna", tytul: { det: "Podrobione banery" },
+      id: "m7", typ: "misja", losuj: 6, lekcja: "Publikowanie w sieci (2/3) · grafika i identyfikacja wizualna", tytul: { det: "Podrobione banery" },
       lekcje: [["l14", "3.3 Grafika i identyfikacja wizualna"]],
       wstep: W([
         ["n", "Poprzednio: {wrog} zalał sieć banerami z logo {agencja} – w trochę innych kolorach i z inną czcionką."],
@@ -818,7 +1444,37 @@
             q: "Jak pobrać gotowy projekt z Canva?",
             o: ["Udostępnij → Pobierz", "Plik → Drukuj", "Ctrl + D", "Nie da się go pobrać"], a: 0,
             h: ["Przycisk jest w prawym górnym rogu.", "Najpierw „Udostępnij”.", "Potem „Pobierz”."],
-            why: "Gotowy projekt pobierasz przyciskiem Udostępnij → Pobierz, wybierając format." }
+            why: "Gotowy projekt pobierasz przyciskiem Udostępnij → Pobierz, wybierając format." },
+          { typ: "kat", fab: "{szef} sprawdza, co należy do identyfikacji wizualnej.",
+            q: "Czy to element identyfikacji wizualnej?",
+            wz: [
+              { el: ["Logo", "Hasło dostępu do konta", "Kolorystyka marki", "Rozmiar dysku twardego"], kat: ["Element identyfikacji wizualnej", "Nie jest elementem"], a: [0, 1, 0, 1] },
+              { el: ["Krój pisma używany w materiałach", "Numer telefonu pracownika", "Znak graficzny firmy", "Wersja systemu operacyjnego"], kat: ["Element identyfikacji wizualnej", "Nie jest elementem"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Identyfikacja wizualna to spójny wygląd marki.", "Logo, kolory i krój pisma tworzą tożsamość.", "Hasła i sprzęt nie są częścią wizerunku."],
+            why: "Identyfikację wizualną tworzą m.in. logo, kolorystyka i krój pisma." },
+          { typ: "wpisz", ph: "liczba px", q: "x", why: "x", fab: "{pomocnik} liczy wymiary grafiki do publikacji.",
+            gen: (r) => { const s = r.int(4, 12) * 160; return { q: `Film ma proporcje 16:9 i szerokość ${s} px. Ile pikseli ma jego wysokość?`, ok: [String(s * 9 / 16)], why: `${s} : 16 × 9 = ${s * 9 / 16} px.` }; },
+            h: ["Podziel szerokość przez 16.", "Pomnóż wynik przez 9.", "Wynik to liczba całkowita."] },
+          { typ: "wybor", fab: "{pomocnik} sprawdza, jak pracować w narzędziu graficznym.",
+            q: "x",
+            wz: [
+              { q: "Którym klawiszem usuniesz zaznaczony element w programie graficznym online?", o: ["Delete", "Tab", "Caps Lock", "Insert"], a: 0 },
+              { q: "Jak edytować tekst w gotowym projekcie graficznym?", o: ["Kliknąć dwukrotnie w tekst i wpisać zmiany", "Wydrukować projekt", "Zmienić rozszerzenie pliku", "Zrestartować komputer"], a: 0 },
+              { q: "Jak zapisać gotowy projekt jako plik na komputerze?", o: ["Skorzystać z opcji pobierania lub eksportu", "Zrobić zdjęcie ekranu telefonem", "Wysłać plik do kosza", "Skopiować nazwę projektu"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Delete usuwa zaznaczenie.", "Tekst edytuje się dwoma kliknięciami.", "Pobieranie = eksport pliku."],
+            why: "Zaznaczony element usuwamy klawiszem Delete, tekst edytujemy dwuklikiem, a projekt pobieramy lub eksportujemy." },
+          { typ: "luka", fab: "{szef} dyktuje opis logo.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Logo składa się zwykle ze znaku graficznego (symbolu) i {0}. Powinno być {1}, żeby było czytelne w różnych rozmiarach.", luki: [["napisu (logotypu)", "zdjęcia krajobrazu", "melodii"], ["proste", "bardzo skomplikowane", "jak największe"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Logo często ma symbol i napis.", "Prosty znak łatwo zapamiętać.", "Musi być czytelne po zmniejszeniu."],
+            why: "Logo składa się ze znaku i napisu, a prostota ułatwia zapamiętanie i czytelność." }
         ],
         agent: [
           { typ: "wiele", fab: "{szef} chce listę grafik, których potrzebuje nasza kampania.",
@@ -851,7 +1507,37 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Język wizualny przyciąga uwagę odbiorców.", "Elementy identyfikacji warto zmieniać w każdej publikacji, żeby było ciekawiej.", "Logo może składać się z sygnetu i logotypu.", "Canva oferuje narzędzia do generowania grafik z SI."], a: 1,
             h: ["Identyfikacja ma zapewnić rozpoznawalność.", "Elementy mają być stałe i powtarzalne.", "Fałszywe jest zdanie o zmienianiu."],
-            why: "Identyfikację wizualną tworzą stałe, powtarzane elementy – dzięki nim materiały są rozpoznawalne." }
+            why: "Identyfikację wizualną tworzą stałe, powtarzane elementy – dzięki nim materiały są rozpoznawalne." },
+          { typ: "wpisz", ph: "liczba px", q: "x", why: "x", fab: "{szef} przelicza rozmiary grafik.",
+            gen: (r) => { const a = r.int(4, 10) * 160, p = [16, 25][r.int(0, 1)]; const w = a, h = p === 16 ? a * 9 / 16 : a * 4 / 5; return { q: `Grafika ma szerokość ${w} px i proporcje ${p === 16 ? '16:9' : '5:4'} (szerokość : wysokość). Jaka jest jej wysokość w pikselach?`, ok: [String(h)], why: `Wysokość = ${w} × ${p === 16 ? '9 : 16' : '4 : 5'} = ${h} px.` }; },
+            h: ["Zapisz proporcję jako ułamek.", "Pomnóż szerokość przez drugą liczbę i podziel przez pierwszą.", "Wynik jest liczbą całkowitą."] },
+          { typ: "kat", fab: "{pomocnik} porządkuje części logo.",
+            q: "Jak nazywa się ta część logo?",
+            wz: [
+              { el: ["Lupa w logo wyszukiwarki", "Nazwa firmy zapisana charakterystycznym pismem", "Kółko z gwiazdką", "Napis „AGENCJA”"], kat: ["Znak graficzny (symbol)", "Logotyp (napis)"], a: [0, 1, 0, 1] },
+              { el: ["Rysunek ołówka", "Nazwa marki w stylizowanej czcionce", "Tarcza z piorunem", "Skrót nazwy w logo"], kat: ["Znak graficzny (symbol)", "Logotyp (napis)"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Symbol to obraz.", "Logotyp to napis.", "Logo często ma oba elementy."],
+            why: "Znak graficzny to symbol (obraz), a logotyp – nazwa zapisana charakterystyczną czcionką." },
+          { typ: "wiele", fab: "{szef} zbiera cechy dobrego logo i spójnej publikacji.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE cechy dobrego logo.", o: ["Prostota", "Czytelność po zmniejszeniu", "Oryginalność", "Bardzo wiele szczegółów", "Zależność od jednego koloru tła"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE elementy, które mogą tworzyć spójną identyfikację wizualną.", o: ["Stałe kolory", "Stały krój pisma", "Logo w tych samych proporcjach", "Każda publikacja w innym stylu", "Losowo dobierane czcionki"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Dobre logo jest proste.", "Identyfikacja to spójność.", "Nie zmieniaj stylu bez powodu."],
+            why: "Dobre logo jest proste i oryginalne, a spójna identyfikacja ma stałe kolory, kroje pisma i logo." },
+          { typ: "kolej", fab: "{pomocnik} układa procedurę tworzenia materiału graficznego.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Wybierz szablon lub rozmiar projektu", "Dodaj teksty i grafiki", "Dopasuj kolory i czcionki do identyfikacji", "Pobierz gotowy projekt"] },
+              { el: ["Ustal cel i odbiorców", "Wybierz szablon", "Uzupełnij treść i zdjęcia", "Sprawdź i zapisz plik"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw format i cel.", "Treść przed szlifowaniem.", "Pobranie na końcu."],
+            why: "Tworzymy: format lub cel, treść, dopasowanie wyglądu i na końcu zapis pliku." }
         ],
         elita: [
           { typ: "kolej", fab: "Zrób zaproszenie na webinarium w Canva.",
@@ -883,7 +1569,45 @@
             q: "Zaznacz WSZYSTKIE cechy dobrego logo.",
             o: ["Oryginalne", "Proste", "Łatwe do użycia w różnych miejscach", "Przeładowane drobnymi szczegółami", "Zmieniane co tydzień"], a: [0, 1, 2],
             h: ["Logo trafia na baner, gadżet i ikonę.", "Szczegóły znikają w małym rozmiarze.", "Trzy odpowiedzi są poprawne."],
-            why: "Dobre logo jest oryginalne, a zarazem proste i łatwe do użycia." }
+            why: "Dobre logo jest oryginalne, a zarazem proste i łatwe do użycia." },
+          { typ: "wpisz", ph: "liczba px", q: "x", why: "x", fab: "{szef} przygotowuje grafiki do wydruku i do sieci.",
+            gen: (r) => { const cal = [4, 5, 6, 8][r.int(0, 3)], dpi = [150, 300][r.int(0, 1)]; return { q: `Plakat ma szerokość ${cal} cali i będzie drukowany w ${dpi} dpi. Ile pikseli szerokości powinna mieć grafika?`, ok: [String(cal * dpi)], why: `${cal} × ${dpi} = ${cal * dpi} px.` }; },
+            h: ["Pomnóż cale przez dpi.", "dpi = punkty na cal.", "Wynik to liczba pikseli."] },
+          { typ: "wybor", fab: "{pomocnik} ocenia publikacje.",
+            q: "x",
+            wz: [
+              { q: "Firma zmieniła logo, ale klienci nie rozpoznają jej materiałów. Czego to uczy?", o: ["Spójna identyfikacja wizualna pomaga rozpoznawać markę", "Logo nie ma znaczenia", "Kolory można zmieniać codziennie", "Klienci nie zwracają uwagi na grafikę"], a: 0 },
+              { q: "Co najlepiej pomoże odbiorcom odróżnić prawdziwe materiały firmy od podróbek?", o: ["Spójny, rozpoznawalny styl i oficjalne źródło publikacji", "Jak najbardziej jaskrawe kolory", "Brak logo", "Zmiana czcionki w każdej publikacji"], a: 0 },
+              { q: "Grafika do internetu ma tylko 72 ppi, a chcesz ją wydrukować. Co się stanie?", o: ["Wydruk może być rozmazany lub pikselowy", "Wydruk będzie idealny", "Plik automatycznie zwiększy rozdzielczość", "Nic się nie zmieni"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Spójność buduje rozpoznawalność.", "Oficjalne źródła chronią przed podróbkami.", "Do druku potrzeba większej rozdzielczości."],
+            why: "Spójny styl pomaga rozpoznać markę i chroni przed podróbkami, a grafiki do druku potrzebują większej rozdzielczości." },
+          { typ: "wiele", fab: "{szef} układa zasady tworzenia publikacji graficznych.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE stałe elementy publikacji multimedialnych.", o: ["Tytuł", "Autor lub marka", "Data publikacji", "Przypadkowy kolor tła w każdej wersji", "Zmienne logo w każdej publikacji"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE korzyści ze stosowania szablonów.", o: ["Oszczędność czasu", "Spójny wygląd", "Łatwiejsze dopasowanie rozmiaru", "Brak możliwości zmiany tekstu", "Zawsze niższa jakość grafiki"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Publikacje mają stałe elementy.", "Szablon przyspiesza pracę.", "Szablony można dostosować."],
+            why: "Stałe elementy publikacji to tytuł, autor i data; szablony oszczędzają czas i dają spójny wygląd." },
+          { typ: "luka", fab: "{pomocnik} kończy podsumowanie.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Rozpoznawalną markę tworzy {0} identyfikacja wizualna. Zmiana logo w każdej publikacji jej {1}.", luki: [["spójna", "przypadkowa", "ukryta"], ["szkodzi", "pomaga", "nie dotyczy"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Spójność buduje markę.", "Zmienne logo dezorientuje.", "Konsekwencja się opłaca."],
+            why: "Spójna identyfikacja wizualna buduje markę, a ciągłe zmiany logo szkodzą rozpoznawalności." },
+          { typ: "blad", fab: "{wrog} wprowadza w błąd w notatce o logo.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Logo powinno być czytelne po zmniejszeniu.", "Im więcej szczegółów w logo, tym łatwiej je zapamiętać.", "Znak graficzny i logotyp mogą tworzyć logo razem.", "Identyfikacja wizualna obejmuje m.in. kolory i krój pisma."], a: 1 },
+              { el: ["Szablony przyspieszają przygotowanie grafik.", "Spójny styl pomaga odróżnić oryginały od podróbek.", "Pobierane projekty można zapisać jako pliki.", "Logo nie powinno być prostym znakiem – skomplikowane są najlepsze."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Prostota ułatwia zapamiętanie.", "Szczegóły giną po zmniejszeniu."],
+            why: "Dobre logo jest proste – zbyt wiele szczegółów utrudnia zapamiętanie." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: identyfikacja {agencja} używa 2 kolorów i 1 czcionki w 3 grubościach.",
@@ -892,7 +1616,7 @@
     },
 
     {
-      id: "m8", typ: "misja", lekcja: "Publikowanie w sieci (3/3) · nagrania audio i wideo, analityka", tytul: { det: "Fałszywy podcast" },
+      id: "m8", typ: "misja", losuj: 6, lekcja: "Publikowanie w sieci (3/3) · nagrania audio i wideo, analityka", tytul: { det: "Fałszywy podcast" },
       lekcje: [["l15", "3.4 Nagrania audio i wideo"], ["l16", "3.5 Odbiorca i zadania z rozdziału 3"]],
       karta: "c5",
       wstep: W([
@@ -939,7 +1663,37 @@
             q: "W jakiej odległości od ust trzymamy mikrofon?",
             o: ["Kilka centymetrów", "Metr", "Dotykając ust", "Dowolnie"], a: 0,
             h: ["Za daleko – cicho i z echem.", "Za blisko – trzaski.", "Kilka cm."],
-            why: "Mikrofon trzymamy kilka centymetrów od ust." }
+            why: "Mikrofon trzymamy kilka centymetrów od ust." },
+          { typ: "wpisz", ph: "liczba KB", q: "x", why: "x", fab: "{szef} liczy rozmiar nagrania dźwiękowego.",
+            gen: (r) => { const t = r.int(2, 10) * 10; return { q: `Nagranie audio ma strumień 128 kb/s (kilobitów na sekundę) i trwa ${t} s. Ile to kilobajtów? (1 bajt = 8 bitów)`, ok: [String(128 * t / 8)], why: `128 × ${t} = ${128 * t} kilobitów, a po podzieleniu przez 8: ${128 * t / 8} KB.` }; },
+            h: ["Pomnóż strumień przez czas.", "Wynik jest w kilobitach.", "Podziel przez 8, aby uzyskać kilobajty."] },
+          { typ: "wybor", fab: "{pomocnik} sprawdza zasady nagrywania.",
+            q: "x",
+            wz: [
+              { q: "Co to jest szum tła?", o: ["Niepożądane dźwięki w tle nagrania", "Głośny muzyczny efekt", "Dźwięk z mikrofonu", "Ciche mówienie"], a: 0 },
+              { q: "Jakie światło jest najlepsze do nagrań wideo?", o: ["Równomierne światło padające na twarz z przodu", "Jedna lampa za plecami", "Całkowita ciemność", "Światło z dołu"], a: 0 },
+              { q: "W jakiej odległości od ust trzymamy mikrofon?", o: ["Kilka–kilkanaście centymetrów", "Dwa metry", "W kieszeni", "Nie ma znaczenia"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Dobry dźwięk to czysty dźwięk.", "Twarz ma być dobrze oświetlona.", "Mikrofon blisko, ale nie dotyka ust."],
+            why: "Szum tła to niepożądane dźwięki, światło ma oświetlać twarz od przodu, a mikrofon trzymamy blisko ust." },
+          { typ: "kat", fab: "{szef} sprawdza rodzaje publikacji.",
+            q: "Jakiego rodzaju to publikacja?",
+            wz: [
+              { el: ["Podcast", "Vlog", "Instruktaż z nagraniem ekranu komputera", "Audycja radiowa"], kat: ["Audio", "Wideo", "Screencast"], a: [0, 1, 2, 0] },
+              { el: ["Wywiad nagrany tylko głosowo", "Film na kanale wideo", "Nagranie ekranu z komentarzem lektora", "Czytany audiobook"], kat: ["Audio", "Wideo", "Screencast"], a: [0, 1, 2, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Audio – sam dźwięk.", "Wideo – obraz i dźwięk.", "Screencast – nagranie ekranu."],
+            why: "Audio to sam dźwięk, wideo – obraz z dźwiękiem, a screencast – nagranie ekranu komputera." },
+          { typ: "luka", fab: "{pomocnik} dyktuje zasady nagrywania.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Przed nagraniem warto przygotować {0} i sprawdzić {1}.", luki: [["scenariusz", "kolor ściany", "hasło do Wi-Fi"], ["dźwięk i obraz", "kolor kabla", "temperaturę"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Dobre przygotowanie to połowa sukcesu.", "Scenariusz pomaga mówić płynnie.", "Dźwięk i obraz sprawdzamy testowym nagraniem."],
+            why: "Nagranie przygotowujemy, pisząc scenariusz i sprawdzając dźwięk oraz obraz." }
         ],
         agent: [
           { typ: "wiele", fab: "Przygotuj szefa do nagrania.",
@@ -972,7 +1726,31 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Mikrofon trzymaj kilka centymetrów od ust.", "Do nagrań warto używać zoomu cyfrowego.", "Stabilizuj kamerę statywem lub gimbalem.", "Najlepsze jest światło naturalne lub rozproszone."], a: 1,
             h: ["Zoom cyfrowy psuje jakość.", "Lepiej podejść bliżej.", "Fałszywe jest zdanie o zoomie."],
-            why: "Należy unikać zoomu cyfrowego – obniża jakość obrazu." }
+            why: "Należy unikać zoomu cyfrowego – obniża jakość obrazu." },
+          { typ: "wpisz", ph: "liczba klatek", q: "x", why: "x", fab: "{szef} liczy klatki nagrania wideo.",
+            gen: (r) => { const f = [24, 25, 30][r.int(0, 2)], s = r.int(2, 10) * 10; return { q: `Film nagrano z prędkością ${f} klatek na sekundę. Ile klatek zawiera fragment trwający ${s} sekund?`, ok: [String(f * s)], why: `${f} × ${s} = ${f * s} klatek.` }; },
+            h: ["Pomnóż klatki na sekundę przez czas.", "Czas podaj w sekundach.", "Wynik to liczba klatek."] },
+          { typ: "wpisz", ph: "liczba %", q: "x", why: "x", fab: "{pomocnik} analizuje skuteczność materiału.",
+            gen: (r) => { const w = [200, 400, 500, 1000][r.int(0, 3)], p = [2, 5, 10, 20][r.int(0, 3)]; return { q: `Materiał wyświetlono ${w} razy, a kliknięto go ${w * p / 100} razy. Jaki to współczynnik klikalności CTR w procentach? (wpisz samą liczbę)`, ok: [String(p), p + '%'], why: `CTR = kliknięcia : wyświetlenia × 100% = ${w * p / 100} : ${w} × 100% = ${p}%.` }; },
+            h: ["CTR – kliknięcia do wyświetleń.", "Podziel kliknięcia przez wyświetlenia.", "Pomnóż przez 100%."] },
+          { typ: "wiele", fab: "{szef} zbiera dobre rady dla osoby występującej przed kamerą.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE dobre rady dla osoby występującej przed kamerą.", o: ["Mów wyraźnie i spokojnie", "Patrz w obiektyw", "Przygotuj plan wypowiedzi", "Mów jak najszybciej", "Ciągle patrz na swoje dłonie"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE działania, które poprawią dźwięk nagrania.", o: ["Nagrywanie w cichym pomieszczeniu", "Użycie mikrofonu blisko ust", "Sprawdzenie nagrania testowego", "Nagrywanie obok głośnej ulicy", "Mówienie z daleka od mikrofonu"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Wyraźna mowa i kontakt z kamerą.", "Cisza i mikrofon blisko.", "Test przed nagraniem."],
+            why: "Dobre nagranie wymaga wyraźnej mowy, ciszy w tle i mikrofonu blisko ust." },
+          { typ: "kat", fab: "{pomocnik} dobiera narzędzia analityczne.",
+            q: "Do czego służy narzędzie?",
+            wz: [
+              { el: ["Google Analytics", "Google Trends", "Statystyki odwiedzin witryny", "Porównanie zainteresowania hasłami w czasie"], kat: ["Pokazuje liczbę odwiedzin strony", "Pokazuje popularność wyszukiwanych haseł"], a: [0, 1, 0, 1] },
+              { el: ["Raport o liczbie użytkowników witryny", "Wykres popularności frazy w wyszukiwarce", "Dane o źródłach ruchu na stronie", "Porównanie dwóch haseł w Google Trends"], kat: ["Pokazuje liczbę odwiedzin strony", "Pokazuje popularność wyszukiwanych haseł"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Analytics – o stronie.", "Trends – o popularności haseł.", "Jedno bada ruch na stronie, drugie – zainteresowanie tematem."],
+            why: "Google Analytics analizuje ruch na stronie, a Google Trends – popularność wyszukiwanych haseł." }
         ],
         elita: [
           { typ: "kolej", fab: "Nagraj screencast „Jak rozpoznać podróbkę”.",
@@ -1005,7 +1783,45 @@
             q: "Co według podręcznika daje często lepszy obraz przy transmisji na żywo?",
             o: ["Smartfon (tylną kamerą) zamiast kamery w laptopie", "Kamera w laptopie z zoomem cyfrowym", "Przednia kamera z filtrem", "Zrzut ekranu"], a: 0,
             h: ["Telefon może być kamerą USB.", "Tylna kamera jest lepsza od przedniej.", "Smartfon."],
-            why: "Smartfon, najlepiej tylną kamerą, daje zwykle lepszy obraz niż kamera laptopa." }
+            why: "Smartfon, najlepiej tylną kamerą, daje zwykle lepszy obraz niż kamera laptopa." },
+          { typ: "wpisz", ph: "liczba MB", q: "x", why: "x", fab: "{szef} planuje pamięć na nagrania.",
+            gen: (r) => { const m = r.int(2, 8), br = [8, 16, 20][r.int(0, 2)]; return { q: `Film trwa ${m} minut, a jego strumień danych to ${br} megabitów na sekundę. Ile megabajtów zajmie plik? (1 bajt = 8 bitów)`, ok: [String(br * m * 60 / 8)], why: `${br} Mb/s × ${m * 60} s = ${br * m * 60} megabitów, a po podzieleniu przez 8: ${br * m * 60 / 8} MB.` }; },
+            h: ["Przelicz minuty na sekundy.", "Pomnóż strumień przez czas.", "Podziel przez 8."] },
+          { typ: "wybor", fab: "{pomocnik} podpowiada, jak poprawić nagranie.",
+            q: "x",
+            wz: [
+              { q: "Jak nazywa się urządzenie wyświetlające tekst przed kamerą, z którego czyta prowadzący?", o: ["Teleprompter", "Skaner", "Projektor", "Drukarka"], a: 0 },
+              { q: "Co zrobisz, gdy podczas nagrania popełnisz pomyłkę?", o: ["Zrobisz krótką przerwę i powtórzysz fragment, a błąd usuniesz w montażu", "Przerwiesz całą publikację", "Zmienisz mikrofon", "Wyłączysz kamerę na zawsze"], a: 0 },
+              { q: "Co najlepiej poprawi jakość obrazu przy transmisji na żywo?", o: ["Dobre światło i stabilne łącze", "Mniejsze światło", "Zasłonięte okno bez źródła światła", "Ruchoma kamera bez statywu"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Teleprompter pomaga czytać tekst.", "Pomyłki można wyciąć.", "Światło i łącze to podstawa."],
+            why: "Teleprompter wspomaga czytanie, pomyłki usuwa się w montażu, a transmisja wymaga światła i stabilnego łącza." },
+          { typ: "wiele", fab: "{szef} układa plan nagrania ekranu.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE działania przygotowujące nagranie ekranu.", o: ["Zamknięcie zbędnych okien i powiadomień", "Przygotowanie scenariusza", "Sprawdzenie mikrofonu", "Otwarcie wielu losowych programów", "Wyłączenie mikrofonu"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE metryki, które mogą pokazać skuteczność publikacji.", o: ["Liczba wyświetleń", "Czas oglądania", "Liczba kliknięć w link", "Kolor kamery", "Wiek autora"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Ekran ma być czysty.", "Scenariusz ułatwia nagranie.", "Metryki to liczby z analityki."],
+            why: "Przy nagraniu ekranu porządkujemy pulpit, planujemy treść i testujemy mikrofon; skuteczność mierzą wyświetlenia, czas oglądania i kliknięcia." },
+          { typ: "kolej", fab: "{pomocnik} układa etapy pracy.",
+            q: "Ułóż etapy przygotowania nagrania ekranu.",
+            wz: [
+              { el: ["Zaplanuj scenariusz i zamknij zbędne okna", "Uruchom nagrywanie i omów kolejne czynności", "Zatrzymaj nagrywanie i obejrzyj efekt", "Zmontuj, zapisz i opublikuj film"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw przygotowanie.", "Nagrywasz po przygotowaniu.", "Montaż i publikacja na końcu."],
+            why: "Nagranie ekranu: plan, nagrywanie, kontrola, montaż i publikacja." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe wskazówki o nagrywaniu.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Szum tła pogarsza jakość nagrania.", "Mikrofon najlepiej trzymać jak najdalej od ust.", "Dobre światło poprawia obraz.", "Analityka pomaga ocenić skuteczność publikacji."], a: 1 },
+              { el: ["Scenariusz pomaga w nagraniu.", "Nagranie testowe pozwala sprawdzić dźwięk.", "Pomyłki można usunąć w montażu.", "Analityka nigdy nie pokazuje, ile osób obejrzało materiał."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Mikrofon blisko ust.", "Analityka mierzy zasięg."],
+            why: "Mikrofon trzymamy blisko ust, a analityka pokazuje m.in. liczbę wyświetleń." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: nagranie trwa 12 minut, a lektor mówi średnio 130 słów na minutę.",

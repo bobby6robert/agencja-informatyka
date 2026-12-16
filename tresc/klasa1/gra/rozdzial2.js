@@ -57,7 +57,7 @@
     },
 
     {
-      id: "r2-m1", r: 2, typ: "misja", teczka: "graf-r1", lekcja: "Grafika rastrowa (1/3) · piksele, formaty, GIMP", tytul: { det: "Piksel po pikselu" },
+      id: "r2-m1", r: 2, typ: "misja", losuj: 6, teczka: "graf-r1", lekcja: "Grafika rastrowa (1/3) · piksele, formaty, GIMP", tytul: { det: "Piksel po pikselu" },
       lekcje: [["k17", "3.1 Budowa obrazu rastrowego i jego formaty"], ["k18", "3.2 Grafika rastrowa w programie GIMP"]],
       karta: "c7",
       wstep: W([
@@ -104,7 +104,48 @@
             q: "Jak w GIMP-ie połączyć menu i ekran roboczy w jedno okno?",
             o: ["Okna → Tryb jednego okna", "Plik → Zamknij", "Obraz → Skaluj obraz", "Warstwa → Nowa warstwa"], a: 0,
             h: ["Szukaj w menu dotyczącym okien.", "Nazwa opcji mówi o „jednym oknie”.", "Okna → …"],
-            why: "Opcja Okna → Tryb jednego okna scala wszystkie elementy programu w jednym oknie." }
+            why: "Opcja Okna → Tryb jednego okna scala wszystkie elementy programu w jednym oknie." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} liczy piksele w wycinku fałszywki.",
+            gen: (r) => { const a = r.int(4, 20), b = r.int(4, 20); return { q: `Wycinek obrazu ma ${a} pikseli szerokości i ${b} pikseli wysokości. Ile pikseli ma w sumie?`, ok: [String(a * b)], why: `Liczbę pikseli obliczamy, mnożąc szerokość przez wysokość: ${a} × ${b} = ${a * b}.` }; },
+            h: ["Obraz to prostokątna siatka pikseli.", "Pomnóż liczbę pikseli w rzędzie przez liczbę rzędów.", "Szerokość × wysokość."] },
+          { typ: "wybor", fab: "{szef} pyta, w jakim formacie {wrog} zapisał każdy plik.",
+            q: "x",
+            wz: [
+              { q: "Który format ma kompresję stratną i służy głównie do zdjęć?", o: ["JPEG", "PNG", "BMP", "GIF"], a: 0 },
+              { q: "Który format służy do prostych animacji z 256 kolorami?", o: ["GIF", "JPEG", "BMP", "TIFF"], a: 0 },
+              { q: "W którym formacie zapiszesz logo z przezroczystym tłem bez utraty jakości?", o: ["PNG", "JPEG", "BMP", "GIF"], a: 0 },
+              { q: "Który format nie stosuje żadnej kompresji i daje bardzo duże pliki?", o: ["BMP", "JPEG", "PNG", "GIF"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Kojarz format z jego najważniejszą cechą.", "JPEG – zdjęcia, GIF – animacje, PNG – przezroczystość.", "BMP to „surowy” obraz."],
+            why: "JPEG – kompresja stratna (zdjęcia), GIF – animacje i 256 kolorów, PNG – bezstratny z przezroczystością, BMP – bez kompresji." },
+          { typ: "kat", fab: "{pomocnik} sprawdza, które formaty nadają się na przezroczyste tło.",
+            q: "Przypisz format do kolumny.",
+            wz: [
+              { el: ["PNG", "GIF", "JPEG", "BMP"], kat: ["Obsługuje przezroczystość", "Nie obsługuje przezroczystości"], a: [0, 0, 1, 1] },
+              { el: ["TIFF", "JPEG", "PNG", "BMP"], kat: ["Obsługuje przezroczystość", "Nie obsługuje przezroczystości"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["JPEG i BMP nie mają przezroczystości.", "PNG i GIF mają.", "TIFF, używany w druku, też."],
+            why: "Przezroczystość obsługują PNG, GIF i TIFF. JPEG i BMP jej nie mają." },
+          { typ: "luka", fab: "{pomocnik} dyktuje definicję obrazu rastrowego.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Obraz rastrowy składa się z {0}. Im więcej ich przypada na cal, tym {1} rozdzielczość obrazu.", luki: [["pikseli", "węzłów", "ścieżek"], ["większa", "mniejsza", "stała"]], a: [0, 0] },
+              { tx: "Najmniejszy element obrazu rastrowego to {0}. Obraz powiększony bardzo mocno staje się {1}.", luki: [["piksel", "węzeł", "segment"], ["kwadratowy (widać piksele)", "ostrzejszy", "wektorowy"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Raster to siatka pikseli.", "Więcej pikseli na cal = wyższa rozdzielczość.", "Po mocnym powiększeniu widać kwadraciki."],
+            why: "Obraz rastrowy to siatka pikseli. Im ich więcej na cal, tym większa rozdzielczość; po mocnym powiększeniu widać pojedyncze piksele." },
+          { typ: "kolej", fab: "{pomocnik} instruuje, jak zapisać zdjęcie w mniejszym pliku.",
+            q: "Ułóż czynności w kolejności.",
+            wz: [
+              { el: ["Otwórz zdjęcie w GIMP-ie (Plik → Otwórz)", "Wybierz Obraz → Skaluj obraz i ustaw mniejsze wymiary", "Wybierz Plik → Eksportuj jako…", "Wpisz nazwę z rozszerzeniem .jpg i zatwierdź"] },
+              { el: ["Uruchom GIMP", "Otwórz zdjęcie", "Zmień wielkość obrazu", "Wyeksportuj plik w wybranym formacie"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw trzeba mieć obraz otwarty.", "Zmiana wielkości jest przed zapisem.", "Eksport kończy pracę."],
+            why: "Otwórz plik, zmień wielkość, a na końcu eksportuj w wybranym formacie." }
         ],
         agent: [
           { typ: "wybor", fab: "W metadanych fałszywki zapisano: 300 ppi.",
@@ -137,7 +178,37 @@
             q: "Który format wybierzesz?",
             o: ["PNG", "JPEG", "BMP", "GIF"], a: 0,
             h: ["Potrzebna jest przezroczystość i brak strat.", "GIF ma tylko 256 kolorów.", "Format bezstratny z przezroczystością."],
-            why: "PNG ma kompresję bezstratną, ponad 16 mln kolorów i przezroczystość." }
+            why: "PNG ma kompresję bezstratną, ponad 16 mln kolorów i przezroczystość." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy megapiksele zdjęć znalezionych u {wrog}.",
+            gen: (r) => { const p = [[3000, 2000], [4000, 3000], [6000, 4000], [5000, 2000], [2000, 1500]][r.int(0, 4)], m = p[0] * p[1] / 1e6; return { q: `Zdjęcie ma ${p[0]} × ${p[1]} px. Ile megapikseli (Mpx) ma to zdjęcie? Wpisz liczbę.`, ok: [String(m)], why: `${p[0]} × ${p[1]} = ${p[0] * p[1]} pikseli, czyli ${m} Mpx.` }; },
+            h: ["Pomnóż szerokość przez wysokość.", "Megapiksel to milion pikseli.", "Wynik podziel przez 1 000 000."] },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} przygotowuje wydruk dowodu. Każdy z Was dostał inne zdjęcie.",
+            gen: (r) => { const ppi = [100, 150, 200, 300][r.int(0, 3)], cal = r.int(4, 20); return { q: `Zdjęcie ma ${cal * ppi} px szerokości. Drukujemy je w rozdzielczości ${ppi} ppi. Ile cali szerokości będzie miał wydruk?`, ok: [String(cal)], why: `${cal * ppi} px : ${ppi} ppi = ${cal} cali.` }; },
+            h: ["ppi mówi, ile pikseli mieści się w jednym calu.", "Podziel liczbę pikseli przez ppi.", "Wynik jest liczbą całkowitą."] },
+          { typ: "wpisz", ph: "liczba bajtów", q: "x", why: "x", fab: "{pomocnik} szacuje rozmiar pliku BMP bez kompresji.",
+            gen: (r) => { const w = r.int(2, 10) * 10, h = r.int(2, 10) * 10; return { q: `Obraz BMP ma ${w} × ${h} px. Każdy piksel zajmuje 3 bajty (24 bity). Ile bajtów zajmują dane obrazu (bez nagłówka)?`, ok: [String(w * h * 3)], why: `${w} × ${h} = ${w * h} pikseli, a każdy po 3 bajty: ${w * h * 3} bajtów.` }; },
+            h: ["Najpierw policz piksele: szerokość × wysokość.", "Każdy piksel to 3 bajty.", "Pomnóż liczbę pikseli przez 3."] },
+          { typ: "wpisz", ph: "liczba kolorów", q: "x", why: "x", fab: "{pomocnik} sprawdza, ile kolorów może mieć obraz o danej głębi.",
+            gen: (r) => { const n = [1, 2, 3, 4, 8][r.int(0, 4)]; return { q: `Ile różnych kolorów można zapisać, gdy na jeden piksel przypada ${n} ${n === 1 ? 'bit' : n < 5 ? 'bity' : 'bitów'}?`, ok: [String(Math.pow(2, n))], why: `Każdy dodatkowy bit podwaja liczbę kolorów: 2^${n} = ${Math.pow(2, n)}.` }; },
+            h: ["Jeden bit ma dwa stany: 0 i 1.", "Każdy kolejny bit podwaja możliwości.", "Wynik to 2 do potęgi liczby bitów."] },
+          { typ: "kat", fab: "{pomocnik} dobiera format do zadania.",
+            q: "Który format wybierzesz do każdej sytuacji?",
+            wz: [
+              { el: ["Zdjęcie z wakacji do wysłania e-mailem", "Logo z przezroczystym tłem na stronę", "Krótka, migająca animacja", "Zrzut ekranu z ostrym tekstem"], kat: ["JPEG", "PNG", "GIF"], a: [0, 1, 2, 1] },
+              { el: ["Zdjęcie do galerii online (mały plik)", "Ikona z przezroczystością", "Animowany baner", "Skan dokumentu bez strat jakości"], kat: ["JPEG", "PNG", "GIF"], a: [0, 1, 2, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Zdjęcia – JPEG, animacje – GIF.", "Przezroczystość i brak strat – PNG.", "Ostry tekst gorzej wygląda po stratnej kompresji."],
+            why: "JPEG – zdjęcia (mały plik), PNG – przezroczystość i brak strat, GIF – animacje." },
+          { typ: "wiele", fab: "{szef} sprawdza wiedzę świadka o obrazach rastrowych.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o obrazach rastrowych.", o: ["Składają się z pikseli", "Po dużym powiększeniu widać piksele", "Więcej pikseli to zwykle większy plik", "Można je powiększać bez żadnej straty jakości", "Składają się ze ścieżek i węzłów"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o formatach graficznych.", o: ["JPEG stosuje kompresję stratną", "PNG obsługuje przezroczystość", "GIF może zawierać animację", "BMP zawsze jest bardzo mały", "JPEG obsługuje animację"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Trzy zdania są prawdziwe.", "Raster = piksele.", "Ścieżki i węzły to grafika wektorowa."],
+            why: "Obraz rastrowy to siatka pikseli – powiększanie ujawnia piksele. Format decyduje o kompresji, kolorach, przezroczystości i animacji." }
         ],
         elita: [
           { typ: "wiele", fab: "{szef} prosi o listę formatów, w których można zapisać przezroczyste tło.",
@@ -169,7 +240,40 @@
             q: "W jakim formacie najpewniej zapisano animację, skoro ma tylko 256 kolorów?",
             o: ["GIF", "PNG", "JPEG", "TIFF"], a: 0,
             h: ["Format z 1987 r.", "Jako jedyny z podstawowych formatów rastrowych obsługuje animacje.", "Opracował go Steve Wilhite."],
-            why: "GIF obsługuje animacje i do 256 kolorów." }
+            why: "GIF obsługuje animacje i do 256 kolorów." },
+          { typ: "wpisz", ph: "np. 1,23", q: "x", why: "x", fab: "{szef} liczy wysokość wydruku. Każdy dostał inne zdjęcie.",
+            gen: (r) => { const h = r.int(10, 40) * 100, x = (h / 300).toFixed(2); return { q: `Zdjęcie ma ${h} px wysokości i zostanie wydrukowane w rozdzielczości 300 ppi. Ile cali wysokości będzie miał wydruk? Podaj z dokładnością do dwóch miejsc po przecinku.`, ok: [x.replace('.', ','), x], why: `${h} : 300 ≈ ${x.replace('.', ',')} cala.` }; },
+            h: ["Podziel wysokość w pikselach przez ppi.", "Zaokrąglij do dwóch miejsc po przecinku.", "Możesz użyć kropki albo przecinka."] },
+          { typ: "wpisz", ph: "liczba pikseli", q: "x", why: "x", fab: "{pomocnik} planuje wydruk plakatu dowodowego.",
+            gen: (r) => { const cal = r.int(4, 24), ppi = [150, 200, 300][r.int(0, 2)]; return { q: `Chcesz wydrukować zdjęcie o szerokości ${cal} cali w rozdzielczości ${ppi} ppi. Ile pikseli szerokości musi mieć obraz?`, ok: [String(cal * ppi)], why: `${cal} cali × ${ppi} ppi = ${cal * ppi} pikseli.` }; },
+            h: ["To odwrotne działanie niż poprzednio.", "Pomnóż cale przez ppi.", "Wynik to liczba pikseli."] },
+          { typ: "wiele", fab: "{szef} analizuje, co psuje jakość zapisanego zdjęcia.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE czynności, które mogą pogorszyć jakość zdjęcia w formacie JPEG.", o: ["Wielokrotny zapis tego samego pliku jako JPEG", "Mocne powiększenie obrazu rastrowego", "Ustawienie bardzo niskiej jakości przy eksporcie", "Zapisanie kopii pliku w innym folderze", "Zmiana nazwy pliku"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o ppi i dpi.", o: ["ppi to piksele na cal obrazu cyfrowego", "dpi to plamki drukarki na cal", "Te jednostki mierzą co innego, choć często się je mylą", "ppi i dpi to zawsze to samo", "dpi określa liczbę kolorów w obrazie"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Kopiowanie i zmiana nazwy nie zmieniają pikseli.", "Kompresja stratna kumuluje straty.", "Powiększanie rastra rozciąga piksele."],
+            why: "Stratna kompresja i powiększanie rastra pogarszają jakość. ppi dotyczy obrazu, dpi – wydruku." },
+          { typ: "blad", fab: "{wrog} podrzucił notatkę pełną „faktów” o grafice rastrowej. Jedno zdanie jest nieprawdziwe.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Piksel to najmniejszy element obrazu rastrowego.", "PNG ma kompresję stratną i nie obsługuje przezroczystości.", "GIF ma co najwyżej 256 kolorów.", "Im więcej pikseli, tym zwykle większy plik."], a: 1 },
+              { el: ["JPEG nadaje się do zdjęć.", "BMP zwykle zajmuje dużo miejsca.", "Rozdzielczość podaje się w ppi.", "Obraz rastrowy można dowolnie powiększać bez utraty jakości."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Sprawdź kompresję i przezroczystość PNG.", "Powiększanie rastra zawsze pokazuje piksele."],
+            why: "PNG ma kompresję bezstratną i obsługuje przezroczystość. Powiększanie obrazu rastrowego ujawnia piksele." },
+          { typ: "wybor", fab: "{szef} chce uniknąć błędu przy zapisie dowodów.",
+            q: "x",
+            wz: [
+              { q: "Masz zeskanowany dokument z drobnym tekstem. Który format najlepiej zachowa ostrość liter?", o: ["PNG (bezstratny)", "JPEG o bardzo niskiej jakości", "GIF z 16 kolorami", "Żaden – rastra się nie zapisuje"], a: 0 },
+              { q: "Chcesz przesłać zdjęcie z aparatu w małym pliku, a drobne straty jakości nie przeszkadzają. Co wybierzesz?", o: ["JPEG", "BMP", "PNG-24 z przezroczystością", "TIFF bez kompresji"], a: 0 },
+              { q: "Zdjęcie ma tylko 256 kolorów i migoce jak animacja. W jakim formacie najpewniej jest zapisane?", o: ["GIF", "JPEG", "BMP", "PNG-24"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Zastanów się, czego potrzebujesz: małego pliku czy braku strat.", "JPEG = mały plik kosztem strat.", "GIF = animacja i 256 kolorów."],
+            why: "Do dokumentów i tekstu najlepszy jest format bezstratny (PNG), do zdjęć – JPEG, a animacje i 256 kolorów to GIF." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: {wrog} ukrył w pikselach kolor zapisany szesnastkowo: #FF0000.",
@@ -178,7 +282,7 @@
     },
 
     {
-      id: "r2-m2", r: 2, typ: "misja", teczka: "graf-r2", lekcja: "Grafika rastrowa (2/3) · skalowanie, kadrowanie, warstwy", tytul: { det: "Przycięty kadr" },
+      id: "r2-m2", r: 2, typ: "misja", losuj: 6, teczka: "graf-r2", lekcja: "Grafika rastrowa (2/3) · skalowanie, kadrowanie, warstwy", tytul: { det: "Przycięty kadr" },
       lekcje: [["k19", "3.3 Skalowanie i kadrowanie obrazu"], ["k20", "3.4 Warstwy i maska warstwy"]],
       karta: "c8",
       wstep: W([
@@ -225,7 +329,46 @@
             q: "Co pozwala ukryć fragment warstwy bez usuwania go?",
             o: ["Maska warstwy", "Gumka", "Kadrowanie", "Zapis jako JPEG"], a: 0,
             h: ["Gumka usuwa piksele na zawsze.", "To jak otwór, przez który coś widać.", "Mas…"],
-            why: "Maska warstwy ukrywa fragmenty obrazu, nie usuwając ich." }
+            why: "Maska warstwy ukrywa fragmenty obrazu, nie usuwając ich." },
+          { typ: "wybor", fab: "{pomocnik} pokazuje, które polecenie do czego służy.",
+            q: "x",
+            wz: [
+              { q: "Które polecenie GIMP-a zmienia wielkość całego obrazu?", o: ["Obraz → Skaluj obraz", "Warstwa → Nowa warstwa", "Plik → Zamknij", "Okna → Tryb jednego okna"], a: 0 },
+              { q: "Którym narzędziem przytniesz obraz do wybranego fragmentu?", o: ["Kadrowanie", "Gumka", "Pędzel", "Wypełnienie"], a: 0 },
+              { q: "Co zrobisz, żeby ukryć warstwę bez jej usuwania?", o: ["Klikniesz ikonę oka przy warstwie", "Użyjesz Gumki na całej warstwie", "Zamkniesz GIMP-a", "Zmienisz format pliku"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Skalowanie zmienia rozmiar, kadrowanie przycina.", "Oko przy warstwie włącza i wyłącza jej widoczność.", "Nic nie trzeba kasować."],
+            why: "Skalowanie zmienia wymiary całego obrazu, Kadrowanie przycina brzegi, a ikona oka ukrywa warstwę bez jej usuwania." },
+          { typ: "luka", fab: "{szef} dyktuje różnicę między skalowaniem a kadrowaniem.",
+            q: "Uzupełnij zdania.",
+            wz: [
+              { tx: "Zmianę wielkości całego obrazu nazywamy {0}, a przycięcie jego brzegów – {1}.", luki: [["skalowaniem", "kadrowaniem", "retuszem"], ["kadrowaniem", "skalowaniem", "wektoryzacją"]], a: [0, 0] },
+              { tx: "Po {0} obraz ma mniej pikseli, ale zachowuje całą treść. Po {1} znika część obrazu.", luki: [["skalowaniu w dół", "kadrowaniu", "zapisie"], ["kadrowaniu", "skalowaniu", "otwarciu"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Skalowanie zmienia rozmiar całego obrazu.", "Kadrowanie wycina fragment.", "Czy treść zostaje?"],
+            why: "Skalowanie zmienia rozmiar całego obrazu (treść zostaje), kadrowanie usuwa część obrazu przy krawędziach." },
+          { typ: "kat", fab: "{pomocnik} sortuje operacje na zdjęciu.",
+            q: "Przypisz operację do kolumny.",
+            wz: [
+              { el: ["Zmniejszasz zdjęcie z 4000 px do 1000 px szerokości", "Odcinasz niepotrzebne tło po prawej stronie", "Dopasowujesz zdjęcie do miniaturki bez usuwania treści", "Wycinasz tylko twarz z grupowego zdjęcia"], kat: ["Skalowanie", "Kadrowanie"], a: [0, 1, 0, 1] },
+              { el: ["Zmieniasz wymiary całego obrazu", "Przycinasz zdjęcie do kwadratu", "Pomniejszasz obraz do wysłania e-mailem", "Usuwasz pas nieba u góry zdjęcia"], kat: ["Skalowanie", "Kadrowanie"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Skalowanie zmienia wymiary całości.", "Kadrowanie wycina część.", "Czy zdjęcie traci jakiś fragment?"],
+            why: "Skalowanie zmienia rozmiar całego obrazu, kadrowanie odcina jego część." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} zmniejsza zdjęcia dowodowe.",
+            gen: (r) => { const w = r.int(2, 10) * 200, k = [2, 4][r.int(0, 1)]; return { q: `Zdjęcie ma ${w} px szerokości. Zmniejszasz je ${k} razy (proporcjonalnie). Ile pikseli szerokości będzie miało po zmianie?`, ok: [String(w / k)], why: `${w} : ${k} = ${w / k} px.` }; },
+            h: ["Zmniejszenie k razy to dzielenie przez k.", "Podziel szerokość przez podaną liczbę.", "Wynik to liczba całkowita."] },
+          { typ: "blad", fab: "{wrog} podrzucił ściągę o warstwach. Jedno zdanie jest nieprawdziwe.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Warstwy można układać jedna nad drugą.", "Warstw nie da się zmieniać po ich utworzeniu.", "Warstwę można ukryć kliknięciem oka.", "Warstwa może mieć przezroczystość."], a: 1 },
+              { el: ["Górna warstwa zasłania dolne.", "Na warstwie można umieścić tekst.", "Warstwę można zduplikować.", "Każdy obraz może mieć tylko jedną warstwę."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Warstwy to „przezroczyste folie”.", "Można je dodawać, ukrywać i powielać."],
+            why: "Warstwy to przezroczyste folie: można je dodawać, ukrywać, duplikować i edytować osobno." }
         ],
         agent: [
           { typ: "kolej", fab: "Fałszywka ma wymiary obrazka w tle serwisu społecznościowego. Odtwórz, jak {wrog} ją przygotował.",
@@ -258,7 +401,48 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Kadrowanie bez skalowania nie pogarsza jakości obrazu.", "Historia działań pozwala cofnąć wykonane zmiany.", "Rysując maskę, warto zaznaczyć samą warstwę, a nie maskę.", "Narzędzie Przesunięcie służy do ustawiania obrazów względem siebie."], a: 2,
             h: ["Jedno zdanie może zniszczyć zdjęcie.", "Co się stanie, gdy malujesz pędzlem po warstwie?", "Przy malowaniu maski zaznaczony ma być prostokąt maski."],
-            why: "Przy malowaniu maski musi być zaznaczona maska. Malowanie przy zaznaczonej warstwie zamaluje zdjęcie." }
+            why: "Przy malowaniu maski musi być zaznaczona maska. Malowanie przy zaznaczonej warstwie zamaluje zdjęcie." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} dopasowuje zdjęcia dowodowe do szerokości raportu.",
+            gen: (r) => { const p = [[1500, 1000, 750], [1200, 800, 600], [1600, 900, 800], [1000, 750, 400], [2000, 1500, 800]][r.int(0, 4)], h = p[1] * p[2] / p[0]; return { q: `Obraz ${p[0]} × ${p[1]} px skalujesz proporcjonalnie do szerokości ${p[2]} px. Ile pikseli wysokości będzie miał?`, ok: [String(h)], why: `Skala to ${p[2]}/${p[0]}, więc wysokość: ${p[1]} × ${p[2]} : ${p[0]} = ${h} px.` }; },
+            h: ["Zachowaj proporcje: obie wymiary zmieniają się tak samo.", "Oblicz, ile razy zmniejszasz szerokość.", "O tyle samo zmniejsz wysokość."] },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} chce kwadratowy kadr z prostokątnego zdjęcia.",
+            gen: (r) => { const w = r.int(8, 20) * 100, h = r.int(4, 7) * 100; return { q: `Zdjęcie ma ${w} × ${h} px. Kadrujesz je do największego możliwego kwadratu. Ile pikseli ma bok tego kwadratu?`, ok: [String(Math.min(w, h))], why: `Kwadrat nie może być większy niż krótszy bok zdjęcia, czyli ${Math.min(w, h)} px.` }; },
+            h: ["Bok kwadratu nie może przekroczyć żadnego z wymiarów.", "Który wymiar jest krótszy?", "Wpisz długość krótszego boku."] },
+          { typ: "kat", fab: "{pomocnik} tłumaczy, jak działa maska warstwy.",
+            q: "Co zobaczysz po zamalowaniu maski danym kolorem?",
+            wz: [
+              { el: ["Biały kolor maski", "Czarny kolor maski", "Biały pędzel malowany po masce", "Czarny pędzel malowany po masce"], kat: ["Widoczne", "Ukryte"], a: [0, 1, 0, 1] },
+              { el: ["Fragment zamalowany czernią", "Fragment zostawiony białym", "Obszar, gdzie maska jest czarna", "Obszar, gdzie maska jest biała"], kat: ["Widoczne", "Ukryte"], a: [1, 0, 1, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Biel = widać, czerń = nie widać.", "Maska nie kasuje pikseli.", "Szary = półprzezroczystość."],
+            why: "Maska warstwy: biel pokazuje zawartość warstwy, czerń ją ukrywa (bez kasowania), a szarość daje półprzezroczystość." },
+          { typ: "kolej", fab: "{szef} sprawdza, czy znasz procedury przygotowania zdjęcia.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Wybierz Obraz → Skaluj obraz", "Upewnij się, że łańcuch przy wymiarach jest zamknięty (proporcje zablokowane)", "Wpisz nową szerokość – wysokość policzy się sama", "Kliknij Skaluj"] },
+              { el: ["Otwórz obraz w GIMP-ie", "Wybierz narzędzie Kadrowanie", "Zaznacz fragment, który ma zostać", "Zatwierdź kadr klawiszem Enter"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw polecenie lub narzędzie.", "Na końcu zatwierdzasz zmianę.", "Przy skalowaniu pilnuj łańcucha proporcji."],
+            why: "Skalowanie: polecenie → blokada proporcji → nowy wymiar → Skaluj. Kadrowanie: narzędzie → zaznaczenie → Enter." },
+          { typ: "wiele", fab: "{pomocnik} sprawdza, co potrafią warstwy.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o warstwach.", o: ["Warstwy można zmieniać niezależnie od siebie", "Górna warstwa może zasłaniać dolną", "Warstwie można zmniejszyć krycie", "Warstwy łączą się w jedną po utworzeniu i nie da się ich rozdzielić", "Warstwa nie może zawierać tekstu"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE czynności możliwe na warstwach.", o: ["Zmiana kolejności warstw", "Duplikowanie warstwy", "Ukrywanie warstwy", "Zmiana warstwy w osobny program", "Zmiana wszystkich warstw jednocześnie jednym kliknięciem w Pasek stanu"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Trzy zdania są prawdziwe.", "Warstwy daje się układać i ukrywać.", "Krycie to „przezroczystość” warstwy."],
+            why: "Warstwy są niezależne: można zmieniać ich kolejność, krycie, widoczność i je powielać." },
+          { typ: "luka", fab: "{szef} dopracowuje raport o skalowaniu.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Aby zachować proporcje obrazu, w oknie skalowania pozostawiamy zamknięty {0}. Powiększanie obrazu rastrowego powoduje {1}.", luki: [["łańcuch", "przełącznik krycia", "pasek stanu"], ["utratę ostrości", "poprawę jakości", "zmniejszenie pliku"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Łańcuch łączy szerokość z wysokością.", "Rozciągnięte piksele dają rozmycie.", "Jakość się nie poprawia."],
+            why: "Zamknięty łańcuch blokuje proporcje, a powiększanie rastra rozmywa obraz, bo nowe piksele są tylko dopasowane do starych." }
         ],
         elita: [
           { typ: "klucz", fab: "Przygotuj kopię tła fałszywki w mniejszym rozmiarze.",
@@ -290,7 +474,47 @@
             q: "Co w GIMP-ie ułatwia ułożenie kadru według podziału na trzy części?",
             o: ["Linie pomocnicze wewnątrz kadru", "Gumka", "Tryb jednego okna", "Format BMP"], a: 0,
             h: ["Opcja jest w ustawieniach narzędzia Kadrowanie.", "Rysuje siatkę na kadrze.", "Linie…"],
-            why: "W opcjach kadrowania można włączyć linie, np. podział na trzy części lub złoty podział." }
+            why: "W opcjach kadrowania można włączyć linie, np. podział na trzy części lub złoty podział." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} chce kadr o proporcjach 3:2 z pełną wysokością zdjęcia.",
+            gen: (r) => { const h = r.int(4, 12) * 100; return { q: `Zdjęcie ma wysokość ${h} px. Kadrujesz je do formatu poziomego 3:2 (szerokość : wysokość) z zachowaniem pełnej wysokości. Ile pikseli szerokości ma mieć kadr?`, ok: [String(h * 3 / 2)], why: `Przy proporcji 3:2 szerokość to 1,5 × wysokość: ${h} × 3 : 2 = ${h * 3 / 2} px.` }; },
+            h: ["Proporcja 3:2 – szerokość to półtora wysokości.", "Pomnóż wysokość przez 3 i podziel przez 2.", "Wynik jest liczbą całkowitą."] },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} powiększa wycinek do tablicy dowodowej.",
+            gen: (r) => { const w = r.int(4, 10) * 100, p = [25, 50, 100][r.int(0, 2)]; return { q: `Obraz ma ${w} px szerokości. Powiększasz go o ${p}%. Ile pikseli szerokości będzie miał po powiększeniu?`, ok: [String(w * (100 + p) / 100)], why: `${w} × ${(100 + p) / 100} = ${w * (100 + p) / 100} px. Powiększony raster jest jednak mniej ostry, bo nowych szczegółów nie przybywa.` }; },
+            h: ["Powiększenie o p% to mnożenie przez 1 + p/100.", "Np. +50% = × 1,5.", "Pamiętaj, że o 100% to dwa razy tyle."] },
+          { typ: "wiele", fab: "{szef} pyta, co nie psuje oryginalnych pikseli.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE metody, które pozwalają cofnąć zmianę bez utraty oryginalnych pikseli.", o: ["Ukrycie fragmentu maską warstwy", "Praca na duplikacie warstwy", "Wyłączenie widoczności warstwy", "Usunięcie fragmentu Gumką bez kopii", "Zapisanie obrazu jako JPEG o niskiej jakości zamiast oryginału"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE zalety pracy na kopii warstwy.", o: ["Oryginał pozostaje nienaruszony", "Można porównać wersje przed i po", "Błąd łatwo wycofać", "Plik zawsze będzie mniejszy", "Nie trzeba nic zapisywać"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Maska i ukrywanie nie niszczą pikseli.", "Gumka kasuje bezpowrotnie.", "Kopia = bezpieczny oryginał."],
+            why: "Maska warstwy, ukrywanie i praca na kopii pozwalają cofnąć zmiany – Gumka na jedynej warstwie kasuje piksele." },
+          { typ: "blad", fab: "{wrog} sfałszował notatkę o skalowaniu. Jedno zdanie jest nieprawdziwe.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Powiększanie rastra rozmywa obraz.", "Powiększenie zdjęcia dodaje do niego nowe szczegóły, których wcześniej nie było.", "Zmniejszenie obrazu zmniejsza liczbę pikseli.", "Skalowanie proporcjonalne zachowuje stosunek szerokości do wysokości."], a: 1 },
+              { el: ["Kadrowanie usuwa część obrazu.", "Maska warstwy ukrywa piksele bez kasowania.", "Czarny kolor maski ukrywa fragment warstwy.", "Kadrowanie nigdy nie zmienia rozmiaru obrazu."], a: 3 }
+            ],
+            h: ["Trzy zdania zgadzają się z podręcznikiem.", "Czy powiększanie tworzy nowe szczegóły?", "Kadrowanie zmienia wymiary."],
+            why: "Powiększanie nie dodaje szczegółów – program tylko „zgaduje” nowe piksele. Kadrowanie zmienia rozmiar obrazu." },
+          { typ: "kolej", fab: "{pomocnik} chce ustawić główny obiekt zgodnie z regułą trójpodziału.",
+            q: "Ułóż kroki kadrowania według reguły trójpodziału.",
+            wz: [
+              { el: ["Wybierz narzędzie Kadrowanie", "Włącz prowadnice w opcjach narzędzia (trzecie / reguła trójpodziału)", "Przesuń ramkę tak, żeby główny obiekt leżał na linii lub w punkcie przecięcia", "Zatwierdź kadr klawiszem Enter"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw narzędzie.", "Prowadnice pomagają ustawić obiekt.", "Na końcu zatwierdzasz."],
+            why: "Trójpodział: narzędzie Kadrowanie → prowadnice → ustawienie obiektu na liniach → Enter." },
+          { typ: "para", fab: "{szef} układa słownik pojęć z lekcji.",
+            q: "Połącz pojęcie z jego opisem.",
+            wz: [
+              { l: ["Skalowanie", "Kadrowanie", "Krycie", "Maska warstwy"], r: ["Zmiana liczby pikseli całego obrazu", "Odcięcie części obrazu", "Stopień przezroczystości warstwy", "Ukrywa fragmenty bez ich usuwania"] },
+              { l: ["Warstwa", "Oko przy warstwie", "Kopia warstwy", "Proporcje"], r: ["Przezroczysta folia z częścią obrazu", "Włącza i wyłącza widoczność", "Bezpieczne miejsce do eksperymentów", "Stosunek szerokości do wysokości"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Zacznij od pewnych dopasowań.", "Krycie = przezroczystość.", "Maska nie kasuje."],
+            why: "Skalowanie zmienia rozmiar, kadrowanie przycina, krycie reguluje przezroczystość, a maska ukrywa bez usuwania." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: obraz 800 × 600 px przeskalowano proporcjonalnie, a nowa wysokość to 450 px.",
@@ -299,7 +523,7 @@
     },
 
     {
-      id: "r2-m3", r: 2, typ: "misja", teczka: "graf-r3", lekcja: "Grafika rastrowa (3/3) · fotomontaż i retusz", tytul: { det: "Dowód fotomontażu" },
+      id: "r2-m3", r: 2, typ: "misja", losuj: 6, teczka: "graf-r3", lekcja: "Grafika rastrowa (3/3) · fotomontaż i retusz", tytul: { det: "Dowód fotomontażu" },
       lekcje: [["k21", "3.5 Fotomontaż i 3.6 Retusz fotografii"], ["k22", "Zadania z tematu 3 (grafika rastrowa)"]],
       karta: "c9",
       wstep: W([
@@ -345,7 +569,52 @@
             q: "Czym najwygodniej ukryć wszystko poza samochodem bez usuwania pikseli?",
             o: ["Maską warstwy", "Gumką", "Zmianą rozdzielczości", "Zapisem do BMP"], a: 0,
             h: ["Gumka usuwa na zawsze.", "Narzędzie z poprzedniej misji.", "Mas…"],
-            why: "Maska warstwy ukrywa niepotrzebne obszary, a w razie błędu można je odkryć." }
+            why: "Maska warstwy ukrywa niepotrzebne obszary, a w razie błędu można je odkryć." },
+          { typ: "kat", fab: "{pomocnik} sortuje zdjęcia z akt według rodzaju obróbki.",
+            q: "Czy to fotomontaż, czy retusz?",
+            wz: [
+              { el: ["Wstawienie samochodu na inne tło", "Usunięcie rysy ze starego zdjęcia", "Połączenie kilku zdjęć w jedną scenę", "Usunięcie efektu czerwonych oczu"], kat: ["Fotomontaż", "Retusz"], a: [0, 1, 0, 1] },
+              { el: ["Dodanie osoby do zdjęcia grupowego z innego ujęcia", "Wygładzenie plamy na zdjęciu", "Złożenie plakatu z fragmentów kilku zdjęć", "Usunięcie kurzu ze skanu"], kat: ["Fotomontaż", "Retusz"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Fotomontaż łączy elementy z różnych zdjęć.", "Retusz poprawia jedno zdjęcie.", "Rysa i kurz to wady do naprawy."],
+            why: "Fotomontaż to złożenie obrazu z wielu zdjęć, a retusz – poprawianie wad jednego zdjęcia." },
+          { typ: "wybor", fab: "{szef} pyta, którym narzędziem {wrog} mógł zrobić każdą zmianę.",
+            q: "x",
+            wz: [
+              { q: "Którym narzędziem skopiujesz fragment zdjęcia w inne miejsce?", o: ["Klonowanie", "Lasso", "Pipeta", "Powiększenie"], a: 0 },
+              { q: "Którą funkcją ukryjesz tło wokół obiektu bez kasowania pikseli?", o: ["Maską warstwy", "Gumką na jedynej warstwie", "Zmianą formatu pliku", "Skalowaniem obrazu"], a: 0 },
+              { q: "Czym zaznaczysz obiekt, obrysowując go odręcznie?", o: ["Lasso (zaznaczanie odręczne)", "Gumką", "Pędzlem", "Wypełnieniem"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Klonowanie = kopiowanie próbki.", "Maska ukrywa, nie kasuje.", "Lasso łapie obiekt linią."],
+            why: "Klonowanie kopiuje fragment obrazu, maska warstwy ukrywa bez kasowania, a Lasso zaznacza obszar odręcznie." },
+          { typ: "luka", fab: "{pomocnik} dyktuje zasady bezpiecznego retuszu.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Przed retuszem warto {0} warstwę ze zdjęciem, żeby mieć {1}.", luki: [["zduplikować", "usunąć", "zamknąć"], ["bezpieczny oryginał", "mniejszy plik", "lepszy kolor"]], a: [0, 0] },
+              { tx: "Połączenie elementów z kilku zdjęć nazywamy {0}, a naprawianie wad zdjęcia – {1}.", luki: [["fotomontażem", "kadrowaniem", "skalowaniem"], ["retuszem", "eksportem", "wektoryzacją"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Nie pracuj na jedynym oryginale.", "Kopia warstwy to zabezpieczenie.", "Montaż łączy, retusz naprawia."],
+            why: "Pracujemy na kopii warstwy, żeby nie zniszczyć oryginału. Fotomontaż łączy zdjęcia, retusz naprawia wady." },
+          { typ: "para", fab: "{szef} układa słownik fałszerza.",
+            q: "Połącz pojęcie z opisem.",
+            wz: [
+              { l: ["Fotomontaż", "Retusz", "Klonowanie", "Maska warstwy"], r: ["Obraz złożony z wielu zdjęć", "Poprawianie wad zdjęcia", "Kopiowanie fragmentu obrazu", "Ukrywanie fragmentów bez usuwania"] },
+              { l: ["Warstwa", "Zaznaczenie", "Krycie", "Piksel"], r: ["Przezroczysta folia z częścią obrazu", "Wskazanie obszaru do edycji", "Przezroczystość warstwy", "Najmniejszy element obrazu"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Zacznij od pewnych par.", "Klonowanie = kopiuje.", "Maska = ukrywa."],
+            why: "Fotomontaż – złożenie z wielu zdjęć, retusz – poprawianie, klonowanie – kopiowanie fragmentu, maska – ukrywanie bez usuwania." },
+          { typ: "blad", fab: "{wrog} opisał swoje metody. Jedno zdanie jest nieprawdziwe.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Retusz może usunąć rysę ze zdjęcia.", "Retusz zawsze polega na łączeniu kilku zdjęć.", "Fotomontaż łączy elementy z różnych zdjęć.", "Przed retuszem warto zrobić kopię warstwy."], a: 1 },
+              { el: ["Klonowanie kopiuje fragment obrazu.", "Maska warstwy nie kasuje pikseli.", "Fotomontaż może zmienić sens zdjęcia.", "Po fotomontażu nie da się już nic zmienić na żadnej warstwie."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Retusz dotyczy jednego zdjęcia.", "Warstwy można edytować osobno."],
+            why: "Retusz poprawia pojedyncze zdjęcie, a fotomontaż łączy kilka. Warstwy można edytować niezależnie." }
         ],
         agent: [
           { typ: "kolej", fab: "Pokaż ludziom, jak powstał fotomontaż.",
@@ -378,7 +647,60 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Edytory z AI potrafią tworzyć fotomontaże na podstawie promptów.", "Retusz pozwala usunąć niepożądany element ze zdjęcia.", "Fotomontaż zawsze da się rozpoznać gołym okiem.", "Warstwy ułatwiają modyfikowanie złożonych obrazów."], a: 2,
             h: ["Gdyby tak było, fałszywki nie byłyby groźne.", "Dobry fotomontaż bywa trudny do wykrycia.", "Szukaj słowa „zawsze”."],
-            why: "Dobrze wykonany fotomontaż bywa bardzo trudny do rozpoznania – dlatego trzeba weryfikować źródła." }
+            why: "Dobrze wykonany fotomontaż bywa bardzo trudny do rozpoznania – dlatego trzeba weryfikować źródła." },
+          { typ: "wiele", fab: "{szef} szuka śladów fałszerstwa na zdjęciach.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE sygnały, które mogą zdradzać fotomontaż.", o: ["Cienie padają w różnych kierunkach", "Krawędzie wstawionego obiektu są ostre jak wycięte nożyczkami", "Fragmenty mają różną ostrość i ziarno", "Zdjęcie ma poprawną datę w nazwie pliku", "Wszystkie cienie wskazują ten sam kierunek"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE ślady użycia narzędzia Klonowanie.", o: ["Powtarzające się identyczne fragmenty tekstury", "Dwa takie same krzaki obok siebie", "Dziwnie jednolita plama w miejscu usuniętego obiektu", "Naturalnie różne liście na drzewie", "Zdjęcie jest w formacie JPEG"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Światło musi padać z jednej strony.", "Ostre krawędzie i różna ziarnistość to ślady montażu.", "Klonowanie powtarza próbkę."],
+            why: "Fałszerstwo zdradzają niespójne cienie, różna ostrość i ziarno, ostre krawędzie oraz powtarzające się fragmenty po klonowaniu." },
+          { typ: "kolej", fab: "{pomocnik} zleca prostą przeróbkę zdjęcia. Ułóż kroki.",
+            q: "Ułóż kroki w prawidłowej kolejności.",
+            wz: [
+              { el: ["Otwórz oba zdjęcia w GIMP-ie", "Zaznacz obiekt na zdjęciu źródłowym", "Skopiuj zaznaczenie i wklej je jako nową warstwę na tło", "Dopasuj rozmiar, położenie i krawędzie obiektu"] },
+              { el: ["Zduplikuj warstwę ze zdjęciem", "Wybierz narzędzie Klonowanie", "Wskaż próbkę z czystego miejsca (Ctrl + klik)", "Zamaluj uszkodzenie"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw przygotuj materiały.", "Dopasowanie jest na końcu.", "Przy klonowaniu najpierw wybierz próbkę."],
+            why: "Montaż: otwórz, zaznacz, wklej jako warstwę, dopasuj. Klonowanie: kopia warstwy → próbka → malowanie." },
+          { typ: "wybor", fab: "{wrog} zostawił ślady fałszerstwa. Jak je poprawić?",
+            q: "x",
+            wz: [
+              { q: "Jak sprawić, by krawędź wstawionego obiektu wyglądała bardziej naturalnie?", o: ["Zmiękczyć krawędź zaznaczenia (wtapianie) lub maski", "Zwiększyć rozmiar pliku", "Zamienić zdjęcie na czarno-białe", "Zmienić nazwę warstwy"], a: 0 },
+              { q: "Obiekt wygląda „doklejony”, bo nie ma cienia. Co zrobisz?", o: ["Dodasz pod nim realistyczny, rozmyty cień", "Zwiększysz jego krycie do 200%", "Skopiujesz go jeszcze raz", "Zapiszesz plik jako GIF"], a: 0 },
+              { q: "Wstawiony obiekt jest za ostry w porównaniu z tłem. Co poprawi wrażenie?", o: ["Delikatne rozmycie dopasowujące ostrość do tła", "Zwiększenie wyostrzenia do maksimum", "Zmiana formatu na BMP", "Usunięcie wszystkich warstw"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Natura rzadko ma ostre jak brzytwa krawędzie.", "Cień i ostrość muszą pasować do otoczenia.", "Dopasuj obiekt do tła."],
+            why: "Realistyczny fotomontaż wymaga zmiękczonych krawędzi, cienia i dopasowania ostrości do tła." },
+          { typ: "kat", fab: "{pomocnik} porządkuje narzędzia retuszu.",
+            q: "Do czego służy narzędzie?",
+            wz: [
+              { el: ["Klonowanie", "Uzdrawianie", "Lasso", "Zaznaczanie prostokątne"], kat: ["Kopiuje fragment", "Wygładza i naprawia", "Zaznacza obszar"], a: [0, 1, 2, 2] },
+              { el: ["Narzędzie Klonowanie z próbką", "Retusz plamy (uzdrawianie)", "Zaznaczanie odręczne", "Zaznaczanie elipsy"], kat: ["Kopiuje fragment", "Wygładza i naprawia", "Zaznacza obszar"], a: [0, 1, 2, 2] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Klonowanie kopiuje próbkę.", "Uzdrawianie dopasowuje do otoczenia.", "Lasso i prostokąt tylko wskazują obszar."],
+            why: "Klonowanie kopiuje, uzdrawianie naprawia i wtapia wadę w otoczenie, a narzędzia zaznaczania wskazują obszar." },
+          { typ: "luka", fab: "{szef} przypomina o szarych kratkach.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Szara kratka w GIMP-ie oznacza obszar {0}. Aby zachować go w pliku, zapisz obraz w formacie {1}.", luki: [["przezroczysty", "czarny", "uszkodzony"], ["PNG", "JPEG", "BMP"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Kratka to znak „nic tu nie ma”.", "Przezroczystość wymaga właściwego formatu.", "JPEG jej nie zachowa."],
+            why: "Szara kratka to przezroczystość; zachowa ją PNG (JPEG i BMP nie obsługują przezroczystości)." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywą wskazówkę o retuszu.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Klonowanie wymaga wskazania próbki.", "Retusz bez próbki zawsze daje idealny wynik.", "Uzdrawianie dopasowuje naprawiany fragment do otoczenia.", "Kopię warstwy robimy przed retuszem."], a: 1 },
+              { el: ["Fotomontaż może wprowadzać odbiorcę w błąd.", "Cienie w fotomontażu powinny zgadzać się z kierunkiem światła.", "Maska warstwy pozwala cofnąć ukrycie.", "Fotomontaż zawsze jest uczciwą zmianą zdjęcia."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Nic nie jest „zawsze idealne”.", "Fotomontaż bywa używany do oszustw."],
+            why: "Klonowanie wymaga próbki, a fotomontaż bywa używany do wprowadzania w błąd – dlatego analizuje się cienie i krawędzie." }
         ],
         elita: [
           { typ: "klucz", fab: "Odtwórz, jak {wrog} składał obraz z kilku plików.",
@@ -410,7 +732,59 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Łatka dopasowuje próbkę do otoczenia.", "Retusz najlepiej robić od razu na oryginalnej warstwie, bez kopii.", "Do precyzyjnego rysowania maski warto użyć narzędzia Powiększenie.", "Fotomontaże wykorzystuje się m.in. w fotografii artystycznej i reklamie."], a: 1,
             h: ["Jedna rada grozi utratą oryginału.", "Co zalecaliśmy zrobić przed retuszem?", "Powielenie warstwy."],
-            why: "Przed retuszem powielamy warstwę, aby chronić oryginał i móc porównać zmiany." }
+            why: "Przed retuszem powielamy warstwę, aby chronić oryginał i móc porównać zmiany." },
+          { typ: "wiele", fab: "{szef} pyta, jak weryfikować wiarygodność zdjęcia.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE rzetelne sposoby sprawdzenia, czy zdjęcie jest autentyczne.", o: ["Wyszukiwanie obrazem, żeby znaleźć oryginał", "Sprawdzenie, czy cienie i światło są spójne", "Porównanie z innymi zdjęciami tego samego wydarzenia", "Sprawdzenie, czy zdjęcie ma dużo polubień", "Ocena po tym, czy wygląda „prawdziwie”"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE sygnały, że zdjęcie mogło być zmanipulowane.", o: ["Odbicia w oknach nie pasują do sceny", "Różne rozmiary ziarna na zdjęciu", "Brak oryginalnego źródła", "Plik jest w formacie PNG", "Zdjęcie ma wysoką rozdzielczość"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Liczba polubień nic nie dowodzi.", "Szukaj spójności światła i źródła.", "Format pliku nie jest dowodem."],
+            why: "Autentyczność sprawdzamy, szukając oryginału i spójności światła, cieni i szczegółów – nie ufamy popularności zdjęcia." },
+          { typ: "kolej", fab: "{pomocnik} przygotowuje raport z analizy fałszywki.",
+            q: "Ułóż kroki analizy podejrzanego zdjęcia.",
+            wz: [
+              { el: ["Zapisz kopię oryginalnego pliku", "Sprawdź źródło i znajdź starsze wersje zdjęcia", "Przeanalizuj cienie, ostrość i krawędzie", "Opisz znalezione niespójności w raporcie"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw zabezpiecz dowód.", "Źródło sprawdzasz przed analizą szczegółów.", "Raport kończy pracę."],
+            why: "Najpierw kopia dowodu, potem źródło, potem szczegóły obrazu i na końcu raport." },
+          { typ: "kat", fab: "{szef} układa tablicę poszlak.",
+            q: "Czy to cecha fotomontażu, czy autentycznego zdjęcia?",
+            wz: [
+              { el: ["Cienie padają w różne strony", "Jedna spójna ziarnistość całego zdjęcia", "Wokół obiektu widać jasną obwódkę", "Zdjęcie ma dokładnie opisane źródło i datę"], kat: ["Raczej fotomontaż", "Raczej autentyczne"], a: [0, 1, 0, 1] },
+              { el: ["Dwa identyczne fragmenty tła obok siebie", "Odbicia zgadzają się z otoczeniem", "Obiekt jest ostrzejszy niż reszta", "Znaleziono to samo zdjęcie w archiwum agencji"], kat: ["Raczej fotomontaż", "Raczej autentyczne"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Niespójność = ślad montażu.", "Spójność i źródło wspierają autentyczność.", "Pojedyncza cecha to tylko poszlaka."],
+            why: "Niespójne cienie, ostrość i duplikaty sugerują montaż; spójne światło i potwierdzone źródło – autentyczność." },
+          { typ: "wybor", fab: "{szef} musi ocenić ślady na kilku zdjęciach.",
+            q: "x",
+            wz: [
+              { q: "Na zdjęciu dwie osoby mają cień w lewo, a trzecia w prawo. Co to najpewniej oznacza?", o: ["Trzecią osobę prawdopodobnie dodano z innego zdjęcia", "Słońce jest w tym samym miejscu dla wszystkich", "Zdjęcie jest w formacie JPEG", "Aparat miał wysoką rozdzielczość"], a: 0 },
+              { q: "W tle widać dwa identyczne drzewa o tych samych gałęziach. Co to sugeruje?", o: ["Użycie klonowania", "Naturalny zbieg okoliczności", "Zdjęcie jest czarno-białe", "Zdjęcie ma małą rozdzielczość"], a: 0 },
+              { q: "Wokół obiektu jest jaśniejsza obwódka. Co mogło być przyczyną?", o: ["Nieudane wycięcie obiektu z innego tła", "Zwykłe odbicie światła na całej scenie", "Za mała liczba pikseli", "Zmiana formatu na GIF"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Światło ma jeden kierunek.", "Natura nie powtarza się identycznie.", "Obwódka to ślad wycięcia."],
+            why: "Sprzeczne cienie, identyczne powtórzenia i obwódki wokół obiektu to klasyczne ślady montażu i klonowania." },
+          { typ: "luka", fab: "{pomocnik} kończy opis analizy.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Zdjęcie bez znanego {0} i z niespójnymi {1} należy traktować jako potencjalnie zmanipulowane.", luki: [["źródła", "formatu", "rozmiaru"], ["cieniami", "nazwami plików", "datami"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Wiarygodność zaczyna się od źródła.", "Światło musi być spójne.", "Poszlaki należy zebrać razem."],
+            why: "Brak źródła i niespójne cienie zmniejszają wiarygodność zdjęcia." },
+          { typ: "blad", fab: "{wrog} rozpuszcza plotki o analizie zdjęć.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Retusz nie zawsze jest oszustwem – bywa korektą wad.", "Jeśli zdjęcie wygląda realistycznie, nie ma potrzeby go sprawdzać.", "Zdjęcie bez oznaczeń mogło zostać zmanipulowane.", "Wyszukiwanie obrazem może pomóc znaleźć oryginał."], a: 1 },
+              { el: ["Źródło zdjęcia jest ważną wskazówką.", "Fotomontaż może zmienić sens przekazu.", "Cienie powinny być spójne ze światłem.", "Im lepsza rozdzielczość zdjęcia, tym pewniej jest autentyczne."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Realistyczne ≠ prawdziwe.", "Rozdzielczość nie dowodzi autentyczności."],
+            why: "Wygląd i rozdzielczość nie dowodzą autentyczności – trzeba sprawdzać źródło i spójność szczegółów." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: na fałszywce cegła powtarza się co 120 px na odcinku szerokim na 600 px.",
@@ -419,7 +793,7 @@
     },
 
     {
-      id: "r2-m4", r: 2, typ: "misja", teczka: "graf-w1", lekcja: "Grafika wektorowa (1/3) · budowa obrazu, Inkscape", tytul: { det: "Fałszywe logo" },
+      id: "r2-m4", r: 2, typ: "misja", losuj: 6, teczka: "graf-w1", lekcja: "Grafika wektorowa (1/3) · budowa obrazu, Inkscape", tytul: { det: "Fałszywe logo" },
       lekcje: [["k23", "4.1 Grafika wektorowa: budowa obrazu i porównanie z rastrową"], ["k24", "4.2 Program Inkscape"]],
       karta: "c10",
       wstep: W([
@@ -464,7 +838,46 @@
             q: "Które narzędzie Inkscape służy do rysowania ścieżek przez wstawianie kolejnych węzłów?",
             o: ["Pióro", "Gumka", "Wypełnienie", "Kadrowanie"], a: 0,
             h: ["Po angielsku Pen.", "Jedno z najważniejszych narzędzi grafika.", "Pió…"],
-            why: "Pióro (Pen/Path) wstawia węzły połączone segmentami." }
+            why: "Pióro (Pen/Path) wstawia węzły połączone segmentami." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} liczy elementy ścieżki z fałszywego logo.",
+            gen: (r) => { const n = r.int(3, 12); return { q: `Ścieżka otwarta ma ${n} węzłów. Ile ma segmentów (odcinków łączących węzły)?`, ok: [String(n - 1)], why: `Ścieżka otwarta ma o jeden segment mniej niż węzłów: ${n} − 1 = ${n - 1}.` }; },
+            h: ["Segment łączy dwa kolejne węzły.", "Narysuj kilka węzłów w rzędzie i policz odcinki.", "Odcinków jest o jeden mniej niż węzłów."] },
+          { typ: "kat", fab: "{szef} porównuje oryginalne logo z fałszywką.",
+            q: "Czy to cecha grafiki rastrowej, czy wektorowej?",
+            wz: [
+              { el: ["Składa się z pikseli", "Składa się ze ścieżek i węzłów", "Po powiększeniu widać kwadraciki", "Skaluje się bez utraty jakości"], kat: ["Rastrowa", "Wektorowa"], a: [0, 1, 0, 1] },
+              { el: ["Zdjęcie z aparatu", "Logo przeznaczone na billboard", "Format JPEG", "Format SVG"], kat: ["Rastrowa", "Wektorowa"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Raster = piksele, wektor = ścieżki.", "Wektor można powiększać bez strat.", "SVG to format wektorowy."],
+            why: "Grafika rastrowa to piksele, wektorowa – obiekty matematyczne (ścieżki, węzły, wypełnienia)." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza pliki logo.",
+            q: "x",
+            wz: [
+              { q: "Który format jest wektorowy?", o: ["SVG", "JPEG", "PNG", "BMP"], a: 0 },
+              { q: "Który program jest darmowym edytorem grafiki wektorowej?", o: ["Inkscape", "GIMP", "Paint", "Notatnik"], a: 0 },
+              { q: "Co jest główną zaletą grafiki wektorowej?", o: ["Można ją skalować bez utraty jakości", "Idealnie nadaje się do zdjęć", "Zawsze zajmuje więcej miejsca", "Ma zawsze przezroczyste tło"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["SVG – Scalable Vector Graphics.", "GIMP to program do rastrów.", "Skalowalność to cecha wektora."],
+            why: "Grafikę wektorową zapisujemy m.in. w SVG, tworzymy w Inkscape, a jej zaletą jest skalowanie bez strat." },
+          { typ: "luka", fab: "{szef} dyktuje definicję grafiki wektorowej.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Obraz wektorowy składa się z {0}, które opisują wzory matematyczne, dlatego można go {1} bez utraty jakości.", luki: [["obiektów", "pikseli", "zdjęć"], ["powiększać", "zapisywać tylko w JPEG", "wydrukować tylko w czerni"]], a: [0, 0] },
+              { tx: "Ścieżka składa się z {0} połączonych {1}.", luki: [["węzłów", "pikseli", "warstw"], ["segmentami", "kolorami", "kratkami"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Wektor – obiekty i wzory.", "Węzły łączą segmenty.", "Skalowanie bez strat to zaleta."],
+            why: "Wektory opisują wzory matematyczne, więc skalują się bez strat; ścieżka to węzły połączone segmentami." },
+          { typ: "blad", fab: "{wrog} napisał nieprawdę o grafice wektorowej.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Grafikę wektorową można skalować bez utraty jakości.", "Grafika wektorowa składa się z pikseli.", "SVG jest formatem wektorowym.", "Logo często projektuje się w grafice wektorowej."], a: 1 },
+              { el: ["Inkscape to program do grafiki wektorowej.", "Ścieżka składa się z węzłów i segmentów.", "Wektor dobrze nadaje się na plakat.", "Zdjęcia najlepiej tworzyć w Inkscape od zera."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Piksele to raster.", "Do zdjęć służą programy rastrowe."],
+            why: "Grafika wektorowa to ścieżki i obiekty, nie piksele. Zdjęcia to domena rastrów." }
         ],
         agent: [
           { typ: "para", fab: "Porównaj raster i wektor, zanim zaczniemy analizę.",
@@ -498,7 +911,54 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Inkscape eksportuje do PNG, JPEG, PDF i EPS.", "Ścieżki w grafice wektorowej są niezależnymi obiektami.", "Aby tworzyć grafikę wektorową, trzeba znać wzory matematyczne opisujące kształty.", "Inkscape umożliwia pracę na warstwach."], a: 2,
             h: ["Wzory liczy program, nie użytkownik.", "Rysujesz myszą, nie równaniami.", "Fałszywe jest zdanie o wzorach."],
-            why: "Obiekty opisują wzory matematyczne, ale użytkownik nie musi ich znać, aby tworzyć grafikę." }
+            why: "Obiekty opisują wzory matematyczne, ale użytkownik nie musi ich znać, aby tworzyć grafikę." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy odcinki w kształcie na fałszywym logo.",
+            gen: (r) => { const n = r.int(3, 12), z = r.int(0, 1); return z ? { q: `Ścieżka zamknięta ma ${n} węzłów. Ile ma segmentów?`, ok: [String(n)], why: `W ścieżce zamkniętej ostatni węzeł łączy się z pierwszym, więc segmentów jest tyle co węzłów: ${n}.` } : { q: `Ścieżka otwarta ma ${n} segmentów. Ile ma węzłów?`, ok: [String(n + 1)], why: `Ścieżka otwarta ma o jeden węzeł więcej niż segmentów: ${n} + 1 = ${n + 1}.` }; },
+            h: ["Ścieżka zamknięta kończy się tam, gdzie zaczęła.", "W zamkniętej: węzłów tyle co segmentów.", "W otwartej: o jeden węzeł więcej niż segmentów."] },
+          { typ: "kat", fab: "{pomocnik} dobiera rodzaj grafiki do zadania.",
+            q: "Jaka grafika sprawdzi się lepiej?",
+            wz: [
+              { el: ["Zdjęcie rodzinne", "Logo firmy na wizytówce i billboardzie", "Skan starego dokumentu", "Ikona skalowana na wiele rozmiarów"], kat: ["Rastrowa", "Wektorowa"], a: [0, 1, 0, 1] },
+              { el: ["Fotografia krajobrazu", "Znak firmowy do druku w różnych rozmiarach", "Retusz portretu", "Piktogram na tablicy informacyjnej"], kat: ["Rastrowa", "Wektorowa"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Zdjęcia – raster.", "Logo i ikony – wektor.", "Chodzi o skalowanie bez strat."],
+            why: "Do zdjęć używamy grafiki rastrowej, do logo, ikon i piktogramów – wektorowej." },
+          { typ: "kolej", fab: "{szef} chce, żebyś odtworzył kontur fałszywego logo.",
+            q: "Ułóż kroki w prawidłowej kolejności (Inkscape).",
+            wz: [
+              { el: ["Wybierz narzędzie rysowania ścieżek (Pióro)", "Klikaj kolejne punkty, tworząc węzły", "Zamknij ścieżkę, klikając pierwszy węzeł", "Ustaw wypełnienie i kontur w palecie kolorów"] },
+              { el: ["Narysuj kształt w Inkscape", "Wybierz Narzędzie węzłów", "Przesuń wybrany węzeł", "Sprawdź efekt i w razie potrzeby cofnij (Ctrl + Z)"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw wybierasz narzędzie.", "Węzły tworzysz kliknięciami.", "Kolory ustawiasz na końcu."],
+            why: "Ścieżkę rysuje się kolejnymi kliknięciami, zamyka na pierwszym węźle i dopiero potem koloruje." },
+          { typ: "wiele", fab: "{pomocnik} sprawdza wiedzę o grafice wektorowej.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zdania prawdziwe o grafice wektorowej.", o: ["Można ją powiększać bez utraty jakości", "Obiekty opisują wzory matematyczne", "Dobrze nadaje się na logo i ikony", "Zdjęcie z aparatu jest zawsze wektorem", "Plik wektorowy musi mieć format JPEG"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE formaty, w których można zapisać grafikę wektorową.", o: ["SVG", "EPS", "PDF (z elementami wektorowymi)", "JPEG", "BMP"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Trzy odpowiedzi są poprawne.", "JPEG i BMP to rastry.", "SVG to najpopularniejszy format wektorowy w sieci."],
+            why: "Wektory zapisujemy m.in. w SVG, EPS i PDF; JPEG i BMP to formaty rastrowe." },
+          { typ: "luka", fab: "{szef} dyktuje opis obiektu w Inkscape.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Kolor wnętrza obiektu nazywamy {0}, a kolor linii wokół – {1}.", luki: [["wypełnieniem", "konturem", "węzłem"], ["konturem", "wypełnieniem", "segmentem"]], a: [0, 0] },
+              { tx: "Domyślnym formatem zapisu w Inkscape jest {0}, a do wysłania obrazu jako bitmapy używamy eksportu do {1}.", luki: [["SVG", "BMP", "JPEG"], ["PNG", "SVG", "ścieżki"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Wypełnienie = wnętrze.", "Kontur = obwódka.", "SVG to format natywny Inkscape."],
+            why: "W Inkscape obiekt ma wypełnienie i kontur; domyślny zapis to SVG, a bitmapę uzyskujemy eksportem do PNG." },
+          { typ: "blad", fab: "{wrog} wypuścił fałszywe wskazówki do Inkscape.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Wypełnienie to kolor wnętrza obiektu.", "Węzły można edytować tylko po zamianie obrazu na bitmapę.", "Kontur to linia wokół obiektu.", "Ścieżkę można edytować przesuwając węzły."], a: 1 },
+              { el: ["Obiekty wektorowe można grupować.", "Kolejność obiektów decyduje o tym, który jest na wierzchu.", "Obiekt może mieć wypełnienie bez konturu.", "Inkscape zapisuje pliki wyłącznie w formacie JPEG."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Węzły edytuje się Narzędziem węzłów.", "Inkscape zapisuje m.in. SVG."],
+            why: "Węzły ścieżek edytujemy bez zamiany na bitmapę, a Inkscape zapisuje domyślnie w SVG." }
         ],
         elita: [
           { typ: "kolej", fab: "Przygotuj eksport fałszywego logo do raportu.",
@@ -531,7 +991,53 @@
             q: "Ile segmentów ma ta ścieżka?",
             ok: ["4", "cztery"], ph: "liczba",
             h: ["Segment łączy dwa sąsiednie węzły.", "Ścieżka zamknięta wraca do początku.", "Jak czworokąt."],
-            why: "Zamknięta ścieżka z 4 węzłami ma 4 segmenty – jak boki czworokąta." }
+            why: "Zamknięta ścieżka z 4 węzłami ma 4 segmenty – jak boki czworokąta." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy elementy skomplikowanej ścieżki.",
+            gen: (r) => { const k = r.int(2, 5), n = r.int(3, 8), z = r.int(0, 1); return z ? { q: `Liczba osobnych zamkniętych kształtów: ${k}, każdy ma ${n} węzłów. Ile segmentów mają razem?`, ok: [String(k * n)], why: `Każdy zamknięty kształt ma ${n} segmentów, więc razem: ${k} × ${n} = ${k * n}.` } : { q: `Liczba osobnych ścieżek otwartych: ${k}, każda ma ${n} węzłów. Ile segmentów mają razem?`, ok: [String(k * (n - 1))], why: `Każda ścieżka otwarta ma ${n} − 1 = ${n - 1} segmentów, razem: ${k} × ${n - 1} = ${k * (n - 1)}.` }; },
+            h: ["Policz segmenty jednej ścieżki.", "Zamknięta: tyle co węzłów, otwarta: o jeden mniej.", "Pomnóż przez liczbę ścieżek."] },
+          { typ: "wiele", fab: "{szef} układa listę zalet grafiki wektorowej.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zalety grafiki wektorowej.", o: ["Skalowanie bez utraty jakości", "Małe pliki prostych rysunków", "Łatwa zmiana kolorów i kształtów pojedynczych obiektów", "Doskonałe odwzorowanie fotografii", "Brak możliwości edycji po zapisie"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE sytuacje, w których wybierzesz grafikę wektorową.", o: ["Logo firmy", "Plan sali lub mapa", "Napis na banerze reklamowym", "Retusz zdjęcia portretowego", "Skan starej fotografii"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Zalety dotyczą skalowania i edycji.", "Zdjęcia to raster.", "Logo i plany – wektor."],
+            why: "Wektory świetnie skalują się i edytują, ale nie nadają się do zdjęć." },
+          { typ: "blad", fab: "{wrog} podał fałszywe dane o formatach i narzędziach.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["SVG zapisuje obraz jako opis obiektów.", "PNG jest formatem wektorowym, bo ma ostre krawędzie.", "Plik SVG powiększysz bez rozmycia.", "PNG jest formatem rastrowym."], a: 1 },
+              { el: ["Inkscape domyślnie zapisuje w formacie SVG.", "Eksport do PNG tworzy obraz rastrowy.", "Po eksporcie do PNG obraz traci możliwość bezstratnego skalowania.", "Eksport do PNG zachowuje wszystkie ścieżki jako edytowalne obiekty."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Ostre krawędzie nie czynią obrazu wektorem.", "PNG to bitmapa."],
+            why: "PNG to format rastrowy – po eksporcie ścieżki zamieniają się w piksele." },
+          { typ: "wybor", fab: "{szef} wybiera rodzaj grafiki do różnych zleceń.",
+            q: "x",
+            wz: [
+              { q: "Agencja prosi o znak firmowy, który ma być i na pieczątce, i na billboardzie. Co wybierzesz?", o: ["Grafikę wektorową", "Zdjęcie JPEG 400 × 400 px", "Zrzut ekranu", "Plik BMP"], a: 0 },
+              { q: "Potrzebny jest portret do legitymacji z miękkimi przejściami tonalnymi. Co wybierzesz?", o: ["Grafikę rastrową (zdjęcie)", "Grafikę wektorową z kilkoma węzłami", "Ścieżkę zamkniętą", "Plik SVG z jednym kołem"], a: 0 },
+              { q: "Wizytówka ma być drukowana w różnych rozmiarach z zachowaniem ostrości. Co jest najlepsze?", o: ["Logo wektorowe", "Logo jako mały plik GIF", "Logo jako miniatura JPEG", "Zrzut ekranu logo"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Skalowanie → wektor.", "Zdjęcia → raster.", "Druk w różnych rozmiarach → wektor."],
+            why: "Dla elementów skalowanych (logo, znaki) – wektor, dla fotografii – raster." },
+          { typ: "kolej", fab: "{pomocnik} chce plik PNG z wektorowego logo.",
+            q: "Ułóż kroki: od rysunku w Inkscape do pliku PNG.",
+            wz: [
+              { el: ["Narysuj lub otwórz logo w Inkscape", "Zapisz projekt w formacie SVG", "Otwórz okno eksportu obrazu PNG", "Ustaw rozmiar i rozdzielczość, wybierz plik i zatwierdź"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw projekt, potem zapis.", "Zachowaj wersję wektorową (SVG).", "Eksport do PNG na końcu."],
+            why: "Zapisz wektorowy oryginał (SVG), a PNG wyeksportuj jako kopię do użycia na ekranie." },
+          { typ: "luka", fab: "{szef} dyktuje wnioski do raportu o logo.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Aby logo można było wydrukować w dowolnym rozmiarze, trzeba zachować wersję {0}. Po eksporcie do {1} logo traci tę cechę.", luki: [["wektorową (SVG)", "rastrową (JPEG)", "w odcieniach szarości"], ["PNG", "SVG", "pliku projektu"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Oryginał musi być wektorowy.", "PNG to bitmapa.", "Po eksporcie powstaje raster."],
+            why: "Wersję wektorową (SVG) zachowujemy jako oryginał – eksport do PNG daje już tylko bitmapę." }
         ]
       },
       zagadka: { typ: "wybor", fab: "Zagadka dodatkowa: {wrog} zapisał szkic logo w formacie DXF.",
@@ -540,7 +1046,7 @@
     },
 
     {
-      id: "r2-m5", r: 2, typ: "misja", teczka: "graf-w2", lekcja: "Grafika wektorowa (2/3) · wektoryzacja, ikona ołówka", tytul: { det: "Wektoryzacja pieczęci" },
+      id: "r2-m5", r: 2, typ: "misja", losuj: 6, teczka: "graf-w2", lekcja: "Grafika wektorowa (2/3) · wektoryzacja, ikona ołówka", tytul: { det: "Wektoryzacja pieczęci" },
       lekcje: [["k25", "4.3 Wektoryzacja i 4.4 Tworzenie ikony ołówka"]],
       wstep: W([
         ["n", "Poprzednio: fałszywe logo okazało się wektorowe, a jedna jego ścieżka nazywała się „B0_szkic”."],
@@ -584,7 +1090,45 @@
             q: "Co można usunąć po narysowaniu konturu i szczegółów pieczęci?",
             o: ["Zaimportowane zdjęcie, które służyło za tło", "Wszystkie ścieżki", "Paletę kolorów", "Pasek stanu"], a: 0,
             h: ["Zdjęcie było tylko wzorem do obrysowania.", "Wektorowy rysunek już jest gotowy.", "Tło."],
-            why: "Zaimportowana bitmapa służy tylko jako wzór. Po obrysowaniu nie jest potrzebna." }
+            why: "Zaimportowana bitmapa służy tylko jako wzór. Po obrysowaniu nie jest potrzebna." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} powiela promienie na ikonie słońca.",
+            gen: (r) => { const n = [6, 8, 10, 12, 16, 20][r.int(0, 5)]; return { q: `Narysowałeś jeden promień. Chcesz mieć ich razem ${n}. Ile razy musisz zduplikować (Ctrl + D) oryginalny promień, jeśli za każdym razem powstaje jedna kopia?`, ok: [String(n - 1)], why: `Pierwszy promień już masz, więc dodajesz ${n} − 1 = ${n - 1} kopii.` }; },
+            h: ["Jeden promień już istnieje.", "Ctrl + D tworzy jedną kopię.", "Odejmij od liczby promieni 1."] },
+          { typ: "wybor", fab: "{szef} chce szybko poznać skróty do Inkscape.",
+            q: "x",
+            wz: [
+              { q: "Który skrót duplikuje zaznaczony obiekt w Inkscape?", o: ["Ctrl + D", "Ctrl + P", "Ctrl + W", "Alt + F4"], a: 0 },
+              { q: "Który skrót grupuje zaznaczone obiekty?", o: ["Ctrl + G", "Ctrl + D", "Ctrl + N", "Ctrl + Q"], a: 0 },
+              { q: "Co robi skrót Ctrl + Z?", o: ["Cofa ostatnią zmianę", "Duplikuje obiekt", "Zamyka program", "Zapisuje plik"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["D jak duplikuj, G jak grupuj.", "Z cofa zmianę.", "Skróty często zaczynają się od Ctrl."],
+            why: "Ctrl + D duplikuje, Ctrl + G grupuje, a Ctrl + Z cofa ostatnią zmianę." },
+          { typ: "para", fab: "{pomocnik} ćwiczy z Tobą skróty i polecenia.",
+            q: "Połącz skrót z działaniem.",
+            wz: [
+              { l: ["Ctrl + D", "Ctrl + G", "Ctrl + Z", "Ctrl + S"], r: ["Duplikowanie obiektu", "Grupowanie obiektów", "Cofnięcie zmiany", "Zapisanie pliku"] },
+              { l: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + A"], r: ["Kopiowanie", "Wklejanie", "Wycinanie", "Zaznaczenie wszystkiego"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Skróty to pierwsze litery angielskich słów.", "S = save, Z = cofnij.", "A = all."],
+            why: "Podstawowe skróty: Ctrl + D (duplikuj), G (grupuj), Z (cofnij), S (zapisz), C/V/X (kopiuj, wklej, wytnij)." },
+          { typ: "luka", fab: "{szef} dyktuje opis wektoryzacji.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Przekształcenie obrazu rastrowego w wektorowy nazywamy {0}. Po tym zabiegu obraz składa się z {1}.", luki: [["wektoryzacją", "kadrowaniem", "retuszem"], ["ścieżek", "pikseli", "kolorów"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Raster → wektor.", "Wektory to ścieżki.", "Nazwa pochodzi od słowa „wektor”."],
+            why: "Wektoryzacja zamienia bitmapę w grafikę wektorową złożoną ze ścieżek." },
+          { typ: "blad", fab: "{wrog} podał fałszywe wskazówki do Inkscape.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Siatka i przyciąganie ułatwiają dokładne rysowanie.", "Wektoryzacja zamienia ścieżki w piksele.", "Grupowanie pozwala przesuwać kilka obiektów razem.", "Ctrl + D tworzy kopię zaznaczonego obiektu."], a: 1 },
+              { el: ["Obiekt może mieć wypełnienie bez konturu.", "Duplikat obiektu można obracać i przesuwać.", "Wektoryzacja daje obraz złożony ze ścieżek.", "Siatki w Inkscape używa się tylko do druku."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Wektoryzacja idzie w stronę ścieżek.", "Siatka pomaga rysować dokładnie."],
+            why: "Wektoryzacja zamienia piksele w ścieżki, a siatka ułatwia dokładne rysowanie." }
         ],
         agent: [
           { typ: "kolej", fab: "Opisz w raporcie, jak powstała wektorowa pieczęć.",
@@ -617,7 +1161,54 @@
             q: "Wybierz właściwe miejsce w Inkscape.",
             o: ["Plik → Właściwości dokumentu", "Edycja → Cofnij", "Ścieżka → Obiekt w ścieżkę", "Pomoc → O programie"], a: 0,
             h: ["Ustawienia dotyczą całego dokumentu.", "Zakładki Siatki oraz Przyciąganie.", "Właściwości…"],
-            why: "W Plik → Właściwości dokumentu są zakładki Siatki i Przyciąganie." }
+            why: "W Plik → Właściwości dokumentu są zakładki Siatki i Przyciąganie." },
+          { typ: "wpisz", ph: "liczba stopni", q: "x", why: "x", fab: "{szef} chce równomiernie rozmieścić promienie na pieczęci.",
+            gen: (r) => { const n = [6, 8, 9, 10, 12, 15, 18, 20, 24, 30][r.int(0, 9)]; return { q: `Liczba jednakowych promieni wokół środka: ${n}. O ile stopni trzeba obrócić każdą kolejną kopię?`, ok: [String(360 / n)], why: `Pełny obrót to 360°, więc kąt między promieniami: 360 : ${n} = ${360 / n}°.` }; },
+            h: ["Pełny obrót ma 360 stopni.", "Podziel przez liczbę promieni.", "Wynik jest liczbą całkowitą."] },
+          { typ: "para", fab: "{pomocnik} pokazuje operacje na ścieżkach.",
+            q: "Połącz operację z efektem.",
+            wz: [
+              { l: ["Suma", "Różnica", "Przecięcie", "Wykluczenie"], r: ["Łączy kształty w jeden", "Wycina górny kształt z dolnego", "Zostawia część wspólną", "Usuwa część wspólną, zostawia resztę"] },
+              { l: ["Union (suma)", "Difference (różnica)", "Intersection (przecięcie)", "Exclusion (wykluczenie)"], r: ["Jeden kształt z dwóch", "Dolny minus górny", "Tylko część wspólna", "Wszystko oprócz części wspólnej"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Suma = razem, różnica = odejmowanie.", "Przecięcie = wspólny fragment.", "Wykluczenie to odwrotność przecięcia."],
+            why: "Operacje na ścieżkach: suma łączy, różnica odejmuje, przecięcie zostawia część wspólną, wykluczenie ją usuwa." },
+          { typ: "kolej", fab: "{szef} chce odtworzyć pieczęć z bitmapy.",
+            q: "Ułóż kroki wektoryzacji obrazu w Inkscape.",
+            wz: [
+              { el: ["Zaimportuj obraz rastrowy do projektu", "Zaznacz obraz", "Wybierz Ścieżka → Wektoryzuj bitmapę", "Dostosuj ustawienia i zatwierdź, a potem usuń zbędną bitmapę"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw trzeba wczytać obraz.", "Wektoryzację uruchamia polecenie z menu Ścieżka.", "Oryginalną bitmapę usuwasz na końcu."],
+            why: "Import → zaznaczenie → Wektoryzuj bitmapę → dopracowanie i usunięcie bitmapy." },
+          { typ: "wiele", fab: "{pomocnik} sprawdza, co daje grupowanie i duplikowanie.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zalety grupowania obiektów.", o: ["Wszystkie obiekty można przesunąć jednocześnie", "Można je razem przeskalować lub obrócić", "Rysunek jest bardziej uporządkowany", "Grupowanie zamienia obiekty w piksele", "Po grupowaniu nie da się już ich rozdzielić"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o Ctrl + D.", o: ["Tworzy kopię zaznaczonego obiektu", "Kopię można potem obrócić lub przesunąć", "Można powtarzać go wielokrotnie", "Zamyka program", "Zapisuje plik jako SVG"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Grupa porządkuje rysunek.", "Grupę można rozdzielić (Ctrl + Shift + G).", "Skróty nie zmieniają obiektów w bitmapę."],
+            why: "Grupowanie porządkuje rysunek i pozwala działać na kilku obiektach naraz, a Ctrl + D tworzy kopie." },
+          { typ: "wybor", fab: "{szef} pyta o szczegóły wektoryzacji.",
+            q: "x",
+            wz: [
+              { q: "Co zrobisz, aby kształt cienia został przycięty do krawędzi koła?", o: ["Użyjesz operacji Przecięcie", "Dodasz jeszcze jedno koło", "Zmienisz format na JPEG", "Zwiększysz grubość konturu"], a: 0 },
+              { q: "Jak zaznaczysz wiele węzłów Narzędziem węzłów?", o: ["Przeciągniesz ramką lub klikając z klawiszem Shift", "Klikniesz tylko jeden węzeł", "Użyjesz Gumki", "Zamkniesz program"], a: 0 },
+              { q: "Co zrobisz, aby uzyskać kształt pierścienia z dwóch kół?", o: ["Użyjesz operacji Różnica (mniejsze koło wytnie środek)", "Użyjesz Sumy", "Zgrupujesz je", "Zapiszesz jako JPEG"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Przecięcie zostawia część wspólną.", "Shift dodaje do zaznaczenia.", "Różnica wycina wnętrze."],
+            why: "Przecięcie przytnie kształt, Shift pozwala zaznaczyć wiele węzłów, a Różnica wycina otwór." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywą instrukcję wektoryzacji.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Wektoryzacja tworzy ścieżki na podstawie bitmapy.", "Wektoryzacja daje zawsze idealny wynik bez żadnych poprawek.", "Wynik wektoryzacji można poprawiać Narzędziem węzłów.", "Zbędną bitmapę można po wektoryzacji usunąć."], a: 1 },
+              { el: ["Różnica wycina górny kształt z dolnego.", "Przecięcie zostawia część wspólną.", "Suma łączy kształty w jeden.", "Wykluczenie łączy dwa kształty w jeden bez żadnych różnic."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Wynik często trzeba dopracować.", "Wykluczenie usuwa część wspólną."],
+            why: "Wektoryzacja zwykle wymaga poprawek; wykluczenie usuwa część wspólną, a nie łączy kształty." }
         ],
         elita: [
           { typ: "kolej", fab: "Odtwórz ikonę ołówka, którą podrobił {wrog}.",
@@ -649,7 +1240,54 @@
             q: "Zadanie praktyczne. W Inkscape narysuj jedno koło, a potem trzy razy wciśnij Ctrl + D. Zaznacz wszystko (Ctrl + A) i odczytaj na pasku stanu, ile obiektów zaznaczono. Wpisz liczbę.",
             ok: ["4", "cztery"], ph: "liczba",
             h: ["Duplikaty leżą dokładnie na oryginale.", "Pasek stanu podaje liczbę zaznaczonych obiektów.", "1 + 3 = ?"],
-            why: "Oryginał i trzy duplikaty – razem 4 obiekty." }
+            why: "Oryginał i trzy duplikaty – razem 4 obiekty." },
+          { typ: "wpisz", ph: "liczba stopni", q: "x", why: "x", fab: "{szef} planuje pieczęć z obrotową symetrią.",
+            gen: (r) => { const n = [6, 8, 9, 12, 15, 18, 24, 36][r.int(0, 7)], k = r.int(2, 4); return { q: `Liczba jednakowych ramion pieczęci (rozmieszczonych równomiernie): ${n}. Jaki jest kąt między ramionami oddalonymi o ${k} pozycje (w stopniach)?`, ok: [String(360 * k / n)], why: `Kąt między sąsiednimi ramionami: 360 : ${n} = ${360 / n}°. Dla ${k} pozycji: ${k} × ${360 / n}° = ${360 * k / n}°.` }; },
+            h: ["Najpierw policz kąt między sąsiednimi ramionami.", "Pełny obrót to 360°.", "Pomnóż przez liczbę pozycji."] },
+          { typ: "para", fab: "{pomocnik} sprawdza, jak zbudować kształty z prostych figur.",
+            q: "Połącz zadanie z operacją na ścieżkach.",
+            wz: [
+              { l: ["Wyciąć otwór w kole", "Połączyć dwa kształty w jeden", "Zostawić tylko część wspólną dwóch figur", "Usunąć część wspólną i zostawić resztę"], r: ["Różnica", "Suma", "Przecięcie", "Wykluczenie"] },
+              { l: ["Zrobić pierścień z dwóch kół", "Zrobić „ósemkę” z dwóch kół", "Zrobić soczewkę z dwóch nakładających się kół", "Zrobić „księżyc” z dwóch kół"], r: ["Różnica", "Suma", "Przecięcie", "Wykluczenie"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Otwór = różnica.", "Soczewka = część wspólna.", "Połączenie = suma."],
+            why: "Różnica wycina, suma łączy, przecięcie zostawia część wspólną, wykluczenie usuwa część wspólną." },
+          { typ: "kolej", fab: "{szef} chce ikonę ołówka z prostych kształtów.",
+            q: "Ułóż etapy tworzenia ikony ołówka.",
+            wz: [
+              { el: ["Narysuj prostokąt – korpus ołówka", "Narysuj trójkąt – ostrze", "Dodaj mały prostokąt – gumkę", "Pokoloruj elementy i zgrupuj ikonę"] }
+            ],
+            el: ["a", "b"],
+            h: ["Zacznij od największego elementu.", "Elementy dokładaj jeden po drugim.", "Grupowanie i kolory na końcu."],
+            why: "Ikonę składa się z prostych kształtów: korpus, ostrze, gumka, a na końcu kolor i grupowanie." },
+          { typ: "wiele", fab: "{pomocnik} ocenia jakość wektoryzacji.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE cechy dobrze zwektoryzowanego obrazu.", o: ["Ścieżki mają rozsądną liczbę węzłów", "Kontury są gładkie", "Zbędne szczegóły zostały usunięte", "Każdy piksel został zamieniony na osobny węzeł", "Obraz zawsze wygląda dokładnie jak oryginał"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE kroki, które poprawią wynik wektoryzacji.", o: ["Ręczne poprawienie węzłów", "Usunięcie zbędnych drobnych obiektów", "Uproszczenie ścieżek", "Zapisanie jako JPEG", "Zwiększenie liczby kolorów do maksimum"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Mniej węzłów = gładszy rysunek.", "Wektoryzacja upraszcza obraz.", "JPEG to raster."],
+            why: "Dobra wektoryzacja daje gładkie kontury, rozsądną liczbę węzłów i pozbywa się zbędnych szczegółów." },
+          { typ: "wybor", fab: "{szef} pyta, jak dopracować kształt.",
+            q: "x",
+            wz: [
+              { q: "Jak najprecyzyjniej wyrównać dwa obiekty względem siebie?", o: ["Skorzystać z okna Wyrównaj i rozmieść", "Przesunąć na oko myszką", "Zmienić ich kolor", "Zapisać plik w innym formacie"], a: 0 },
+              { q: "Co zrobić, żeby w węźle był gładki łuk zamiast ostrego narożnika?", o: ["Zmienić typ węzła na gładki", "Usunąć kontur", "Zdublować obiekt", "Wyeksportować do PNG"], a: 0 },
+              { q: "Ikona ma mieć jednakowe promienie rozstawione co 30°. Co przyspieszy pracę?", o: ["Duplikowanie i obracanie o stały kąt", "Rysowanie każdego od zera", "Zmiana formatu pliku", "Zwiększenie rozdzielczości"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Precyzja wymaga narzędzia, nie „na oko”.", "Typ węzła decyduje o gładkości.", "Powtarzalne elementy – duplikuj."],
+            why: "Wyrównanie, typy węzłów i duplikowanie z obrotem to podstawowe sposoby precyzyjnej pracy w Inkscape." },
+          { typ: "blad", fab: "{wrog} podał błędne wskazówki do tworzenia ikon.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Ikony najlepiej budować z prostych figur.", "Ikony wektorowe tracą jakość przy powiększeniu tak samo jak zdjęcia.", "Grupowanie ułatwia przesuwanie całej ikony.", "Wektorową ikonę można skalować bez strat."], a: 1 },
+              { el: ["Różnica pozwala wyciąć otwór w kształcie.", "Duplikowanie przyspiesza pracę.", "Przecięcie zostawia tylko wspólną część.", "Suma usuwa wszystkie nakładające się fragmenty."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Wektor skaluje się bez strat.", "Suma łączy kształty."],
+            why: "Ikony wektorowe skalują się bez strat, a operacja Suma łączy kształty w jeden." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: 12 promieni pieczęci rozłożono równo na pełnym kole.",
@@ -658,7 +1296,7 @@
     },
 
     {
-      id: "r2-m6", r: 2, typ: "misja", teczka: "graf-w3", lekcja: "Grafika wektorowa (3/3) · wizytówka do druku", tytul: { det: "Wizytówki z drukarni" },
+      id: "r2-m6", r: 2, typ: "misja", losuj: 6, teczka: "graf-w3", lekcja: "Grafika wektorowa (3/3) · wizytówka do druku", tytul: { det: "Wizytówki z drukarni" },
       lekcje: [["k26", "4.5 Tworzenie wizytówki"], ["k27", "Zadania z tematu 4 (grafika wektorowa)"]],
       karta: "c11",
       wstep: W([
@@ -704,7 +1342,45 @@
             q: "Którego narzędzia użyto?",
             o: ["Gradient", "Gumka", "Klonowanie", "Lasso"], a: 0,
             h: ["Płynne przejście kolorów.", "Może być liniowy albo kołowy.", "Gra…"],
-            why: "Gradient tworzy płynne przejście kolorów – liniowe lub kołowe." }
+            why: "Gradient tworzy płynne przejście kolorów – liniowe lub kołowe." },
+          { typ: "wpisz", ph: "liczba mm", q: "x", why: "x", fab: "{pomocnik} przelicza wymiary wizytówki z drukarni.",
+            gen: (r) => { const w = [85, 90, 95, 100][r.int(0, 3)], s = [2, 3, 5][r.int(0, 2)]; return { q: `Wizytówka ma szerokość ${w} mm (po przycięciu). Drukarnia wymaga spadu ${s} mm z każdej strony. Jaka jest szerokość projektu ze spadami (brutto)?`, ok: [String(w + 2 * s)], why: `Spad dodajemy z lewej i z prawej strony: ${w} + 2 × ${s} = ${w + 2 * s} mm.` }; },
+            h: ["Spad jest po obu stronach.", "Dodaj spad dwa razy.", "Szerokość + 2 × spad."] },
+          { typ: "kat", fab: "{szef} sprawdza, jak przygotować plik dla drukarni.",
+            q: "Czy to element projektu do druku, czy tylko do ekranu?",
+            wz: [
+              { el: ["Spad (obszar odcinany)", "Rozdzielczość 300 dpi", "Obraz w trybie RGB, 72–96 ppi", "Pole bezpieczne dla tekstu"], kat: ["Do druku", "Do ekranu"], a: [0, 0, 1, 0] },
+              { el: ["Tryb kolorów CMYK", "Obrazy w RGB, np. na stronie WWW", "Prowadnice spadów i marginesów", "Mała rozdzielczość miniatur"], kat: ["Do druku", "Do ekranu"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Druk wymaga zapasu na przycięcie.", "300 dpi to standard druku.", "Ekran to RGB i niższa rozdzielczość."],
+            why: "Do druku przygotowujemy spady, pole bezpieczne i 300 dpi; do ekranu wystarcza RGB i mniejsza rozdzielczość." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza podstawy druku.",
+            q: "x",
+            wz: [
+              { q: "Po co robi się spad w projekcie do druku?", o: ["Żeby po przycięciu nie został biały pasek na brzegu", "Żeby plik był mniejszy", "Żeby tekst był większy", "Żeby zmienić kolory na czarno-białe"], a: 0 },
+              { q: "Jak nazywa się obszar projektu, który zostanie odcięty podczas cięcia?", o: ["Spad", "Warstwa", "Maska", "Węzeł"], a: 0 },
+              { q: "Dlaczego projekty do druku warto robić w grafice wektorowej?", o: ["Można je dowolnie skalować bez utraty ostrości", "Zajmują zawsze mniej miejsca niż zdjęcia", "Nie wymagają koloru", "Mają zawsze przezroczyste tło"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Cięcie nie jest idealnie dokładne.", "Spad wychodzi poza format końcowy.", "Wektor = ostre linie w każdym rozmiarze."],
+            why: "Spad chroni przed białymi paskami po cięciu, a wektory zachowują ostrość w druku." },
+          { typ: "luka", fab: "{szef} dyktuje instrukcję dla drukarni.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Tekst i ważne elementy trzymamy wewnątrz {0}, a tło wyprowadzamy aż do {1}.", luki: [["pola bezpiecznego", "spadu", "ramki"], ["spadu", "pola bezpiecznego", "środka strony"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Ważne rzeczy nie mogą być przy krawędzi.", "Tło ma sięgać poza format.", "Spad = zapas na cięcie."],
+            why: "Tekst zostaje w polu bezpiecznym, a tło sięga do spadu, żeby po cięciu nie było białych krawędzi." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe porady o druku.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Spad to zapas tła poza formatem po cięciu.", "Tekst najlepiej umieszczać dokładnie na krawędzi wizytówki.", "Pole bezpieczne chroni tekst przed odcięciem.", "Do druku przygotowujemy projekt w wysokiej rozdzielczości."], a: 1 },
+              { el: ["Prowadnice pomagają wyznaczyć spady.", "Wizytówki drukuje się zwykle w kolorach CMYK.", "Wektorowe logo drukuje się ostro w każdym rozmiarze.", "Spad można pominąć, bo drukarnia zawsze dorysuje tło."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Tekst przy krawędzi może zostać obcięty.", "Spad przygotowujesz Ty."],
+            why: "Tekst trzymamy w polu bezpiecznym, a spad musi przygotować autor projektu." }
         ],
         agent: [
           { typ: "para", fab: "{pomocnik} myli rozmiary w specyfikacji drukarni.",
@@ -737,7 +1413,48 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Spady to obszar, który zostanie odcięty.", "Ważne napisy najlepiej umieszczać na spadach.", "Rozmiar brutto jest większy niż netto.", "Druga strona wizytówki to osobny obszar roboczy."], a: 1,
             h: ["Co stanie się z napisem na spadzie?", "Drukarnia odetnie spad nożem.", "Napis by zniknął."],
-            why: "Na spadach nie umieszcza się ważnych treści, bo zostaną odcięte (właśnie tam {wrog} ukrył swój podpis)." }
+            why: "Na spadach nie umieszcza się ważnych treści, bo zostaną odcięte (właśnie tam {wrog} ukrył swój podpis)." },
+          { typ: "wpisz", ph: "liczba pikseli", q: "x", why: "x", fab: "{szef} liczy rozmiar pliku do druku wizytówki.",
+            gen: (r) => { const cal = [2, 3, 3.5, 4][r.int(0, 3)], dpi = [150, 300, 600][r.int(0, 2)]; return { q: `Wizytówka ma ${String(cal).replace('.', ',')} cala szerokości i będzie drukowana w rozdzielczości ${dpi} dpi. Ile pikseli szerokości powinien mieć obraz?`, ok: [String(cal * dpi)], why: `${String(cal).replace('.', ',')} cala × ${dpi} = ${cal * dpi} pikseli.` }; },
+            h: ["Pomnóż cale przez dpi.", "dpi mówi, ile punktów przypada na cal.", "Wynik to liczba pikseli."] },
+          { typ: "wpisz", ph: "liczba mm", q: "x", why: "x", fab: "{pomocnik} wylicza obszar roboczy wizytówki.",
+            gen: (r) => { const w = [85, 90, 95][r.int(0, 2)], h = [50, 55, 60][r.int(0, 2)], s = [2, 3, 5][r.int(0, 2)]; return { q: `Wizytówka ma ${w} × ${h} mm. Spad wynosi ${s} mm z każdej strony. Jaka jest WYSOKOŚĆ projektu ze spadami (brutto)?`, ok: [String(h + 2 * s)], why: `${h} + 2 × ${s} = ${h + 2 * s} mm.` }; },
+            h: ["Spad dodajemy u góry i u dołu.", "Wysokość + 2 × spad.", "Wynik podaj w milimetrach."] },
+          { typ: "kolej", fab: "{szef} chce, żebyś przygotował projekt do drukarni.",
+            q: "Ułóż kroki tworzenia wizytówki.",
+            wz: [
+              { el: ["Ustaw rozmiar strony i spady", "Zaprojektuj tło i logo", "Dodaj teksty w polu bezpiecznym", "Wyeksportuj plik do druku w wysokiej rozdzielczości"] },
+              { el: ["Wyznacz prowadnice spadów i marginesów", "Umieść logo i elementy graficzne", "Wpisz dane kontaktowe", "Sprawdź projekt i zapisz plik dla drukarni"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw ustalasz format.", "Teksty dodajesz po układzie graficznym.", "Eksport i kontrola na końcu."],
+            why: "Najpierw format i spady, potem układ, teksty w polu bezpiecznym, a na końcu eksport." },
+          { typ: "kat", fab: "{pomocnik} sprawdza, gdzie umieścić elementy wizytówki.",
+            q: "Gdzie powinien się znaleźć element?",
+            wz: [
+              { el: ["Imię, nazwisko i numer telefonu", "Kolorowe tło wizytówki", "Adres e-mail", "Obwódka dochodząca do krawędzi"], kat: ["Pole bezpieczne", "Aż do spadu"], a: [0, 1, 0, 1] },
+              { el: ["Logo z tekstem", "Zdjęcie tła na całą wizytówkę", "Adres strony WWW", "Pas koloru przy brzegu"], kat: ["Pole bezpieczne", "Aż do spadu"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Tekst nie może być obcięty.", "Tło ma sięgać spadu.", "Elementy przy krawędzi muszą ją przekraczać."],
+            why: "Tekst i dane kontaktowe – w polu bezpiecznym; tła i obwódki – aż do spadu." },
+          { typ: "wiele", fab: "{szef} sprawdza, co trzeba zrobić przed wysłaniem pliku do drukarni.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE elementy dobrze przygotowanego projektu do druku.", o: ["Spady na wszystkich krawędziach", "Teksty w polu bezpiecznym", "Wysoka rozdzielczość obrazów (ok. 300 dpi)", "Tekst dotykający krawędzi wizytówki", "Zdjęcia o rozdzielczości 72 ppi"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE błędy, które mogą zepsuć wydruk.", o: ["Brak spadu", "Tekst za blisko krawędzi", "Obrazy o zbyt małej rozdzielczości", "Wektorowe logo", "Prowadnice w projekcie"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Druk to wysoka rozdzielczość i zapas.", "Prowadnice to pomoc, nie błąd.", "Wektorowe logo jest dobre do druku."],
+            why: "Projekt do druku wymaga spadu, pola bezpiecznego i dobrej rozdzielczości obrazów." },
+          { typ: "luka", fab: "{pomocnik} dyktuje parametry eksportu.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Projekt przeznaczony do druku eksportujemy w rozdzielczości {0}, a do wyświetlania na ekranie wystarczy {1}.", luki: [["300 dpi", "72 dpi", "10 dpi"], ["72–96 ppi", "1200 dpi", "600 dpi"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Druk wymaga wysokiej gęstości.", "Ekran ma mniejsze wymagania.", "Standard druku to 300."],
+            why: "Do druku zwykle 300 dpi, do ekranu wystarcza 72–96 ppi." }
         ],
         elita: [
           { typ: "wpisz", fab: "Wizytówka ma 90 × 55 mm netto. Spad wynosi 3 mm z każdej strony.",
@@ -769,7 +1486,48 @@
             q: "Co stanie się po wydrukowaniu go na całej szerokości wizytówki w 300 DPI?",
             o: ["Będzie rozmyte, z widocznymi pikselami", "Będzie idealnie ostre", "Zamieni się w grafikę wektorową", "Nie wydrukuje się wcale"], a: 0,
             h: ["Do 90 mm w 300 DPI potrzeba ok. 1063 px.", "Plik ma tylko 100 px.", "Raster po powiększeniu traci jakość."],
-            why: "Raster powiększony ponad 10 razy będzie rozmyty i „kwadratowy”." }
+            why: "Raster powiększony ponad 10 razy będzie rozmyty i „kwadratowy”." },
+          { typ: "wpisz", ph: "liczba mm", q: "x", why: "x", fab: "{szef} chce znać wymiar po przycięciu na podstawie pliku z drukarni.",
+            gen: (r) => { const w = [85, 90, 95, 100][r.int(0, 3)], s = [2, 3, 5][r.int(0, 2)]; return { q: `Plik z drukarni ma szerokość ${w + 2 * s} mm i spad ${s} mm z każdej strony. Jaka będzie szerokość gotowej wizytówki po przycięciu?`, ok: [String(w)], why: `Odejmujemy spad z obu stron: ${w + 2 * s} − 2 × ${s} = ${w} mm.` }; },
+            h: ["Spad odcina się z obu stron.", "Odejmij spad dwa razy.", "Wynik to szerokość netto."] },
+          { typ: "wpisz", ph: "liczba pikseli", q: "x", why: "x", fab: "{pomocnik} sprawdza rozmiar obrazu do drukarni.",
+            gen: (r) => { const cal = [3, 4, 5, 6][r.int(0, 3)], mm = (Math.round(cal * 254) / 10).toString().replace('.', ','); return { q: `Szerokość obrazu na wydruku to ${mm} mm. Ile pikseli szerokości potrzeba przy 300 dpi? (1 cal = 25,4 mm)`, ok: [String(cal * 300)], why: `${mm} mm : 25,4 = ${cal} cale, a ${cal} × 300 = ${cal * 300} px.` }; },
+            h: ["1 cal to 25,4 mm.", "Najpierw zamień milimetry na cale.", "Potem pomnóż przez 300 dpi."] },
+          { typ: "wiele", fab: "{szef} omawia usterki przysłanych plików.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE przyczyny, przez które wizytówka może wyglądać źle po wydruku.", o: ["Brak spadu – po cięciu zostaje biały pasek", "Tekst za blisko krawędzi – został obcięty", "Zdjęcie o zbyt małej rozdzielczości – jest rozmazane", "Użycie wektorowego logo", "Zapisanie projektu w pliku z rozszerzeniem .svg"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE korzyści z użycia grafiki wektorowej w druku.", o: ["Ostre krawędzie przy dowolnym powiększeniu", "Łatwa zmiana rozmiaru projektu", "Mały rozmiar pliku prostych projektów", "Doskonałe odwzorowanie każdej fotografii", "Brak potrzeby ustawiania spadów"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Biały pasek = brak spadu.", "Obcięty tekst = zbyt blisko krawędzi.", "Wektor nie zastępuje spadu."],
+            why: "Wydruk psują brak spadu, tekst przy krawędzi i niska rozdzielczość; wektory zapewniają ostrość." },
+          { typ: "wybor", fab: "{pomocnik} analizuje błędy klientów drukarni.",
+            q: "x",
+            wz: [
+              { q: "Klient dostał wizytówki z białym paskiem przy brzegu. Co najpewniej zrobił źle?", o: ["Nie zrobił spadu", "Użył zbyt dużego pola bezpiecznego", "Zapisał plik w SVG", "Użył zbyt małej czcionki"], a: 0 },
+              { q: "Numer telefonu został odcięty. Co było przyczyną?", o: ["Był poza polem bezpiecznym, zbyt blisko krawędzi", "Był napisany czcionką bezszeryfową", "Plik miał zbyt wysoką rozdzielczość", "Użyto trybu CMYK"], a: 0 },
+              { q: "Logo na wizytówce jest rozmazane po wydruku. Co mogło być przyczyną?", o: ["Użyto małego obrazu rastrowego zamiast wektorowego logo", "Użyto wektorowego logo", "Dodano spady", "Włączono prowadnice"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Biały pasek → spad.", "Obcięty tekst → pole bezpieczne.", "Rozmycie → mała rozdzielczość."],
+            why: "Brak spadu daje biały pasek, tekst przy krawędzi bywa obcięty, a mały raster – rozmycie." },
+          { typ: "blad", fab: "{wrog} podrzucił zestaw fałszywych porad.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Spad dodaje się ze wszystkich stron projektu.", "Do druku wystarczy obraz w rozdzielczości 72 ppi, bo i tak „widać go na ekranie”.", "Teksty projektuje się w polu bezpiecznym.", "Do druku wystarcza zwykle 300 dpi."], a: 1 },
+              { el: ["Szerokość netto to szerokość brutto minus dwa spady.", "Wektorowe logo drukuje się ostro.", "Prowadnice pomagają zaznaczyć spady.", "Spad zmniejsza gotową wizytówkę o swoją szerokość z każdej strony."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Druk wymaga dużo większej rozdzielczości niż ekran.", "Spad jest po obcięciu usunięty, gotowy format zostaje."],
+            why: "Do druku potrzeba ok. 300 dpi. Spad jest odcinany, a gotowa wizytówka ma wymiar netto." },
+          { typ: "luka", fab: "{szef} dyktuje podsumowanie wymagań drukarni.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Wymiar po przycięciu nazywamy formatem {0}, a wymiar ze spadami – {1}.", luki: [["netto", "brutto", "roboczym"], ["brutto", "netto", "końcowym"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Netto = bez dodatków.", "Brutto = z dodatkiem.", "Spad to dodatek."],
+            why: "Format netto to wymiar po przycięciu, a brutto – wymiar ze spadami." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: drukarnia tnie arkusz A4 (210 × 297 mm) na wizytówki 90 × 55 mm, bez spadów, w pionowych kolumnach.",
@@ -778,7 +1536,7 @@
     },
 
     {
-      id: "r2-m7", r: 2, typ: "misja", teczka: "graf-i1", lekcja: "Grafiki informacyjne (1/2) · porządkowanie, piktogramy, rodzaje", tytul: { det: "Kłamliwe wykresy" },
+      id: "r2-m7", r: 2, typ: "misja", losuj: 6, teczka: "graf-i1", lekcja: "Grafiki informacyjne (1/2) · porządkowanie, piktogramy, rodzaje", tytul: { det: "Kłamliwe wykresy" },
       lekcje: [["k28", "5.1 Sposoby przekazywania informacji i ich porządkowanie"], ["k29", "5.2 Piktogramy i 5.3 Przykłady infografik"]],
       wstep: W([
         ["n", "Poprzednio: na spadzie fałszywej wizytówki ukryto napis „B0 – egzemplarz zerowy”."],
@@ -822,7 +1580,46 @@
             q: "Kto zaprojektował słynne piktogramy dyscyplin sportowych na igrzyska w Monachium w 1972 r.?",
             o: ["Otto Aicher", "Henry Beck", "Otto Neurath", "Steve Wilhite"], a: 0,
             h: ["To niemiecki projektant.", "Beck projektował schemat metra.", "Otto A…"],
-            why: "Piktogramy olimpijskie na Monachium 1972 opracował Otto Aicher." }
+            why: "Piktogramy olimpijskie na Monachium 1972 opracował Otto Aicher." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} dobiera symbole do statystyk.",
+            gen: (r) => { const k = [5, 10, 20, 50][r.int(0, 3)], n = r.int(3, 9); return { q: `W infografice w stylu Isotype jeden symbol oznacza ${k} osób. Narysowano ${n} symboli. Ile osób przedstawia infografika?`, ok: [String(k * n)], why: `${n} × ${k} = ${k * n} osób.` }; },
+            h: ["Pomnóż liczbę symboli przez wartość jednego.", "Jeden symbol = podana liczba osób.", "Wynik to liczba osób."] },
+          { typ: "kat", fab: "{szef} układa dane do infografiki.",
+            q: "Jaki sposób porządkowania pasuje do danych?",
+            wz: [
+              { el: ["Lista uczniów od A do Z", "Oś historii komputerów", "Mapa linii metra", "Spis haseł w słowniku"], kat: ["Alfabet", "Czas", "Lokalizacja"], a: [0, 1, 2, 0] },
+              { el: ["Kalendarz wydarzeń", "Plan pięter szkoły", "Indeks nazwisk w książce", "Chronologia wynalazków"], kat: ["Alfabet", "Czas", "Lokalizacja"], a: [1, 2, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Alfabet – kolejność liter.", "Czas – chronologia.", "Lokalizacja – położenie w przestrzeni."],
+            why: "Informacje można porządkować alfabetycznie, według czasu, lokalizacji, kategorii lub hierarchii." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza pojęcia z infografiki.",
+            q: "x",
+            wz: [
+              { q: "Jak inaczej nazywamy grafikę informacyjną?", o: ["Infografiką", "Fotomontażem", "Wektoryzacją", "Kadrowaniem"], a: 0 },
+              { q: "Co ma niski współczynnik kłamstwa?", o: ["Wykres uczciwie przedstawiający dane", "Wykres z uciętą osią, powiększający różnice", "Wykres z efektem 3D, zniekształcającym proporcje", "Wykres bez opisów"], a: 0 },
+              { q: "Dlaczego warto unikać wykresów kołowych przy porównywaniu wielu wartości?", o: ["Trudno porównać wielkości wycinków", "Nie da się ich narysować", "Zawsze kłamią", "Mają zbyt mało kolorów"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Infografika = informacja + grafika.", "Uczciwy wykres nie zniekształca danych.", "Kąty trudniej porównać niż długości."],
+            why: "Infografika łączy dane z grafiką, a uczciwy wykres nie zniekształca proporcji." },
+          { typ: "luka", fab: "{szef} dyktuje cechy piktogramu.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Dobry piktogram jest {0} i zrozumiały bez {1}.", luki: [["prosty", "zawiły", "pełen tekstu"], ["opisu słownego", "koloru", "kontrastu"]], a: [0, 0] },
+              { tx: "Piktogram to uproszczony {0} przekazujący informację bez {1}.", luki: [["znak graficzny", "wykres", "tekst"], ["słów", "kształtu", "sensu"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Prostota i zrozumiałość to podstawa.", "Piktogram zastępuje słowa.", "Nie powinien potrzebować objaśnień."],
+            why: "Piktogram to prosty znak graficzny, zrozumiały bez opisu słownego." },
+          { typ: "blad", fab: "{wrog} podrzucił fałszywe fakty o infografikach.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Infografika przedstawia informacje w formie wizualnej.", "Infografika zawsze musi zawierać zdjęcia.", "Piktogram to uproszczony znak graficzny.", "Dane można porządkować według czasu."], a: 1 },
+              { el: ["Mapa metra to przykład porządkowania według lokalizacji.", "Oś czasu porządkuje dane chronologicznie.", "Piktogramy pomagają przekazać informację bez słów.", "Infografika nie może zawierać liczb ani tekstu."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Infografika łączy tekst, dane i obrazy.", "Zdjęcia nie są obowiązkowe."],
+            why: "Infografika może łączyć liczby, tekst i grafikę – zdjęcia nie są obowiązkowe." }
         ],
         agent: [
           { typ: "para", fab: "Dane o sprawach agencji można pokazać na różne sposoby. Dopasuj porządek do celu.",
@@ -855,7 +1652,52 @@
             q: "Dlaczego tło znaku ostrzegawczego jest żółte?",
             o: ["Bo żółty łatwo dostrzec z dużej odległości", "Bo żółty oznacza zakaz", "Bo żółta farba jest najtańsza", "Bo tak wygląda flaga"], a: 0,
             h: ["Kierowca musi zobaczyć znak z daleka.", "Czarny jest najbardziej kontrastowy do żółtego.", "Widoczność."],
-            why: "Żółty jest dobrze widoczny z daleka, czarny daje kontrast, a czerwona ramka podkreśla ważność." }
+            why: "Żółty jest dobrze widoczny z daleka, czarny daje kontrast, a czerwona ramka podkreśla ważność." },
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} przelicza dane na procenty.",
+            gen: (r) => { const c = [20, 25, 40, 50][r.int(0, 3)], p = r.int(1, c - 1), pr = Math.round(p / c * 100); return { q: `W grupie ${c} osób ${p} lubi grafikę wektorową. Jaki to procent grupy? (zaokrąglij do całości, wpisz samą liczbę)`, ok: [String(pr), pr + '%'], why: `${p} : ${c} = ${p / c}, czyli ok. ${pr}%.` }; },
+            h: ["Podziel liczbę osób przez liczebność grupy.", "Wynik pomnóż przez 100.", "Zaokrąglij do całości."] },
+          { typ: "kat", fab: "{pomocnik} dobiera rodzaj wykresu do danych.",
+            q: "Jaki wykres najlepiej pokaże dane?",
+            wz: [
+              { el: ["Zmiana temperatury w ciągu doby", "Porównanie wyników klas", "Udział wydatków w budżecie", "Wzrost liczby użytkowników przez 5 lat"], kat: ["Liniowy", "Słupkowy", "Kołowy"], a: [0, 1, 2, 0] },
+              { el: ["Zmiany cen w kolejnych miesiącach", "Liczba uczniów w różnych klasach", "Jaką część całości zajmuje każdy dział", "Zmiana oceny średniej w czasie"], kat: ["Liniowy", "Słupkowy", "Kołowy"], a: [0, 1, 2, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Zmiana w czasie → linia.", "Porównanie wartości → słupki.", "Udział w całości → koło."],
+            why: "Wykres liniowy pokazuje zmiany w czasie, słupkowy – porównania, kołowy – udział w całości." },
+          { typ: "wiele", fab: "{szef} szuka manipulacji na wykresach.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE zabiegi, które mogą zafałszować odbiór wykresu.", o: ["Ucięta oś (nie od zera) przy słupkach", "Nieuczciwie zmieniona skala osi", "Efekt 3D zniekształcający proporcje", "Opis osi i jednostek", "Podanie źródła danych"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE cechy uczciwego wykresu.", o: ["Opisane osie i jednostki", "Podane źródło danych", "Skala pokazująca rzeczywiste proporcje", "Powiększone słupki dla ważniejszych wartości", "Brak legendy, bo „wszystko jest jasne”"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Zniekształcona skala = manipulacja.", "Źródło i opisy są podstawą.", "Uczciwy wykres nie powiększa niczego na siłę."],
+            why: "Uczciwy wykres ma opisane osie, podane źródło i nieskrzywioną skalę." },
+          { typ: "kolej", fab: "{pomocnik} układa przepis na infografikę.",
+            q: "Ułóż kroki tworzenia prostej infografiki.",
+            wz: [
+              { el: ["Zbierz i sprawdź dane", "Wybierz sposób porządkowania informacji", "Zaprojektuj układ i dobierz symbole", "Sprawdź czytelność z kimś z grupy docelowej"] }
+            ],
+            el: ["a", "b"],
+            h: ["Najpierw dane.", "Potem układ, potem szczegóły.", "Test na końcu."],
+            why: "Zbierz dane, wybierz porządek, zaprojektuj układ i przetestuj czytelność." },
+          { typ: "luka", fab: "{szef} dopracowuje raport o schemacie metra.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Henry Beck uprościł schemat londyńskiego metra, pokazując {0} stacji zamiast ich dokładnej {1}.", luki: [["kolejność", "wysokość", "cenę"], ["lokalizacji geograficznej", "nazwy", "kolorystyki"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Pasażera interesuje, gdzie wysiąść.", "Uproszczenie ułatwia czytanie.", "Schemat nie jest mapą."],
+            why: "Schemat Becka pokazuje kolejność stacji i przesiadki, a nie dokładne położenie." },
+          { typ: "blad", fab: "{wrog} wprowadza w błąd w notatce o infografikach.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Wykres liniowy dobrze pokazuje zmiany w czasie.", "Wykres kołowy najlepiej nadaje się do porównywania wielu bardzo zbliżonych wartości.", "Wykres słupkowy dobrze porównuje wartości.", "Wykres kołowy pokazuje udział części w całości."], a: 1 },
+              { el: ["Piktogramy powinny być proste i czytelne.", "Źródło danych warto podać na infografice.", "Różne kolory pomagają odróżnić kategorie.", "Im więcej szczegółów w infografice, tym lepiej, bo zawsze zwiększa to czytelność."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Zbyt dużo szczegółów męczy odbiorcę.", "Koło utrudnia porównania."],
+            why: "Wykres kołowy utrudnia porównywanie zbliżonych wartości, a nadmiar szczegółów zmniejsza czytelność." }
         ],
         elita: [
           { typ: "wybor", fab: "W archiwum jest diagram, który kiedyś uratował życie wielu ludziom.",
@@ -888,7 +1730,54 @@
             q: "Zaznacz WSZYSTKIE przykłady grafiki narracyjnej.",
             o: ["Oś czasu", "Harmonogram", "Schemat organizacyjny", "Mapa myśli", "Kartogram", "Wykres liczbowy"], a: [0, 1, 2, 3],
             h: ["Narracyjna opisuje procesy i struktury.", "Kartogram i wykres liczbowy to wizualizacja danych.", "Cztery odpowiedzi są poprawne."],
-            why: "Grafiki narracyjne: procesy, osie czasu, harmonogramy, schematy organizacyjne, mapy myśli." }
+            why: "Grafiki narracyjne: procesy, osie czasu, harmonogramy, schematy organizacyjne, mapy myśli." },
+          { typ: "wpisz", ph: "liczba %", q: "x", why: "x", fab: "{szef} sprawdza, jak ucięta oś zniekształca wykres.",
+            gen: (r) => { const a = r.int(2, 6) * 10, d = r.int(1, 4) * 10, b = a + d; return { q: `W danych druga wartość wynosi ${b}, a pierwsza ${a}. O ile procent druga wartość jest większa od pierwszej? (zaokrąglij do całości; wpisz samą liczbę) Na wykresie z osią ucinaną przy ${a - 5} różnica wyglądałaby na dużo większą.`, ok: [String(Math.round(d / a * 100)), Math.round(d / a * 100) + '%'], why: `(${b} − ${a}) : ${a} ≈ ${Math.round(d / a * 100)}%. Ucięcie osi sprawia, że na wykresie różnica wydaje się o wiele większa niż w danych.` }; },
+            h: ["Policz różnicę wartości.", "Podziel ją przez pierwszą wartość.", "Pomnóż przez 100."] },
+          { typ: "blad", fab: "{wrog} przygotował wykres z pułapkami. Znajdź kłamstwo.",
+            q: "Kliknij opis, który wskazuje na MANIPULACJĘ wykresem.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Oś zaczyna się od zera, wartości są podpisane.", "Oś pionowa zaczyna się od 98, więc różnica 99 vs 100 wygląda na ogromną.", "Podano źródło danych i datę.", "Skala jest równa na całej osi."], a: 1 },
+              { el: ["Legenda wyjaśnia kolory.", "Wszystkie słupki mają taką samą szerokość.", "Osie mają opisy i jednostki.", "Jeden słupek narysowano w efekcie 3D, przez co wygląda na większy."], a: 3 }
+            ],
+            h: ["Trzy opisy świadczą o uczciwości.", "Ucięta oś powiększa różnice.", "3D zniekształca proporcje."],
+            why: "Ucięta oś i efekty 3D to klasyczne manipulacje – wykres powinien wiernie oddawać proporcje." },
+          { typ: "kat", fab: "{szef} sprawdza kompozycję infografik.",
+            q: "Do jakiego sposobu porządkowania pasuje przykład?",
+            wz: [
+              { el: ["Oś historii wynalazków", "Schemat budowy komputera: układ i podzespoły", "Mapa Polski z miastami", "Podział gier na gatunki"], kat: ["Czas", "Kategoria", "Hierarchia", "Lokalizacja"], a: [0, 2, 3, 1] },
+              { el: ["Kalendarz projektu", "Struktura organizacji: dyrektor, kierownicy, pracownicy", "Plan pomieszczeń szkoły", "Podział zwierząt na gromady"], kat: ["Czas", "Kategoria", "Hierarchia", "Lokalizacja"], a: [0, 2, 3, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Czas – chronologia.", "Hierarchia – poziomy ważności.", "Lokalizacja – położenie w przestrzeni."],
+            why: "Dane porządkujemy według czasu, kategorii, hierarchii lub lokalizacji – zależnie od tego, co chcemy pokazać." },
+          { typ: "wiele", fab: "{pomocnik} ocenia jakość infografiki.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE przykłady grafiki narracyjnej.", o: ["Komiks informacyjny", "Plakat opowiadający historię w kilku scenach", "Ilustrowana instrukcja z kolejnością kroków", "Samo zdjęcie bez żadnego opisu", "Wykres bez tytułu i legendy"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE cechy dobrej infografiki.", o: ["Jeden wyraźny temat", "Czytelna hierarchia informacji", "Spójne kolory i symbole", "Tekst bardzo drobną czcionką", "Wiele niepowiązanych tematów na jednej planszy"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Narracja = opowiadanie obrazem.", "Dobra infografika jest prosta i uporządkowana.", "Nadmiar tematów męczy odbiorcę."],
+            why: "Dobra infografika ma jeden temat, hierarchię informacji i spójną szatę graficzną." },
+          { typ: "wybor", fab: "{szef} wybiera formę przekazu.",
+            q: "x",
+            wz: [
+              { q: "Chcesz pokazać zmiany liczby użytkowników przez 10 lat. Co wybierzesz?", o: ["Wykres liniowy", "Wykres kołowy", "Zdjęcie", "Mapę"], a: 0 },
+              { q: "Chcesz pokazać, jaka część budżetu idzie na każdy cel. Co wybierzesz?", o: ["Wykres kołowy lub słupki skumulowane", "Oś czasu", "Piktogram", "Mapę"], a: 0 },
+              { q: "Chcesz pokazać położenie placówek agencji w kraju. Co wybierzesz?", o: ["Mapę", "Wykres liniowy", "Wykres kołowy", "Tabelę z samymi liczbami"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Dobierz formę do rodzaju danych.", "Czas – linia, udział – koło.", "Położenie – mapa."],
+            why: "Rodzaj danych decyduje o formie: czas – wykres liniowy, udział – kołowy, położenie – mapa." },
+          { typ: "luka", fab: "{pomocnik} dyktuje wnioski o uczciwości wykresów.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Wykres jest uczciwy, jeśli {0} pokazuje rzeczywiste dane i ma {1}.", luki: [["skala", "kolor tła", "czcionka"], ["opisane osie i źródło", "efekt 3D", "ozdobny napis"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Rzetelność zaczyna się od skali.", "Opisy i źródło budują wiarygodność.", "Ozdoby nie są ważne."],
+            why: "Uczciwy wykres ma wiarygodną skalę, opisane osie i podane źródło." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: schemat metra Becka ma trasy przecinające się tylko pod dwoma kątami. Jeden to 90°.",
@@ -897,7 +1786,7 @@
     },
 
     {
-      id: "r2-m8", r: 2, typ: "misja", teczka: "graf-i2", lekcja: "Grafiki informacyjne (2/2) · poprawna infografika", tytul: { det: "Uczciwa infografika" },
+      id: "r2-m8", r: 2, typ: "misja", losuj: 6, teczka: "graf-i2", lekcja: "Grafiki informacyjne (2/2) · poprawna infografika", tytul: { det: "Uczciwa infografika" },
       lekcje: [["k30", "5.4 Jak stworzyć poprawną infografikę?"], ["k31", "5.5 Tworzymy własną infografikę"], ["k32", "Zadania z tematu 5 i Z informatyką w przyszłość"]],
       wstep: W([
         ["n", "Poprzednio: kłamliwy wykres {wrog} został zdemaskowany. Agencja rozwiązała 9 z 10 spraw."],
@@ -943,7 +1832,52 @@
             q: "Co robimy z informacją, której nie potwierdzają rzetelne źródła?",
             o: ["Rezygnujemy z niej", "Dopisujemy ją mimo to", "Zmieniamy ją na bardziej prawdopodobną", "Piszemy ją małą czcionką"], a: 0,
             h: ["Nie możemy postępować jak {wrog}.", "Nie wolno wprowadzać odbiorców w błąd.", "Rezygnujemy."],
-            why: "Jeśli informacji nie da się potwierdzić w rzetelnych źródłach, lepiej z niej zrezygnować." }
+            why: "Jeśli informacji nie da się potwierdzić w rzetelnych źródłach, lepiej z niej zrezygnować." },
+          { typ: "wybor", fab: "{pomocnik} sprawdza podstawy dobrej infografiki.",
+            q: "x",
+            wz: [
+              { q: "Ile problemów powinna przedstawiać poprawna infografika?", o: ["Jeden", "Zawsze pięć", "Tyle, ile się zmieści", "Żadnego"], a: 0 },
+              { q: "Co oznacza „światło” w projektowaniu graficznym?", o: ["Puste miejsce, które daje oddech elementom", "Jasny kolor tła", "Lampę na planszy", "Najjaśniejszy element obrazu"], a: 0 },
+              { q: "Co robimy z informacją, której nie potwierdzają rzetelne źródła?", o: ["Nie umieszczamy jej w infografice", "Dodajemy dla ciekawości", "Zapisujemy małą czcionką", "Zmieniamy kolor"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Skup się na jednym temacie.", "Puste miejsca pomagają czytać.", "Źródła = wiarygodność."],
+            why: "Infografika dotyczy jednego problemu, ma „światło” i opiera się na rzetelnych źródłach." },
+          { typ: "kat", fab: "{szef} sprawdza, czym można akcentować informacje.",
+            q: "Czy to sposób akcentowania, czy błąd?",
+            wz: [
+              { el: ["Pogrubienie najważniejszego słowa", "Dziesięć różnych krojów pisma na jednej planszy", "Wyróżnienie jednego wykresu kolorem", "Jasnożółty tekst na białym tle"], kat: ["Akcentuje informację", "Utrudnia czytanie"], a: [0, 1, 0, 1] },
+              { el: ["Powiększenie ważnej liczby", "Za dużo kolorów bez ładu", "Ramka wokół najważniejszej uwagi", "Mała, ledwo widoczna czcionka"], kat: ["Akcentuje informację", "Utrudnia czytanie"], a: [0, 1, 0, 1] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Akcent kieruje wzrok.", "Zbyt wiele efektów męczy.", "Kontrast musi być wystarczający."],
+            why: "Akcentujemy pogrubieniem, rozmiarem, kolorem lub ramką, a unikamy nadmiaru efektów i słabego kontrastu." },
+          { typ: "para", fab: "{pomocnik} układa ściągę o kolorach.",
+            q: "Połącz funkcję koloru z opisem.",
+            wz: [
+              { l: ["Akcent", "Porównanie", "Skojarzenie", "Estetyka"], r: ["Zwraca uwagę na ważną informację", "Pozwala odróżnić kategorie lub wartości", "Podpowiada temat, np. niebieski – woda", "Tworzy spójny wygląd infografiki"] },
+              { l: ["Czerwień", "Zieleń", "Niebieski", "Szarość"], r: ["Często ostrzega lub zwraca uwagę", "Kojarzy się z naturą i ekologią", "Kojarzy się z wodą i spokojem", "Zwykle jest kolorem tła lub dodatków"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Kolor ma znaczenie.", "Akcent wyróżnia.", "Skojarzenia zależą od kultury."],
+            why: "Kolor może akcentować, porównywać, kojarzyć i dbać o estetykę." },
+          { typ: "luka", fab: "{szef} dyktuje kierunek czytania infografiki.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "W naszej kulturze infografikę czytamy zwykle od {0} do {1}.", luki: [["lewej", "prawej", "dołu"], ["prawej", "lewej", "góry"]], a: [0, 0] },
+              { tx: "Czytamy od {0} do {1} i z {2} na dół.", luki: [["lewej", "prawej", "dołu"], ["prawej", "lewej", "środka"], ["góry", "dołu", "tyłu"]], a: [0, 0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Tak jak czytamy książkę.", "Od lewej do prawej, od góry do dołu.", "Układ powinien to wspierać."],
+            why: "Infografikę czytamy od lewej do prawej i z góry na dół, dlatego tak układamy elementy." },
+          { typ: "blad", fab: "{wrog} podrzucił złe porady o projektowaniu infografiki.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Infografika powinna dotyczyć jednego tematu.", "Im więcej elementów upchniesz na planszy, tym lepsza infografika.", "Źródła informacji warto podać.", "Odstępy między elementami poprawiają czytelność."], a: 1 },
+              { el: ["Kolory powinny być spójne.", "Tekst musi mieć dobry kontrast z tłem.", "Najważniejsze informacje powinny się wyróżniać.", "Dobra infografika nie potrzebuje żadnej hierarchii informacji."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Zbyt wiele elementów męczy.", "Hierarchia ułatwia czytanie."],
+            why: "Dobra infografika jest uporządkowana, ma hierarchię informacji i nie jest przeładowana." }
         ],
         agent: [
           { typ: "kolej", fab: "Zespół robi infografikę krok po kroku.",
@@ -975,7 +1909,52 @@
             q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
             el: ["Tekst i obraz na infografice powinny się uzupełniać.", "Infografika zawsze musi być efektowna, nawet kosztem czytelności.", "Kolory mają symbolikę związaną z kulturą.", "Legenda wyjaśnia znaczenie kolorów i piktogramów."], a: 1,
             h: ["Co jest ważniejsze: efekt czy przekaz?", "Schematy organizacyjne nie są efektowne, ale działają.", "Fałszywe jest zdanie o efektowności."],
-            why: "Ważniejsze jest skuteczne przekazanie informacji niż atrakcyjność wizualna." }
+            why: "Ważniejsze jest skuteczne przekazanie informacji niż atrakcyjność wizualna." },
+          { typ: "wpisz", ph: "liczba px", q: "x", why: "x", fab: "{szef} planuje układ infografiki w kolumnach.",
+            gen: (r) => { const c = [300, 320, 340, 360, 380, 400][r.int(0, 5)], g = [20, 30, 40][r.int(0, 2)]; return { q: `Plansza ma szerokość ${3 * c + 2 * g} px. Dzielisz ją na 3 równe kolumny, między którymi są 2 odstępy po ${g} px (bez marginesów zewnętrznych). Jaka jest szerokość jednej kolumny?`, ok: [String(c)], why: `(${3 * c + 2 * g} − 2 × ${g}) : 3 = ${c} px.` }; },
+            h: ["Najpierw odejmij szerokość odstępów.", "Dwa odstępy po tyle samo.", "Resztę podziel przez trzy."] },
+          { typ: "kat", fab: "{pomocnik} dobiera funkcję koloru.",
+            q: "Jaką funkcję pełni kolor?",
+            wz: [
+              { el: ["Jedna liczba w czerwonej ramce, reszta szara", "Każdy kraj ma inny kolor słupka", "Niebieski dla infografiki o wodzie", "Pogrubiona, jaskrawa tabliczka z ostrzeżeniem"], kat: ["Akcent", "Porównanie", "Skojarzenie"], a: [0, 1, 2, 0] },
+              { el: ["Najważniejsze zdanie na pomarańczowym tle", "Różne kolory dla różnych kategorii", "Zielony kolor w infografice o ekologii", "Wyróżniony jeden punkt na wykresie"], kat: ["Akcent", "Porównanie", "Skojarzenie"], a: [0, 1, 2, 0] }
+            ],
+            el: ["a"], kat: ["a"], a: [0],
+            h: ["Akcent wyróżnia jeden element.", "Porównanie odróżnia kategorie.", "Skojarzenie nawiązuje do tematu."],
+            why: "Kolor może akcentować ważne treści, odróżniać kategorie i kojarzyć się z tematem." },
+          { typ: "wiele", fab: "{szef} omawia typowe błędy w infografikach.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE typowe błędy w infografice.", o: ["Zbyt dużo tekstu i brak miejsca", "Zbyt wiele kolorów bez ładu", "Brak źródła danych", "Spójne kolory i czcionki", "Czytelna hierarchia informacji"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE cechy poprawnej infografiki.", o: ["Jeden wyraźny temat", "Czytelna hierarchia informacji", "Wiarygodne źródła", "Tekst na pstrokatym tle", "Wiele niepowiązanych wątków"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Błędy to chaos i brak źródeł.", "Spójność i hierarchia to zalety.", "Jedno przesłanie na planszę."],
+            why: "Poprawna infografika jest uporządkowana, ma jeden temat i wiarygodne źródła." },
+          { typ: "kolej", fab: "{pomocnik} układa kroki powstawania infografiki.",
+            q: "Ułóż kroki tworzenia infografiki.",
+            wz: [
+              { el: ["Wybierz temat i zbierz rzetelne informacje", "Zaprojektuj szkic układu na papierze", "Wykonaj projekt w programie graficznym", "Pokaż projekt osobie z grupy docelowej i popraw"] }
+            ],
+            el: ["a", "b"],
+            h: ["Zawsze zaczynaj od tematu.", "Szkic przed programem.", "Opinia odbiorcy na końcu."],
+            why: "Temat i źródła → szkic → projekt w programie → test z odbiorcą." },
+          { typ: "luka", fab: "{szef} dopracowuje wnioski.",
+            q: "Uzupełnij zdanie.",
+            wz: [
+              { tx: "Infografikę warto pokazać osobie z {0}, aby sprawdzić, czy {1} jest zrozumiały.", luki: [["grupy docelowej", "innej klasy", "innej szkoły"], ["przekaz", "format pliku", "rozmiar pliku"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Odbiorca ma ją zrozumieć.", "Test pokaże błędy.", "Dla kogo tworzysz?"],
+            why: "Test z przedstawicielem grupy docelowej sprawdza, czy przekaz infografiki jest zrozumiały." },
+          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe wskazówki o kolorze.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Kolor może akcentować ważną informację.", "Kolor nigdy nie niesie żadnego znaczenia.", "Kolory powinny być spójne w całej infografice.", "Tekst musi mieć dobry kontrast z tłem."], a: 1 },
+              { el: ["Kolor może pomagać porównywać kategorie.", "Znaczenie kolorów zależy od kultury.", "Zbyt wiele kolorów może rozpraszać.", "Czerń w każdej kulturze oznacza dokładnie to samo."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Kolory mają znaczenie, zależne od kultury.", "Czerń w Europie i Azji bywa różnie odbierana."],
+            why: "Kolory mają znaczenie, ale zależy ono od kultury – dlatego warto je wybierać świadomie." }
         ],
         elita: [
           { typ: "para", fab: "Każdy scenariusz z „Z informatyką w przyszłość” wymaga innej techniki.",
@@ -1008,7 +1987,54 @@
             q: "Kto należy do najważniejszych twórców infografik, m.in. dla National Geographic?",
             o: ["Fernando Baptista", "Otto Aicher", "Henry Beck", "David Holz"], a: 0,
             h: ["Aicher tworzył piktogramy olimpijskie.", "Holz założył Midjourney.", "Fernando…"],
-            why: "Fernando Baptista tworzy infografiki m.in. dla National Geographic." }
+            why: "Fernando Baptista tworzy infografiki m.in. dla National Geographic." },
+          { typ: "wpisz", ph: "liczba px", q: "x", why: "x", fab: "{szef} liczy proporcje w układzie infografiki.",
+            gen: (r) => { const w = [900, 1000, 1200][r.int(0, 2)], p = [20, 25, 30][r.int(0, 2)]; const m = Math.round(w * p / 100); return { q: `Plansza ma szerokość ${w} px. Marginesy z lewej i prawej strony mają po ${p}% szerokości. Ile pikseli szerokości zostaje na treść?`, ok: [String(w - 2 * m)], why: `Marginesy: 2 × ${p}% = ${2 * p}% szerokości, czyli ${2 * m} px. Na treść zostaje ${w} − ${2 * m} = ${w - 2 * m} px.` }; },
+            h: ["Policz szerokość jednego marginesu w pikselach.", "Odejmij dwa marginesy.", "Zostaje szerokość treści."] },
+          { typ: "para", fab: "{pomocnik} dopasowuje technikę do zadania.",
+            q: "Połącz zadanie z najlepszą techniką.",
+            wz: [
+              { l: ["Zwrócić uwagę na jedną liczbę", "Pokazać kolejne etapy procesu", "Odróżnić kategorie na wykresie", "Dać odbiorcy chwilę oddechu"], r: ["Wyróżnić ją kolorem i rozmiarem", "Użyć strzałek i numeracji", "Użyć różnych kolorów lub wzorów", "Zostawić puste miejsce („światło”)"] },
+              { l: ["Pokazać proces krok po kroku", "Wyróżnić najważniejsze zdanie", "Porównać wartości", "Pokazać zmianę w czasie"], r: ["Schemat z numerowanymi krokami", "Pogrubienie lub ramka", "Wykres słupkowy", "Wykres liniowy lub oś czasu"] }
+            ],
+            l: ["a"], r: ["a"],
+            h: ["Dobierz technikę do celu.", "Proces – strzałki i kroki.", "Akcent – wyróżnienie."],
+            why: "Akcent wyróżniamy kolorem i rozmiarem, procesy pokazujemy krokami, kategorie – kolorami, a „światło” poprawia czytelność." },
+          { typ: "wiele", fab: "{szef} ocenia infografikę o recyklingu.",
+            q: "x",
+            wz: [
+              { q: "Zaznacz WSZYSTKIE dobre techniki w infografice.", o: ["Jeden temat na planszy", "Strzałki pokazujące kolejność kroków", "Kolory spójne z tematem (np. zieleń i niebieski)", "Tekst w bardzo małej czcionce", "Chaotyczne rozmieszczenie elementów"], a: [0, 1, 2] },
+              { q: "Zaznacz WSZYSTKIE sposoby, które pomagają ocenić rzetelność infografiki.", o: ["Sprawdzenie źródła danych", "Porównanie danych z innym wiarygodnym źródłem", "Sprawdzenie daty i autora", "Policzenie polubień pod infografiką", "Ocenienie wyglądu"], a: [0, 1, 2] }
+            ],
+            o: ["a", "b"], a: [0],
+            h: ["Technika ma wspierać przekaz.", "Rzetelność = źródło, autor, data.", "Polubienia nic nie dowodzą."],
+            why: "Dobra infografika ma jeden temat i spójną szatę; jej rzetelność sprawdzamy w źródłach, a nie po popularności." },
+          { typ: "wybor", fab: "{pomocnik} ocenia, co robić w trudnych przypadkach.",
+            q: "x",
+            wz: [
+              { q: "Którą funkcję koloru wykorzystasz, jeśli kolor ma pozwolić PORÓWNAĆ elementy?", o: ["Różnicowanie kategorii", "Estetykę", "Ukrycie danych", "Zmniejszenie czytelności"], a: 0 },
+              { q: "Infografika jest przeładowana. Co zrobisz?", o: ["Usuniesz mniej ważne treści i dodasz „światło”", "Dodasz więcej tekstu", "Zmniejszysz czcionkę", "Dodasz więcej kolorów"], a: 0 },
+              { q: "Dane w infografice pochodzą z anonimowego wpisu. Co zrobisz?", o: ["Poszukasz rzetelnego źródła lub zrezygnujesz z tych danych", "Użyjesz ich bez sprawdzania", "Napiszesz je większą czcionką", "Dodasz efekt 3D"], a: 0 }
+            ],
+            o: ["a", "b"], a: 0,
+            h: ["Funkcja koloru = cel użycia.", "Mniej znaczy czytelniej.", "Źródło decyduje o wiarygodności."],
+            why: "Porównanie wymaga różnych kolorów dla kategorii, przeładowanie leczymy usuwaniem, a dane muszą mieć wiarygodne źródło." },
+          { typ: "blad", fab: "{wrog} podrzucił zestaw „złotych reguł” infografiki.",
+            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
+            wz: [
+              { el: ["Hierarchia informacji prowadzi wzrok odbiorcy.", "Wszystkie elementy powinny mieć taki sam rozmiar i kolor, aby nic się nie wyróżniało.", "Układ powinien wspierać kierunek czytania.", "Ważne informacje mają się wyróżniać."], a: 1 },
+              { el: ["Odstępy poprawiają czytelność.", "Zbyt wiele efektów rozprasza.", "Podanie źródeł zwiększa wiarygodność.", "Infografika jest dobra, jeśli jest kolorowa, bez względu na treść."], a: 3 }
+            ],
+            h: ["Trzy zdania są prawdziwe.", "Hierarchia wymaga różnic.", "Treść ważniejsza niż ozdoby."],
+            why: "Dobra infografika ma hierarchię (różnice w rozmiarze i kolorze) i wiarygodną treść, a nie tylko efekty." },
+          { typ: "luka", fab: "{szef} kończy raport z oceny infografiki.",
+            q: "Uzupełnij wnioski.",
+            wz: [
+              { tx: "Rzetelna infografika opiera się na {0} źródłach, ma {1} układ i jeden temat.", luki: [["sprawdzonych", "anonimowych", "przypadkowych"], ["uporządkowany", "przypadkowy", "chaotyczny"]], a: [0, 0] }
+            ],
+            tx: "{0}", luki: [["a"]], a: [0],
+            h: ["Źródła muszą być sprawdzone.", "Układ ma prowadzić wzrok.", "Jeden temat – jedno przesłanie."],
+            why: "Rzetelna infografika opiera się na sprawdzonych źródłach, ma uporządkowany układ i jeden temat." }
         ]
       },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: infografika o recyklingu ma 6 etapów ułożonych równo na okręgu.",
@@ -1017,10 +2043,10 @@
     },
 
     {
-      id: "r2-kart", r: 2, typ: "test", test: "k12k", karta: [], lekcja: "Początek kolejnej lekcji · kartkówka z rozdziału 2",
+      id: "r2-kart", r: 2, typ: "test", niespodzianka: true, gra: { testy: ["1r2-kart"], czas: 5 }, karta: [], lekcja: "Początek kolejnej lekcji · kartkówka-niespodzianka: grafika",
       tytul: { det: "Przesłuchanie świadków" },
       wstep: W([
-        ["n", "Kartkówka. Do tej sceny potrzebujesz hasła od nauczyciela."],
+        ["n", "Kartkówka-niespodzianka! Nauczyciel właśnie uruchomił przesłuchanie – masz 5 minut."],
         ["s", "Świadkowie widzieli, jak {wrog} pracował nad fałszywkami. Zadawaj dobre pytania – pokaż, że znasz cały rozdział."]
       ]),
       koniec: W([["s", "Zeznania się zgadzają. Wiemy, gdzie {wrog} trzyma archiwum. Czas na konfrontację."]])

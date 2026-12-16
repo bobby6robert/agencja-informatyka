@@ -61,6 +61,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 #obec{position:fixed;right:12px;top:8px;z-index:30;background:var(--panel);border:1px solid color-mix(in srgb,var(--tekst) 20%,transparent);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:340px}
 .obec-g{display:flex;gap:4px}.obec-g button{background:none;border:0;padding:8px 10px;font-weight:700}
 .obec-l{max-height:50vh;overflow:auto;padding:0 12px 10px;display:grid;gap:3px}
+.obec-lob{padding:10px 12px;background:#14532d;color:#fff;border-radius:14px 14px 0 0;line-height:1.5}.obec-lob button{margin-top:6px}
 #toasty{position:fixed;right:12px;top:60px;z-index:31;display:grid;gap:6px}
 .toastP{background:#7c2d12;color:#fff;border-radius:10px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pojaw .2s}
 .planP .teraz{background:var(--akc);color:#111;font-weight:800;border-radius:999px;padding:.2em .8em}
@@ -73,6 +74,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
+<script src="../tresc/klasa1/gra/rozdzial3.js"></script>
 <script src="../tresc/klasa2/gra/fabula.js"></script>
 <script src="../tresc/klasa2/gra/rozdzial1.js"></script>
 <script src="../tresc/klasa1/gra/postacie.js"></script>
@@ -506,9 +508,10 @@ function rysujTest(){
 // 🟢 w grze · 🟡 poza grą (inny program) · 🖥 w Wierszu polecenia (zadanie z konsolą) · 🔴 gra zamknięta · ⚪ nie otworzył gry.
 // Gdy ktoś wyjdzie z gry albo ją zamknie – komunikat i krótki dźwięk (można wyciszyć). Lista nazwisk domyślnie zwinięta (demonstracja Veyon).
 const OBc={o:{},prev:{},teraz:0,kl:"",cisza:false,otw:false};
+let LOBc={e:""};   // poczekalnia misji: kto dołączył, czy jest start (akcja lobN)
 try{OBc.cisza=localStorage.getItem("agencja-cisza")==="1"}catch(e){}
 const OB_IK={gra:["🟢","w grze"],poza:["🟡","poza grą"],cmd:["🖥","w Wierszu polecenia"],zamk:["🔴","gra zamknięta"],brak:["⚪","nie otworzył gry"]};
-const stanOb=n=>{const x=OBc.o[n];return !x?"brak":OBc.teraz-x.t>35000?"zamk":x.st};
+const stanOb=n=>{const x=OBc.o[n];return !x?"brak":OBc.teraz-x.t>70000?"zamk":x.st};
 const lekcyjny=()=>K()&&!["plan","planEdycja","teoriaK"].includes(krok);
 async function obecnosc(){
   if(!D||!lekcyjny())return rysujObecnosc();
@@ -516,7 +519,9 @@ async function obecnosc(){
   try{const r=await api("obecni",{haslo,k:k.k,n});if(!r.ok)return;
     OBc.o=r.o;OBc.teraz=r.teraz;
     const nowe={};n.forEach(x=>nowe[x]=stanOb(x));
-    if(OBc.kl===klasa)n.forEach(x=>{const a=OBc.prev[x],b=nowe[x];if(a&&a!==b&&(b==="poza"||b==="zamk"&&a!=="brak"))alarmOb(x,b)});
+    OBc.kand=OBc.kand||{};   // alarm dopiero, gdy ten sam stan potwierdzą dwa kolejne odczyty (pojedynczy lag serwera nie liczy się)
+    if(OBc.kl===klasa)n.forEach(x=>{const a=OBc.prev[x],b=nowe[x];if(a&&a!==b&&(b==="poza"||b==="zamk"&&a!=="brak")){
+      if(OBc.kand[x]===b){alarmOb(x,b);delete OBc.kand[x]}else{OBc.kand[x]=b;nowe[x]=a}}else delete OBc.kand[x]});
     OBc.prev=nowe;OBc.kl=klasa;rysujObecnosc()}catch(e){}
 }
 function pisk(){if(OBc.cisza)return;try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
@@ -530,14 +535,21 @@ function rysujObecnosc(){
   if(!w){w=document.createElement("div");w.id="obec";document.body.appendChild(w)}
   const n=Object.keys(OBc.prev),ile=s=>n.filter(x=>OBc.prev[x]===s).length;
   const od=x=>{const o=OBc.o[x];return o&&o.st!=="gra"&&o.od?` · od ${Math.max(0,Math.round((OBc.teraz-o.od)/1000))} s`:""};
-  w.innerHTML=`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
+  const lobE=LOBc.e&&F.etapy.find(e=>e.id===LOBc.e),lobZ=LOBc.s?Math.round((LOBc.s+60000-LOBc.teraz)/1000):0;
+  const lobH=!lobE||(LOBc.s&&lobZ<-5)?"":LOBc.s?`<div class="obec-lob">📂 Teczka (60 s): misja <b>${esc(tytul(lobE))}</b> startuje za ${Math.max(0,lobZ)} s</div>`
+    :`<div class="obec-lob">🚪 Poczekalnia: <b>${esc(tytul(lobE))}</b> – dołączyło <b>${LOBc.x}/${LOBc.y}</b>${OBc.otw&&LOBc.cz&&LOBc.cz.length?`<div class="mala">Czekamy na: ${LOBc.cz.map(x=>esc(nrN(x)?nrN(x)+". "+pelne(x):x)).join(", ")}</div>`:""}
+    <button class="glowny" id="lobStart">▶ Start teraz</button> <button id="lobReset" title="Zamknij poczekalnię">✖</button></div>`;
+  w.innerHTML=lobH+`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
     <button id="obecC" title="${OBc.cisza?"Włącz dźwięk":"Wycisz dźwięk"}">${OBc.cisza?"🔕":"🔔"}</button></div>
     ${OBc.otw?`<div class="obec-l">${n.sort((a,b)=>["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[a])-["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[b])||(nrN(a)||999)-(nrN(b)||999)||pelne(a).localeCompare(pelne(b),"pl"))
       .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${nrN(x)?nrN(x)+". ":""}${esc(pelne(x))} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
+  const ls=$("#lobStart");if(ls)ls.onclick=async()=>{ls.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"start"})}catch(e){}rysujObecnosc()};
+  const lr=$("#lobReset");if(lr)lr.onclick=async()=>{const k=K();try{await api("lobN",{haslo,k:k.k,g:k.g||"",op:"reset"})}catch(e){}LOBc={e:""};rysujObecnosc()};
   $("#obecT").onclick=()=>{OBc.otw=!OBc.otw;rysujObecnosc()};
   $("#obecC").onclick=()=>{OBc.cisza=!OBc.cisza;try{localStorage.setItem("agencja-cisza",OBc.cisza?"1":"0")}catch(e){}rysujObecnosc()};
 }
 setInterval(obecnosc,10000);
+setInterval(async()=>{if(!D||!lekcyjny())return;const k=K();try{const l=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"stan"});LOBc=l&&l.ok?l:{e:""};rysujObecnosc()}catch(e){}},4000);
 
 /* ---------- gra na pełnym ekranie przez Veyon („Uruchom program”) – bez aplikacji, której nie da się uruchomić w pracowni ---------- */
 const poleceniaVeyon=r=>`"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --kiosk "https://bobby6robert.github.io/agencja-informatyka/tresc/klasa${r}/gra/?tryb=pracownia" --edge-kiosk-type=fullscreen --no-first-run --user-data-dir=C:\\Users\\Public\\agencja-kiosk`;
