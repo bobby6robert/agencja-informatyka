@@ -23,7 +23,7 @@
 <div class="es-scg" style="margin-top:8px">${"0123456789".split("").map((c) => `<div><b>${c}</b><span>${kropki(MORSE[c])}</span></div>`).join("")}</div>`;
   const PL = { Ą: "A", Ć: "C", Ę: "E", Ł: "L", Ń: "N", Ó: "O", Ś: "S", Ź: "Z", Ż: "Z" };
   function toMorse(t) {   // tekst → Morse: litery rozdzielone spacją, słowa „/”, bez polskich znaków, max 40 znaków
-    const c = String(t || "").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (x) => PL[x]).replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+    const c = String(t || "").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (x) => PL[x]).replace(/[._,:;\-]/g, " ").replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
     return c.split(" ").map((w) => w.split("").map((x) => MORSE[x]).join(" ")).join(" / ");
   }
   const h = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -252,10 +252,10 @@
     const s = q(".es-gra");
     if (!s.dataset.b) {
       s.dataset.b = 1;
-      s.innerHTML = `<div class="es-bar"><b>CZARNY KRUK</b><span class="es-pill" id="es-dr"></span><span class="es-pill" id="es-pok"></span><span class="es-sp"></span>
+      s.innerHTML = `<div class="es-bar"><b>CZARNY KRUK</b><span class="es-pill" id="es-dr"></span><span class="es-pill" id="es-pok"></span><span class="es-pill" id="es-kody" title="Kody otwartych pokoi" hidden></span><span class="es-sp"></span>
         <button id="es-chb" class="es-chb" title="Czat drużyny (szyfrowany Morsem)">💬 Wiadomości<span class="nb" hidden></span></button><button id="es-scb" title="Alfabet NATO i Morse'a">📻 Ściąga</button><span class="es-pill" id="es-rl"></span><span class="es-pill" id="es-pkt"></span><span class="es-pill" id="es-cz"></span></div>
         <div class="es-kont"><iframe class="es-ifr" title="Pokój"></iframe><div class="es-ban" hidden></div><div class="es-chp" hidden><header><b>💬 Wiadomości drużyny</b><span class="es-sp"></span><button id="es-chx">✕</button></header>
-<div class="es-small" style="padding:6px 10px 0">💡 Wysyłajcie <b>tylko to, o co prosi zadanie</b> (np. jedno słowo) – wiadomość idzie szyfrem Morse'a, a odczytanie go kosztuje czas. Użyj 📻 Ściągi.</div>
+<div class="es-small" style="padding:6px 10px 0">💡 Wysyłajcie <b>tylko to, o co prosi zadanie</b> (np. jedno słowo) – wiadomość idzie szyfrem Morse'a, a odczytanie go kosztuje czas. Użyj 📻 Ściągi. Kropki i myślniki zamieniają się w spację (np. 192 168 10 25).</div>
 <div class="es-chl" id="es-chl"></div><div class="es-chf"><input id="es-chi" maxlength="40" placeholder="Wiadomość (max 40 znaków, bez polskich liter)" autocomplete="off"><div class="pv" id="es-chv"></div><button id="es-chs">Nadaj w Morsie</button></div></div><div class="es-awa" hidden></div><div class="es-sc" hidden><p><button id="es-scx">✕ Zamknij ściągę</button></p><h2 style="color:var(--a)">Alfabet NATO i Morse'a</h2>${sciagaHtml()}</div></div>`;
       ES.ifr = q(".es-ifr");
       q("#es-scb").onclick = () => { q(".es-sc").hidden = !q(".es-sc").hidden; };
@@ -267,6 +267,7 @@
       q("#es-chs").onclick = czatWyslij;
     }
     q("#es-dr").textContent = "Drużyna " + nazwaDr(r.d);
+    const nk = Math.min(4, Math.floor(ES.i / 3)), ke = q("#es-kody"); ke.hidden = !nk; ke.textContent = "🔑 Kody: " + KODY.slice(0, nk).map((k, i) => (i + 1) + "→" + k.replace(/ /g, "")).join(" · ");
     q("#es-rl").textContent = ES.role.map((j) => ROLE[j].n).join(" + ") + (ES.aktor ? "" : " · klika Technik");
     q("#es-pkt").textContent = "★ " + ES.pkt;
     const rs = ES.role.join("") + ES.aktor;
