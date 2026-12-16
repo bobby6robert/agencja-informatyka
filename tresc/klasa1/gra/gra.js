@@ -1164,8 +1164,9 @@
       if (uczen() && window.BURZA) {   // także gdy okno jest ukryte – nauczyciel ma widzieć, że uczeń wyszedł z gry
         const lek = await naLekcji();
         za = lek ? 10000 : 60000;
-        let r = await api("naLekcji", Object.assign({ k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, tok: BZ.tok }, lek ? { st: OB.st, od: OB.od } : {}));   // burza mózgów + test + obecność
+        let r = await api("naLekcji", Object.assign({ k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, tok: BZ.tok, etok: window.ESCAPE ? window.ESCAPE.etok(S.gracz.n) : "" }, lek ? { st: OB.st, od: OB.od } : {}));   // burza mózgów + test + obecność
         if (r && r.ok) testSprawdz(r.test);
+        if (r && r.ok && window.ESCAPE) window.ESCAPE.tyk(r.esc, { api, gracz: S.gracz, skala: F.skalaTestow });   // escape room drużynowy (escape.js)
         if (r && r.ok && r.jest && r.id !== BZ.id) { BZ.id = r.id; BZ.tok = ""; }
         if (r && r.ok && r.jest && !r.ja) r = await burzaPytaj("dolacz", { n: S.gracz.n, h: S.gracz.h });
         if (r && r.ok) {

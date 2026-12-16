@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pokój 4: IP i DNS</title>
+<style>
+:root{--bg:#0b120d;--p:#13201a;--l:#2a4a38;--g:#7CFC9A;--a:#ffb300;--r:#ff5252;--t:#d7e8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,Segoe UI,sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--p);border-bottom:2px solid var(--l);flex-wrap:wrap}header b{letter-spacing:2px;color:var(--g)}.sp{flex:1}
+.pill{border:1px solid var(--l);border-radius:20px;padding:3px 12px}a{color:var(--g)}
+main{max-width:900px;margin:auto;padding:14px 16px}.card{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:14px;color:var(--a);letter-spacing:1px;text-transform:uppercase}.small{font-size:12px;opacity:.75}
+button{background:#1d3328;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#27483a}button.on{background:var(--g);color:#06200f;font-weight:700}
+.steps{display:flex;gap:6px;margin-bottom:10px;font-size:12px}.steps span{flex:1;padding:6px 8px;border-radius:6px;background:#0e1a13;border:1px solid var(--l)}.steps .cur{border-color:var(--a);color:var(--a);font-weight:700}.steps .done{border-color:var(--g);color:var(--g)}
+.win{background:#0c1117;border:1px solid #33425a;border-radius:8px;overflow:hidden;font:13px Segoe UI,sans-serif;color:#dbe6f5}
+.wt{background:#1a2535;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px}.wb{padding:10px;min-height:150px}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #243246;text-align:left}th{font-weight:600;opacity:.7}
+.role{display:none}.role.show{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}
+.note{background:#050a07;border:1px dashed var(--a);border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:13px}
+.msg{min-height:22px;margin:8px 0}.ok{color:var(--g)}.bad{color:var(--r)}.code{display:flex;gap:8px;justify-content:center;margin:8px 0}.code span{width:46px;height:56px;border:2px solid var(--l);border-radius:6px;display:grid;place-items:center;font:28px Consolas;color:var(--g);background:#050a07}
+.stage{display:none}.stage.show{display:block}
+.opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Consolas,monospace}.opt.sel{outline:2px solid var(--a)}
+.mail{border:1px solid #33425a;border-radius:6px;padding:8px;margin-bottom:6px}.mail b{display:block}.mail .l{color:#6cb0ff;text-decoration:underline}
+input{background:#050a07;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 10px;font:inherit}
+</style><style>header{display:none}body.obs .stage button,body.obs .stage select,body.obs .stage input,body.obs .stage .row,body.obs .stage .win td{pointer-events:none}body.obs .stage .win{opacity:.85}</style>
+</head><body>
+<header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 4/5 · IP i DNS</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span></header>
+<main>
+<div id="gate" class="card"><h2>Drzwi do pokoju 4 · zamek kodowy</h2><p>Wpiszcie kod z pokoju 3 (3 cyfry), żeby wejść.</p><input id="gc" maxlength="3" size="4" placeholder="???"> <button onclick="gate()">Otwórz</button> <span id="gm" class="bad"></span><div class="small">Makieta: kod pokoju 3 to 586.</div></div>
+<div id="game" style="display:none">
+<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Nowa sala łączności potrzebuje działającej sieci: adresu IP dla komputera, właściwego serwera DNS i sensownego przydziału adresów. <b>Technik klika</b>, reszta zna reguły.</p></div>
+<div class="steps"><span id="s1" class="cur">① Adres IP (wszyscy)</span><span id="s2">② Serwer DNS (wszyscy)</span><span id="s3">③ Stały czy DHCP? (wszyscy)</span></div>
+<div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik</button><button id="b2" onclick="v('A')">📁 Analityk</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca</button><button id="b4" onclick="v('L')">📻 Łącznościowiec</button></div>
+<div class="stage show" id="st1">
+ <div class="role show" id="T1"><div class="win"><div class="wt"><span>💻 Konfiguracja karty sieciowej</span><span>— □ ✕</span></div><div class="wb"><div class="small">Nowy komputer w sali 12. Sieć: <b>192.168.10.0</b>, maska <b>255.255.255.0</b>. Wybierz adres IP:</div><div id="ip"></div></div></div></div>
+ <div class="role" id="A1"><div class="note">PODSIEĆ:<br>• Maska 255.255.255.0 → pierwsze 3 liczby adresu to numer sieci (192.168.10).<br>• Ostatnia liczba: od <b>1 do 254</b> (każda część adresu 0–255).<br>• Adres musi być <b>wolny</b>.</div></div>
+ <div class="role" id="Z1"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Router (brama) ma .1, serwer plików ma .10 – oba zajęte.<br>• Nowy komputer ma dostać wolny adres w tej samej sieci.</div></div>
+ <div class="role" id="L1"><div class="note">📻 RADIO · Dyżurny:<br>„Wolny adres w <b>tej samej sieci 192.168.10</b>. Nie ten, co router ani serwer. Uważajcie na liczby powyżej 255!”</div></div>
+</div>
+<div class="stage" id="st2">
+ <div class="role show" id="T2"><div class="win"><div class="wt"><span>🌐 Ustawienia DNS</span><span>— □ ✕</span></div><div class="wb"><div class="small">Strona intranet.jednostka.mil.pl się nie otwiera. Wybierz serwer DNS:</div><div id="dns"></div></div></div></div>
+ <div class="role" id="A2"><div class="note">DNS:<br>• System nazw domen <b>tłumaczy nazwę na adres IP</b>.<br>• Nazwy wewnętrzne (intranet) zna tylko <b>serwer DNS jednostki</b>, nie publiczny.<br>• Adres 0.0.0.0 nie jest adresem serwera.</div></div>
+ <div class="role" id="Z2"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Serwer DNS jednostki stoi w serwerowni, na naklejce adres kończy się na <b>.5</b> w sieci 192.168.10.</div></div>
+ <div class="role" id="L2"><div class="note">📻 RADIO · CERT:<br>„Publiczny DNS Google nie zna naszych wewnętrznych nazw. Potrzebny DNS <b>naszej</b> jednostki.”</div></div>
+</div>
+<div class="stage" id="st3">
+ <div class="role show" id="T3"><div class="win"><div class="wt"><span>⚙ Przydział adresów</span><span>— □ ✕</span></div><div class="wb"><div class="small">Przypisz sposób nadawania adresu:</div><div id="dh"></div><p><button onclick="dh()">Zatwierdź</button></p></div></div></div>
+ <div class="role" id="A3"><div class="note">DHCP I ADRES STAŁY:<br>• <b>DHCP</b>: adres nadawany automatycznie, dobry dla urządzeń zmiennych (laptopy gości).<br>• <b>Stały (statyczny)</b>: dla urządzeń, które muszą być zawsze pod tym samym adresem (serwery, drukarki sieciowe).</div></div>
+ <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Serwer plików i drukarka muszą być zawsze znajdowane pod tym samym adresem.<br>• Laptopy gości zmieniają się codziennie.</div></div>
+ <div class="role" id="L3"><div class="note">📻 RADIO · Sztab:<br>„Nie nadawajmy stałych adresów gościom – skończą nam się adresy. Zmienne urządzenia na DHCP.”</div></div>
+</div>
+
+<div class="msg" id="msg"></div>
+<div class="code"><span>?</span><span>?</span><span>?</span></div>
+<button onclick="hint()">💡 Podpowiedź (−20 pkt)</button>
+</div></main>
+<script>
+const GATE='586';const CODE=['3','7','4'];
+const $=id=>document.getElementById(id);let pts=0,step=1,fin=false;
+function gate(){if($('gc').value===GATE){$('gate').style.display='none';$('game').style.display='block'}else $('gm').textContent='✘ Zły kod'}
+function sc(){$('pt').textContent=pts}
+function msg(c,t){$('msg').innerHTML='<span class="'+c+'">'+t+'</span>'}
+function v(r){const k=step;['T','A','Z','L'].forEach((x,i)=>{const e=$(x+k);if(e)e.classList.toggle('show',x===r);$('b'+(i+1)).classList.toggle('on',x===r)})}
+function go(n){if(n>3){step=4;return}step=n;[1,2,3].forEach(i=>{$('st'+i).classList.toggle('show',i===n);$('s'+i).className=i<n?'done':i===n?'cur':''});v('T')}
+function done(n,t){pts+=100;sc();document.querySelector('.code').children[n-1].textContent=CODE[n-1];msg('ok','✔ '+t+(n<3||CODE[2]!=='★'?' Cyfra kodu: '+CODE[n-1]:''));const cur=step;step=0;setTimeout(()=>go(cur+1),1200)}
+function bad(t,p){pts-=p;sc();msg('bad','✘ '+t+' −'+p+' pkt.')}
+function sel3(rows,id){return '<table>'+rows.map((c,i)=>`<tr><td>${c[0]}</td><td><select onchange="pick[${i}]=this.value"><option value="">—</option>${OPTS.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></td></tr>`).join('')+'</table>'}
+const pick={};
+const IP=['192.168.10.25','192.168.1.25','192.168.10.256','192.168.10.1','192.168.10.10'];
+$('ip').innerHTML=IP.map(a=>`<button class="opt" onclick="ip('${a}')">${a}</button>`).join('');
+function ip(a){if(step!==1)return;if(a==='192.168.10.25')done(1,'Adres 192.168.10.25 przydzielony – komputer jest w sieci.');else bad('Adres '+a+' jest błędny, zajęty albo z innej sieci.',10)}
+const DN=[['8.8.8.8','Publiczny DNS'],['192.168.10.5','DNS jednostki'],['0.0.0.0','—'],['192.168.10.99','—']];
+$('dns').innerHTML=DN.map(d=>`<button class="opt" onclick="dn('${d[0]}')">${d[0]} <span class="small">${d[1]}</span></button>`).join('');
+function dn(a){if(step!==2)return;if(a==='192.168.10.5')done(2,'Intranet działa – DNS jednostki zna nasze nazwy.');else bad('Ten serwer nie rozwiąże nazwy intranet.jednostka.mil.pl.',10)}
+const OPTS=[['dhcp','DHCP (automatycznie)'],['st','Adres stały']];const DH=[['Serwer plików','st'],['Drukarka sieciowa','st'],['Laptopy gości','dhcp']];
+$('dh').innerHTML=sel3(DH);
+function dh(){if(step!==3||fin)return;const w=DH.filter((c,i)=>pick[i]!==c[1]).length;if(w===0){fin=true;done(3,'Przydział adresów gotowy. Kod pokoju: 3 7 4 → Pokój 5 (Diagnostyka) odblokowany.');[1,2,3].forEach(i=>$('s'+i).className='done')}else bad(w+' z 3 przydziałów jest błędnych.',10*w)}
+function hint(){pts-=20;sc();const H={1:'Adres z sieci 192.168.10, wolny: .25. Nie .1 i nie .10.',2:'Serwer DNS jednostki: 192.168.10.5.',3:'Serwer i drukarka: stały. Laptopy gości: DHCP.'};msg('ok','💡 '+(H[step]||''))}
+</script><script>
+/* Połączenie z grą (escape.js): kroki, błędy i podpowiedzi idą do okna nadrzędnego; role i krok ustawia gra. */
+(function(){
+  var ROLES=['T','A','Z','L'],OK=ROLES.slice(),ACT='T',last=0,inH=false,n=0;
+  var P=function(o){try{parent.postMessage(Object.assign({esc:1},o),'*')}catch(e){}};
+  var _sc=sc;sc=function(){var d=pts-last;last=pts;
+    if(d>=100){n++;P({t:'krok',n:n})}else if(d<0){P({t:inH?'podp':'blad',p:-d})}_sc()};
+  var _h=hint;hint=function(){inH=true;try{_h()}finally{inH=false}};
+  var _v=v;v=function(r){if(OK.indexOf(r)<0)r=OK.indexOf(ACT)<0?OK[0]:ACT;ACT=r;_v(r)};
+  if($('gate')){$('gate').style.display='none';$('game').style.display='block'}
+  addEventListener('message',function(ev){var m=ev.data;if(!m||!m.esc)return;
+    if(m.t==='ustaw'){OK=m.role&&m.role.length?m.role:ROLES.slice();
+      ROLES.forEach(function(x,i){var b=$('b'+(i+1));if(b)b.style.display=OK.indexOf(x)<0?'none':''});
+      document.body.classList.toggle('obs',!m.aktor);
+      var hb=document.querySelector('button[onclick="hint()"]');if(hb)hb.style.display=m.aktor?'':'none';
+      if(m.krok&&m.krok>1)go(m.krok);else v(OK[0])}
+    else if(m.t==='idz'){go(m.krok)}});
+  P({t:'gotowy'});
+})();
+</script>
+</body></html>

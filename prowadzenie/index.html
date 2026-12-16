@@ -76,6 +76,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <script src="../tresc/klasa2/gra/rozdzial1.js"></script>
 <script src="../tresc/klasa1/gra/postacie.js"></script>
 <script src="../tresc/klasa1/gra/burza.js"></script>
+<script src="../tresc/klasa1/gra/escape.js"></script>
 <script src="../tresc/klasa1/gra/konsola.js"></script>
 <script src="../tresc/klasa1/gra/animacje-sieci.js"></script>
 <script src="../tresc/klasa1/gra/animacje-systemy.js"></script>
@@ -191,6 +192,7 @@ function rysuj(){
     <span class="mala">${stanOdb}</span>
     ${e.gra?"":odbl&&k&&k.od?`<span class="st-ok">✔ odblokowane</span>`:`<button class="glowny" id="odblokuj">🔓 Odblokuj: ${esc(tytul(e))}</button>`}
     <button class="drugi" id="burzaB" aria-pressed="${krok==="burza"}" title="Ćwiczenie zespołowe: uczniowie w 3 drużynach zbierają skojarzenia">👥 Burza mózgów</button>
+    <button class="drugi" id="escB" aria-pressed="${krok==="escape"}" title="Escape room „Czarny Kruk”: drużyny po 2–3 osoby przechodzą 5 pokoi">🔐 Escape</button>
     <button class="drugi" id="veyonB" title="Skopiuj polecenie, które w Veyon („Uruchom program”) otworzy grę na pełnym ekranie u uczniów">📋 Polecenie dla Veyon</button>
     ${k&&APLIKACJA_W_PRACOWNI?przyciskPracowni(k):""}
     <button class="drugi" id="pelny" title="Pełny ekran">⛶</button>
@@ -203,12 +205,13 @@ function rysuj(){
   const ob=$("#odblokuj");if(ob)ob.onclick=odblokuj;
   const pr=$("#pracownia");if(pr)pr.onclick=przelaczPracownie;
   $("#burzaB").onclick=()=>{krok="burza";rysuj()};
+  $("#escB").onclick=()=>{krok="escape";rysuj()};
   $("#veyonB").onclick=kopiujVeyon;
   $("#notB").onclick=async()=>{const k=K();if(!k)return;
     const t=prompt(`Na czym skończyliście z ${etyk(k)}? (zostaw puste, aby usunąć notatkę)`,k.nt||"");if(t===null)return;
     const nt=t.trim()?new Date().toLocaleDateString("pl-PL",{day:"numeric",month:"numeric"})+": "+t.trim().replace(/^\d{1,2}\.\d{1,2}:\s*/,""):"";
     try{const r=await api("notatka",{haslo,k:k.k,g:k.g||"",nt});if(!r.ok)throw 0;k.nt=nt;rysuj()}catch(e){alert("Nie udało się zapisać notatki (zaktualizuj skrypt w arkuszu).")}};
-  ({odprawa,teoria,podglad,koniec,haslo:hasloTestu,burza:burzaEkran,uruchomT:uruchomTest,zadaniaP:zadaniaEkran})[krok]();
+  ({odprawa,teoria,podglad,koniec,haslo:hasloTestu,burza:burzaEkran,escape:escapeEkran,uruchomT:uruchomTest,zadaniaP:zadaniaEkran})[krok]();
 }
 
 async function odblokuj(){
@@ -327,6 +330,100 @@ function burzaRysuj(){
       bzOp("koniec",{wynik},ev.target).then(r=>{if(r)alert(`Zapisano w arkuszu: ${r.zapisano} pomysłów.`)})};
   }
   const an=$("#bzAnuluj");if(an)an.onclick=ev=>{if(confirm("Zakończyć ćwiczenie bez zapisywania pomysłów?"))bzOp("koniec",{wynik:[]},ev.target)};
+}
+
+/* ---------- escape room „Czarny Kruk”: zapisy, losowanie drużyn, START, podgląd na żywo, raport (wspólne funkcje w escape.js) ---------- */
+let ESC=null;
+const EX=()=>window.ESCAPE;
+const escApi=(op,d)=>{const k=K();return api("escN",Object.assign({haslo,op,k:k.k,g:k.g||""},d))};
+const escBledy={zajety:"Arkusz zajęty – kliknij ponownie.",akcja:"Zaktualizuj skrypt w arkuszu (escape room wymaga nowej wersji).",haslo:"Złe hasło.",brak:"Nie ma takiego ucznia."};
+async function escapeEkran(){
+  const w=$("#ekran");if(!w||!K())return;
+  if(!ESC||ESC.kl!==klasa){
+    w.innerHTML=`<div class="ekran"><p class="mala">Wczytuję…</p></div>`;
+    try{const r=await escApi("stan");ESC={kl:klasa,e:r.ok?r.e:null,er:r.ok?"":r.e,s:"",off:r.ok&&r.teraz?r.teraz-Date.now():0}}catch(e){ESC={kl:klasa,e:null,er:"siec",s:"",off:0}}
+  }
+  ESC.s="";escapeRysuj();
+  if(!timer)timer=setInterval(async()=>{
+    if(krok!=="escape"||!ESC||!ESC.e||ESC.e.faza==="zapisy"&&false)return;
+    try{const r=await escApi("stan");if(r.ok&&ESC.kl===klasa){ESC.e=r.e;if(r.teraz)ESC.off=r.teraz-Date.now();escapeRysuj()}}catch(e){}
+  },3000);
+}
+async function escOp(op,d,przycisk){
+  if(przycisk)przycisk.disabled=true;
+  try{const r=await escApi(op,d);
+    if(r.ok){ESC.e=r.e;if(r.teraz)ESC.off=r.teraz-Date.now();ESC.s="";escapeRysuj();return r}
+    alert(escBledy[r.e]||"Błąd: "+r.e)}
+  catch(e){alert("Brak połączenia z arkuszem – spróbuj ponownie.")}
+  if(przycisk)przycisk.disabled=false;
+}
+setInterval(()=>{const el=$("#escCz"),e=ESC&&ESC.e;if(!el||!e||e.faza!=="gra")return;
+  const z=(e.t0+e.czas*1000-(Date.now()+ESC.off))/1000;el.textContent=z>0?EX().mmss(z):"czas minął";el.style.color=z<=0?"var(--zle,#dc2626)":""},1000);
+function escapeRysuj(){
+  const w=$("#ekran"),e=ESC&&ESC.e,k=K(),X=EX();if(!w||!k)return;
+  const s=JSON.stringify(e);if(s===ESC.s)return;
+  if(document.activeElement&&document.activeElement.matches("#ekran select"))return;
+  ESC.s=s;
+  if(ESC.er==="akcja"){w.innerHTML=`<div class="ekran"><p class="blad">${escBledy.akcja}</p></div>`;return}
+  const glowa=e=>`<div class="temat">Escape room · ${esc(etyk(k))}</div><h1>${esc(e?e.pok||"Czarny Kruk":"Escape room")}</h1>`;
+  if(!e){
+    w.innerHTML=`<div class="ekran duzy"><div class="temat">Ćwiczenie zespołowe · ${esc(etyk(k))}</div><h1>Escape room „Czarny Kruk”</h1>
+      <p class="mala">Uczniowie z otwartą grą dostaną poczekalnię z odprawą. Losujesz drużyny po 2–3 osoby (każdy ma inną rolę: Technik klika, reszta widzi własne notatki i dyktuje),
+      a po sygnale START drużyny przechodzą 5 pokoi (systemy, bezpieczeństwo, budowa sieci, IP i DNS, diagnostyka). Po zakończeniu raport z punktami i oceną pokaże się uczniom, a wyniki trafią do arkusza.</p>
+      <form id="escStart" class="karta" style="max-width:560px"><p><label>Nazwa<br><input name="pok" maxlength="30" value="Czarny Kruk" style="width:100%;font:inherit;padding:.5em;border-radius:10px"></label></p>
+      <p><label>Czas gry (minuty)<br><input name="czas" type="number" min="5" max="90" value="30" style="width:6em;font:inherit;padding:.5em;border-radius:10px"></label></p>
+      <p><button class="glowny">▶ Start – zbieramy uczniów</button></p></form></div>`;
+    $("#escStart").onsubmit=ev=>{ev.preventDefault();const f=ev.target;escOp("start",{pok:f.pok.value.trim(),czas:+f.czas.value||30},$("button",f))};
+    return;
+  }
+  const ucz=Object.entries(e.u),imie=l=>esc(pelne((e.u[l]||{}).n||l)),anuluj=`<button class="drugi" id="escAnuluj">Anuluj grę</button>`;
+  const ostrz=`<div class="ostrz">⚠ Ten ekran zawiera imiona i wyniki uczniów – wyłącz demonstrację Veyon.</div>`;
+  if(e.faza==="zapisy"){
+    w.innerHTML=`<div class="ekran duzy">${glowa(e)}<div class="liczniki"><div><b>${ucz.length}</b>uczniów dołączyło</div></div>
+      <p class="bz-chipy">${ucz.map(([l])=>`<span>${imie(l)}</span>`).join("")||`<span class="mala" style="background:none">Czekamy… Poczekalnia pojawi się w grze w ciągu ok. 10 sekund (uczeń musi być zalogowany).</span>`}</p>
+      <p><button class="glowny" id="escL3" ${ucz.length?"":"disabled"}>🎲 Losuj drużyny po 3</button> <button class="drugi" id="escL2" ${ucz.length?"":"disabled"}>🎲 po 2</button> ${anuluj}</p>
+      <p class="mala">Spóźnieni uczniowie dołączą sami do najmniejszej drużyny.</p></div>`;
+    $("#escL3").onclick=ev=>escOp("losuj",{roz:3},ev.target);$("#escL2").onclick=ev=>escOp("losuj",{roz:2},ev.target);
+  }else if(e.faza==="druzyny"){
+    const got=ucz.filter(([,x])=>x.rd).length;
+    w.innerHTML=`<div class="ekran">${ostrz}${glowa(e)}<p class="duzy">Gotowych: <b>${got}/${ucz.length}</b> <span class="mala">(uczniowie zgłaszają gotowość w poczekalni)</span></p>
+      <div class="bz-tablica">${e.dr.map((dr,d)=>`<div class="bz-kol"><h3>${esc(X.nazwaDr(d))}</h3>
+        <ul>${dr.c.map((l,i)=>`<li>${imie(l)} <span class="mala">– ${esc(X.rolaTxt(i,dr.c.length))}</span> ${(e.u[l]||{}).rd?"✔":""}
+          <select data-przenies="${esc(l)}" title="Przenieś do drużyny"><option value="">↪</option>${e.dr.map((_,j)=>j!==d?`<option value="${j}">${esc(X.nazwaDr(j))}</option>`:"").join("")}<option value="-1">nowa drużyna</option></select>
+          ${i>0?`<button class="drugi" data-tech="${esc(l)}" title="Ten uczeń zostanie Technikiem (klika w pokojach)">⭐</button>`:""}
+          ${i<dr.c.length-1?`<button class="drugi" data-zamien="${esc(l)}|${esc(dr.c[i+1])}" title="Zamień rolę z następnym">⇅</button>`:""}</li>`).join("")||"<li class='mala'>pusto</li>"}</ul></div>`).join("")}</div>
+      <p><button class="glowny" id="escStartG">▶ START gry (${e.czas/60} min)</button> <button class="drugi" id="escL3">🎲 Losuj od nowa po 3</button> <button class="drugi" id="escL2">po 2</button> ${anuluj}</p>
+      <p class="mala">Pierwsza osoba w drużynie to Technik – tylko on klika w pokojach. Role: ${X.ROLE.map(r=>r.n).join(", ")}.</p></div>`;
+    $$("[data-przenies]",w).forEach(x=>x.onchange=()=>{x.blur();if(x.value!=="")escOp("przenies",{l:x.dataset.przenies,d:+x.value})});
+    $$("[data-tech]",w).forEach(b=>b.onclick=()=>escOp("kapitan",{l:b.dataset.tech},b));
+    $$("[data-zamien]",w).forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.zamien.split("|");escOp("zamien",{l:a,l2:c},b)});
+    $("#escL3").onclick=ev=>escOp("losuj",{roz:3},ev.target);$("#escL2").onclick=ev=>escOp("losuj",{roz:2},ev.target);
+    $("#escStartG").onclick=ev=>{if(got<ucz.length&&!confirm(`Gotowość zgłosiło ${got} z ${ucz.length} uczniów. Startować mimo to?`))return;escOp("graj",{},ev.target)};
+  }else if(e.faza==="gra"){
+    const ago=ts=>{const z=Math.round((Date.now()+ESC.off-ts)/1000);return z<90?z+" s":Math.round(z/60)+" min"};
+    w.innerHTML=`<div class="ekran">${ostrz}${glowa(e)}<p class="duzy">⏱ Do końca: <b id="escCz">–</b> <span class="mala">(start o ${godz(e.t0)}, ${e.czas/60} min)</span></p>
+      <table class="tabela"><tr><th>Drużyna</th><th>Skład (Technik pierwszy)</th><th>Pokój · krok</th><th>Postęp</th><th>Pkt</th><th>Błędy</th><th>Podp.</th><th>Ostatni ruch</th></tr>
+      ${e.dr.map((dr,d)=>{const p=dr.p,i=p?p.i:0,fin=i>=X.KROKOW;return `<tr><td><b>${esc(X.nazwaDr(d))}</b></td><td>${dr.c.map(imie).join(", ")}</td>
+        <td>${fin?"🏆 ukończyli"+(p.end?" ("+X.mmss(p.end)+")":""):`pokój ${Math.min(5,Math.floor(i/3)+1)} · krok ${i%3+1}`}</td>
+        <td><progress max="${X.KROKOW}" value="${i}"></progress> ${i}/${X.KROKOW}</td><td>${p?p.pkt:0}</td><td>${p?p.b:0}</td><td>${p?p.pd:0}</td>
+        <td class="mala">${p&&p.ts?ago(p.ts):"–"}</td></tr>`}).join("")}</table>
+      <p>Zdarzenia: <button class="drugi" data-wyd="awaria" title="Uczniom na 20 s zasłoni się ekran">⚡ Awaria zasilania</button> <button class="drugi" data-wyd="premia" title="+50 pkt dla wszystkich drużyn">🎖 Premia +50</button> <button class="drugi" data-wyd="czas" title="Uczniom doda 2 minuty na zegarze">⏱ +2 min</button></p>
+      <p><button class="glowny" id="escStop">⏹ Zakończ grę – pokaż raport uczniom</button> ${anuluj}</p></div>`;
+    $$("[data-wyd]",w).forEach(b=>b.onclick=()=>escOp("wyd",{typ:b.dataset.wyd},b));
+    $("#escStop").onclick=ev=>{if(confirm("Zakończyć grę? Uczniowie zobaczą raport końcowy z punktami."))escOp("stop",{},ev.target)};
+  }else{
+    const rk=X.ranking(e.dr.map(x=>x.p)),sk=F.skalaTestow||window.FABULA.skalaTestow,oc=p=>{for(const[pr,o]of sk)if(p>=pr-1e-9)return o;return "1"};
+    const wiersze=[];e.dr.forEach((dr,d)=>{const sm=X.sumaDr(dr.p);dr.c.forEach((l,i)=>{const u=e.u[l]||{},m=u.m||{k:0,b:0,pd:0},pct=X.procent(m,sm);wiersze.push({l,d,i,n:dr.c.length,ind:X.indyw(m),pct,o:oc(pct),sm})})});
+    w.innerHTML=`<div class="ekran duzy">${ostrz}${glowa(e)}<h2>Wyniki drużyn</h2>
+      <table class="tabela"><tr><th>#</th><th>Drużyna</th><th>Kroki</th><th>Premia</th><th>Razem</th><th>Czas</th></tr>${rk.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${x.i}/${X.KROKOW}</td><td>+${x.p.bon?X.PREMIA_CZAS:0}</td><td><b>${x.suma}</b></td><td>${x.end?X.mmss(x.end):"–"}</td></tr>`).join("")}</table>
+      <h2>Oceny uczniów <span class="mala">(70% punkty indywidualne + 30% drużyna, skala jak w sprawdzianach)</span></h2>
+      <table class="tabela"><tr><th>Uczeń</th><th>Drużyna · rola</th><th>Indyw.</th><th>Wynik</th><th>Ocena</th></tr>${wiersze.map(x=>`<tr><td>${imie(x.l)}</td><td>${esc(X.nazwaDr(x.d))} · ${esc(X.rolaTxt(x.i,x.n))}</td><td>${x.ind}/${X.KROKOW*10}</td><td>${x.pct}%</td><td><b>${x.o}</b></td></tr>`).join("")}</table>
+      <p><button class="glowny" id="escZapisz">💾 Zapisz w arkuszu i zamknij</button> <button class="drugi" id="escBez">Zamknij bez zapisu</button></p>
+      <p class="mala">Zapis trafia do kart „Escape” (drużyny) i „Escape-uczniowie” (punkty i wyniki każdego ucznia). Uczniowie widzą raport do chwili zamknięcia.</p></div>`;
+    $("#escZapisz").onclick=ev=>escOp("koniec",{zapisz:1},ev.target).then(r=>{if(r)alert(`Zapisano w arkuszu: ${r.zapisano} drużyn, ${r.uczniow} uczniów.`)});
+    $("#escBez").onclick=ev=>{if(confirm("Zamknąć bez zapisywania wyników w arkuszu?"))escOp("koniec",{zapisz:0},ev.target)};
+  }
+  const an=$("#escAnuluj");if(an)an.onclick=ev=>{if(confirm("Zakończyć escape room bez zapisywania wyników?"))escOp("koniec",{zapisz:0},ev.target)};
 }
 
 /* ---------- kartkówka / sprawdzian w grze: uruchamia nauczyciel (bez hasła), zaległości dla pojedynczych uczniów ---------- */
