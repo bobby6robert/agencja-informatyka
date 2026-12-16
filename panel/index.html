@@ -122,7 +122,8 @@ function rysuj(){
   app.innerHTML=`<div class="uklad"><aside class="boczny">
     <div class="rocz" role="group" aria-label="Rocznik">${Object.keys(window.FABULY).map(r=>`<button data-rocz="${r}" aria-pressed="${rocz===r}">Klasa ${r}</button>`).join("")}</div>
     <nav>${MENU.map(([k,ik,n,l])=>`<button class="navB" data-z="${k}" aria-pressed="${zak===k}"><span class="ik">${ik}</span>${n}${l?`<span class="lic">${l}</span>`:""}</button>`).join("")}</nav>
-    <hr><a class="navB" href="../prowadzenie/${location.search}" target="_blank" rel="noopener"><span class="ik">🎓</span>Prowadzenie lekcji ↗</a>
+    <hr><a class="navB" href="escape-podglad.html" target="_blank" rel="noopener"><span class="ik">🔐</span>Escape – podgląd od środka ↗</a>
+    <a class="navB" href="../prowadzenie/${location.search}" target="_blank" rel="noopener"><span class="ik">🎓</span>Prowadzenie lekcji ↗</a>
     <button class="navB" data-odsw><span class="ik">⟳</span>Odśwież dane</button><button class="navB" data-wyl><span class="ik">⎋</span>Wyloguj</button></aside>
     <section class="tresc-w"><h1 class="tytul">${esc((MENU.find(m=>m[0]===zak)||MENU[0])[2])} <span class="mute" style="font-size:.6em;font-weight:500">· klasa ${esc(rocz)}</span></h1><div id="tresc"></div></section></div>`;
   $$("[data-z]").forEach(b=>b.onclick=()=>{zak=b.dataset.z;rysuj()});

@@ -651,7 +651,7 @@ Addresses:  13.227.146.66
     },
 
     {
-      id: "kart2", typ: "test", niespodzianka: true, gra: { testy: ["1r1-sie"], czas: 5 }, lekcja: "Kolejna lekcja · kartkówka-niespodzianka: sieci",
+      id: "kart2", typ: "test", niespodzianka: true, gra: { testy: ["1r1-sie"], czas: 5 }, lekcja: "Kolejna lekcja · kartkówka-niespodzianka: sieci + escape room",
       tytul: { det: "Przesłuchanie świadka", szp: "Test lojalności", fan: "Próba Rady Magów" },
       alarm: { det: "Stop! Zanim zaczniesz nową sprawę – przesłuchanie świadka. Pytania o sieci.", szp: "Alarm w centrali! Test lojalności – sieci komputerowe.",
                fan: "Rada Magów zwołuje próbę! Pokaż, co wiesz o Pajęczych Ścieżkach.", woj: "Alarm! Niezapowiedziana kontrola wiedzy – sieci komputerowe.",

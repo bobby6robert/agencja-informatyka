@@ -23,17 +23,17 @@ table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1p
 </head><body>
 <header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 1/5 · Systemy operacyjne</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span><a href="index.html">← makieta</a></header>
 <main>
-<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Wróg wgrał na serwer jednostki program-szpiega i ukrył jego ślady. Technik ma dostęp do systemu, Analityk ma akta sprawy. <b>Żadne z was samo nie rozwiąże zagadki</b> – dyktujcie sobie, co widzicie.</p></div>
+<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Wróg wgrał na serwer jednostki program-szpiega i ukrył jego ślady. Technik ma dostęp do systemu, Analityk ma akta sprawy. <b>Żadne z was samo nie rozwiąże zagadki</b> – piszcie sobie na czacie 💬, co widzicie.</p></div>
 <div class="steps"><span id="s1" class="cur">① Znajdź plik (wszyscy)</span><span id="s2">② Kto ma uprawnienia? (wszyscy)</span><span id="s3">③ Zatrzymaj proces (wszyscy)</span></div>
 <div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik: widok systemu</button><button id="b2" onclick="v('A')">📁 Analityk: akta</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca: teren</button><button id="b4" onclick="v('L')">📻 Łącznościowiec: radio</button></div>
 
 <!-- KROK 1 -->
 <div class="stage show" id="st1">
  <div class="role show" id="T1"><div class="win"><div class="wt"><span>📂 Eksplorator plików</span><span>— □ ✕</span></div><div class="wb"><div class="path" id="path">C:\</div><div id="fs"></div></div></div></div>
- <div class="role" id="A1"><div class="note">AKTA SPRAWY nr 15/12<br>• Szukany plik to <b>dziennik łączności z 15 grudnia</b> – zwykły plik <b>tekstowy</b>.<br>• Leży w dziale łączności jednostki (nie w archiwum!).<br>• Uwaga: wróg podrzucił kopie. Plik wykonywalny (.exe) NIE jest dziennikiem.<br>• Nazwa zaczyna się od „log”, bez słowa „kopia”.<br><br><span class="small">Technik widzi tylko listę plików i dat. Ty wiesz, co jest czym. Rozmawiajcie.</span></div></div>
+ <div class="role" id="A1"><div class="note">AKTA SPRAWY nr 15/12<br>• Szukany plik to <b>dziennik łączności z 15 grudnia</b> – zwykły plik <b>tekstowy</b>.<br>• Leży w dziale łączności jednostki (nie w archiwum!).<br>• Uwaga: wróg podrzucił kopie. Plik wykonywalny (.exe) NIE jest dziennikiem.<br>• Nazwa zaczyna się od „log”, bez słowa „kopia”.<br><br><span class="small">Technik widzi tylko listę plików i dat. Ty wiesz, co jest czym. Piszcie do siebie na czacie 💬.</span></div></div>
 
- <div class="role" id="Z1"><div class="note">RAPORT Z TERENU:<br>• Patrol widział, że wróg pracował w dziale łączności jednostki, nie w dowództwie.<br>• Na terminalu zostały dwie kopie dziennika: jedna z <b>dzisiejszą datą (16.12)</b> – to podróbka.<br><br><span class="small">Technik widzi daty plików. Podyktuj mu, które pomijać.</span></div></div>
- <div class="role" id="L1"><div class="note">📻 RADIO · Pułkownik:<br>„Szukamy <b>dziennika łączności z 15 grudnia</b>. Ma zwykłe rozszerzenie tekstowe. Wszystko, co się uruchamia (.exe), to zmyłka. Powtarzam: dziennik z <b>15.12</b>.”<br><br><span class="small">Powtórz Technikowi pełny komunikat. Użyj alfabetu NATO przy nazwie pliku, jeśli trzeba.</span></div></div>
+ <div class="role" id="Z1"><div class="note">RAPORT Z TERENU:<br>• Patrol widział, że wróg pracował w dziale łączności jednostki, nie w dowództwie.<br>• Na terminalu zostały dwie kopie dziennika: jedna z <b>dzisiejszą datą (16.12)</b> – to podróbka.<br><br><span class="small">Technik widzi daty plików. Napisz mu na czacie, które pomijać.</span></div></div>
+ <div class="role" id="L1"><div class="note">📻 RADIO · Pułkownik:<br>„Szukamy <b>dziennika łączności z 15 grudnia</b>. Ma zwykłe rozszerzenie tekstowe. Wszystko, co się uruchamia (.exe), to zmyłka. Powtarzam: dziennik z <b>15.12</b>.”<br><br><span class="small">Napisz Technikowi na czacie pełny komunikat. Wyślij tylko to, o co prosi zadanie – wiadomość i tak dojdzie jako Morse.</span></div></div>
 </div>
 <!-- KROK 2 -->
 <div class="stage" id="st2">
@@ -42,15 +42,15 @@ table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1p
  <p class="small">Wybierz konto, którym wolno <b>zmienić i uruchomić</b> plik, ale które należy do jednostki:</p>
  <div id="acc"></div></div></div></div>
  <div class="role" id="A2"><div class="note">KARTA KADR:<br>• gosc – konto dla odwiedzających (tylko czyta).<br>• sierzant – dyżurny łączności.<br>• admin – administrator, jedyny, który uruchamia programy na serwerze.<br>• kruk_tmp – konto założone wczoraj o 03:12 przez <b>nieznanego użytkownika</b>. Nie należy do jednostki.<br><br><span class="small">Technik widzi tylko tabelę uprawnień.</span></div></div>
- <div class="role" id="Z2"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Dziś rano konto <b>admin</b> logowało się z budynku dowództwa – zgodnie z grafikiem.<br>• Konto <b>kruk_tmp</b> logowało się z adresu spoza jednostki.<br><br><span class="small">Potwierdź Analitykowi i Technikowi, komu NIE ufamy.</span></div></div>
- <div class="role" id="L2"><div class="note">📻 RADIO · Dowództwo:<br>„Żeby uruchomić program na serwerze, konto musi mieć uprawnienie <b>wykonywania</b>. Wróg nie ma prawa używać kont jednostki… ale tych, które nie należą do jednostki, wolno nam nie ufać.”<br><br><span class="small">Przeczytaj Technikowi, jakich praw szukamy (odczyt, zapis, wykonywanie).</span></div></div>
+ <div class="role" id="Z2"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Dziś rano konto <b>admin</b> logowało się z budynku dowództwa – zgodnie z grafikiem.<br>• Konto <b>kruk_tmp</b> logowało się z adresu spoza jednostki.<br><br><span class="small">Potwierdź na czacie Analitykowi i Technikowi, komu NIE ufamy.</span></div></div>
+ <div class="role" id="L2"><div class="note">📻 RADIO · Dowództwo:<br>„Żeby uruchomić program na serwerze, konto musi mieć uprawnienie <b>wykonywania</b>. Wróg nie ma prawa używać kont jednostki… ale tych, które nie należą do jednostki, wolno nam nie ufać.”<br><br><span class="small">Napisz Technikowi na czacie, jakich praw szukamy (odczyt, zapis, wykonywanie).</span></div></div>
 </div>
 <!-- KROK 3 -->
 <div class="stage" id="st3">
  <div class="role show" id="T3"><div class="win"><div class="wt"><span>📊 Menedżer zadań</span><span>— □ ✕</span></div><div class="wb"><table id="pr"><tr><th>Proces</th><th>PID</th><th>CPU</th><th></th></tr></table></div></div></div>
  <div class="role" id="A3"><div class="note">PORADNIK ANALITYKA:<br>• Prawdziwe procesy systemowe: <b>svchost.exe</b>, <b>explorer.exe</b>, <b>chrome.exe</b>.<br>• Podróbki mają zamienione litery na cyfry (np. <b>0</b> zamiast <b>o</b>) i zużywają dużo procesora.<br>• Zakończenie złego procesu ujawni <b>kod pokoju</b> (ostatnia cyfra jego numeru PID).<br><br><span class="small">Technik widzi listę, ale nie wie, który jest wrogi.</span></div></div>
- <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Wentylator serwera ryczy – jeden proces zżera prawie połowę procesora.<br>• Chrome i Notatnik są zwykłymi programami obsługi.<br><br><span class="small">Podyktuj Technikowi, na co patrzeć w kolumnie CPU.</span></div></div>
- <div class="role" id="L3"><div class="note">📻 RADIO · CERT:<br>„Wróg podszywa się pod systemowy proces. Nazwa jest <b>prawie</b> poprawna, ale ma <b>zero zamiast litery o</b>. Nie zamykajcie prawdziwych procesów – stracicie czas.”<br><br><span class="small">Powtórz Technikowi dokładnie nazwę, której szukamy.</span></div></div>
+ <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Wentylator serwera ryczy – jeden proces zżera prawie połowę procesora.<br>• Chrome i Notatnik są zwykłymi programami obsługi.<br><br><span class="small">Napisz Technikowi na czacie, na co patrzeć w kolumnie CPU.</span></div></div>
+ <div class="role" id="L3"><div class="note">📻 RADIO · CERT:<br>„Wróg podszywa się pod systemowy proces. Nazwa jest <b>prawie</b> poprawna, ale ma <b>zero zamiast litery o</b>. Nie zamykajcie prawdziwych procesów – stracicie czas.”<br><br><span class="small">Napisz Technikowi na czacie dokładnie nazwę, której szukamy.</span></div></div>
 </div>
 <div class="msg" id="msg"></div>
 <div class="code" id="code"><span>?</span><span>?</span><span>?</span></div>

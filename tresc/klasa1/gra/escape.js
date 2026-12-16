@@ -10,12 +10,22 @@
     { k: "T", n: "Technik", o: "Masz dostęp do systemu – klikasz i wykonujesz polecenia drużyny." },
     { k: "A", n: "Analityk", o: "Masz akta sprawy – wiesz, co jest czym." },
     { k: "Z", n: "Zwiadowca", o: "Widzisz otoczenie i obserwacje z terenu – potwierdzasz wnioski." },
-    { k: "L", n: "Łącznościowiec", o: "Czytasz korespondencję z radia i dyktujesz hasła." }];
+    { k: "L", n: "Łącznościowiec", o: "Czytasz korespondencję z radia i przekazujesz hasła na czacie." }];
   const DRUZYNY = ["Sokół", "Kruk", "Jastrząb", "Orzeł", "Sęp", "Puchacz", "Kondor", "Myszołów", "Sowa", "Wróbel", "Krogulec", "Kania"];
   const POKOJE = ["Systemy operacyjne", "Bezpieczeństwo", "Budowa sieci", "IP i DNS", "Diagnostyka i finał"];
   const KODY = ["7 3 1", "4 2 9", "5 8 6", "3 7 4"];
   const KROKOW = 15, PREMIA_CZAS = 100, MAXI = KROKOW * 10, MAXD = 1500;
   const NATO = { A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray", Y: "Yankee", Z: "Zulu" };
+  const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
+    0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-", 5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----." };
+  const kropki = (k) => k.replace(/\./g, "•").replace(/-/g, "–");
+  const sciagaHtml = () => `<div class="es-scg">${Object.keys(NATO).map((c) => `<div><b>${c}</b> ${NATO[c]}<span>${kropki(MORSE[c])}</span></div>`).join("")}</div>
+<div class="es-scg" style="margin-top:8px">${"0123456789".split("").map((c) => `<div><b>${c}</b><span>${kropki(MORSE[c])}</span></div>`).join("")}</div>`;
+  const PL = { Ą: "A", Ć: "C", Ę: "E", Ł: "L", Ń: "N", Ó: "O", Ś: "S", Ź: "Z", Ż: "Z" };
+  function toMorse(t) {   // tekst → Morse: litery rozdzielone spacją, słowa „/”, bez polskich znaków, max 40 znaków
+    const c = String(t || "").toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (x) => PL[x]).replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 40).trim();
+    return c.split(" ").map((w) => w.split("").map((x) => MORSE[x]).join(" ")).join(" / ");
+  }
   const h = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- wspólne (gra i Prowadzenie) ---------- */
@@ -40,7 +50,7 @@
   /* ---------- stan i narzędzia klienta ---------- */
   const ES = { id: 0, tok: "", ctx: null, r: null, ov: null, ifr: null, tz: 0, off: 0, t: null, tick: null, dol: false, psig: "", gotowy: false,
     i: 0, pkt: 0, b: 0, pd: 0, end: 0, bon: 0, pokoj: -1, krok: 1, zmiana: 0, rsig: "", aktor: false, role: [], wydT: null, extra: 0, awaria: 0,
-    wt: null, dirty: false, msig: "", gotRamka: false, nato: 0, rapsig: "", gotZmiana: 0 };
+    wt: null, dirty: false, msig: "", gotRamka: false, nato: 0, mi: 0, mseq: "", rapsig: "", gotZmiana: 0, chSeen: 0, chOpen: false, chSig: "", chMoje: {}, chWys: false };
   const q = (s) => ES.ov && ES.ov.querySelector(s);
   const teraz = () => Date.now() + ES.off;
   const LS = "agencja-esc";
@@ -72,7 +82,14 @@
 .es-pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:210px;margin:10px 0}.es-pod div{width:28%;text-align:center;border-radius:8px 8px 0 0;background:#1d3328;border:1px solid var(--l);padding-top:8px}
 .es-pod .p1{height:100%;background:#3a3210;border-color:var(--a)}.es-pod .p2{height:72%}.es-pod .p3{height:52%}.es-pod b{display:block;font-size:18px}.es-pod .m{font-size:30px}
 .es-nak table{border-collapse:collapse;width:100%}.es-nak td,.es-nak th{padding:6px 8px;border-bottom:1px solid #243246;text-align:left}.es-nak th{opacity:.7;font-weight:600;font-size:13px}.es-nak td.n,.es-nak th.n{text-align:right}
-.es-nak tr.me td{color:var(--g);font-weight:700}.es-gr{font-size:20px;font-weight:700;color:var(--a)}.es-tabs{display:flex;gap:6px;margin-bottom:8px}`;
+.es-nak tr.me td{color:var(--g);font-weight:700}.es-gr{font-size:20px;font-weight:700;color:var(--a)}.es-tabs{display:flex;gap:6px;margin-bottom:8px}
+.es-scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 14px;font-size:14px}.es-scg div{display:flex;gap:6px;padding:2px 0;border-bottom:1px solid #1d3328}.es-scg b{color:var(--g);width:1.2em}.es-scg span{margin-left:auto;font-family:Consolas,monospace;color:var(--a);letter-spacing:2px}
+.es-sc{position:absolute;inset:0;z-index:4;background:rgba(11,18,13,.97);overflow:auto;padding:16px}.es-mk{display:flex;gap:10px;margin:8px 0}.es-mk button{font-size:24px;min-width:70px}.es-chb{position:relative}.es-chb .nb{position:absolute;top:-7px;right:-7px;background:var(--r);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700}
+.es-chp{position:absolute;right:10px;bottom:10px;width:min(360px,calc(100% - 20px));max-height:70%;z-index:3;background:rgba(19,32,26,.97);border:1px solid var(--g);border-radius:10px;display:flex;flex-direction:column;box-shadow:0 4px 18px #000a}
+.es-chp header{padding:6px 10px;border-radius:10px 10px 0 0}.es-chl{overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-height:80px}
+.es-chm{background:#0e1a13;border-radius:8px;padding:5px 8px}.es-chm.me{border:1px solid var(--l);margin-left:24px}.es-chm .w{font-size:12px;color:var(--a)}.es-chm .mo{font:17px Consolas,monospace;letter-spacing:2px;word-break:break-word;color:var(--g)}
+.es-chm .pl{font-size:14px}.es-chf{padding:8px 10px;border-top:1px solid var(--l)}.es-chf input{width:100%}.es-chf .pv{font:15px Consolas,monospace;letter-spacing:2px;color:var(--a);min-height:20px;word-break:break-word;margin:4px 0}
+.es-mseq{font:26px Consolas,monospace;color:var(--a);min-height:34px;letter-spacing:4px}`;
     document.head.appendChild(s);
   }
 
@@ -88,7 +105,7 @@
     clearTimeout(ES.t); clearTimeout(ES.wt); clearTimeout(ES.zmiana); clearInterval(ES.tick);
     if (ES.ov) { ES.ov.remove(); window.removeEventListener("message", naWiad); }
     Object.assign(ES, { id: 0, tok: "", r: null, ov: null, ifr: null, tz: 0, psig: "", gotowy: false, i: 0, pkt: 0, b: 0, pd: 0, end: 0, bon: 0, pokoj: -1, krok: 1,
-      zmiana: 0, rsig: "", aktor: false, role: [], wydT: null, extra: 0, awaria: 0, dirty: false, msig: "", gotRamka: false, nato: 0, rapsig: "", gotZmiana: 0 });
+      zmiana: 0, rsig: "", aktor: false, role: [], wydT: null, extra: 0, awaria: 0, dirty: false, msig: "", gotRamka: false, nato: 0, mi: 0, mseq: "", rapsig: "", gotZmiana: 0, chSeen: 0, chOpen: false, chSig: "", chMoje: {}, chWys: false });
   }
 
   /* ---------- wejście z gry (co 10 s z naLekcji) i własna pętla ---------- */
@@ -158,9 +175,9 @@
   }
 
   /* ---------- poczekalnia ---------- */
-  function slowo() {
+  function slowo(sel) {
     const m = { Ą: "A", Ć: "C", Ę: "E", Ł: "L", Ń: "N", Ó: "O", Ś: "S", Ź: "Z", Ż: "Z" };
-    return q("#es-in").value.toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (c) => m[c]).replace(/[^A-Z]/g, "").split("");
+    return q(sel || "#es-in").value.toUpperCase().replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (c) => m[c]).replace(/[^A-Z]/g, "").split("");
   }
   function natoRys() {
     const w = slowo(), i = ES.nato;
@@ -169,18 +186,29 @@
       .map((c) => `<button data-c="${c}">${NATO[c]}</button>`).join("") : "";
     q("#es-nm2").innerHTML = i && i >= w.length && w.length ? `<span class="es-ok">✔ Znak wywoławczy: ${w.map((c) => NATO[c]).join(" – ")}. Łączność nawiązana!</span>` : `Teraz: litera <b>${w[i] || ""}</b>`;
   }
+  function morseRys() {
+    const w = slowo("#es-mn"), i = ES.mi;
+    q("#es-mtgt").innerHTML = w.map((c, k) => `<span style="${k < i ? "color:var(--g)" : k === i ? "color:var(--a)" : "opacity:.5"}">${c}</span>`).join(" ") || "—";
+    q("#es-mseq").textContent = kropki(ES.mseq) || (i && i >= w.length ? "" : "…");
+    if (!(i && i >= w.length && w.length)) { if (!q("#es-mm").dataset.e) q("#es-mm").innerHTML = `Teraz: litera <b>${w[i] || ""}</b> – wystukaj ją kropkami i kreskami (ściąga powyżej).`; q("#es-mm").dataset.e = ""; }
+    else q("#es-mm").innerHTML = `<span class="es-ok">✔ Nadano w Morsie: ${w.map((c) => kropki(MORSE[c])).join("  /  ")}. Odbiór potwierdzony!</span>`;
+  }
   function poczekalnia(r) {
     const s = q(".es-poc");
     if (!s.dataset.b) {
       s.dataset.b = 1;
       s.innerHTML = `<header><b>OPERACJA „CZARNY KRUK”</b><span class="es-pill">Poczekalnia</span><span class="es-sp"></span><span class="es-pill">👤 ${h(ES.ctx.gracz.n)}</span></header>
 <div class="es-main"><div class="es-card"><h2>Odprawa · Pułkownik Braniewski</h2>
-<p><b>Agencie ${h(ES.ctx.gracz.n)}</b>, melduj się. W Operacji „Czarny Kruk” działa Wasza drużyna – <b>nikt nie rozwiąże pokoju sam</b>. Macie 5 pomieszczeń. W każdym trzy kroki: każdy z Was widzi inną część zagadki, więc <b>mówcie głośno, co widzicie</b>. Błędy kosztują punkty, podpowiedzi też. Powodzenia.</p>
+<p><b>Agencie ${h(ES.ctx.gracz.n)}</b>, melduj się. W Operacji „Czarny Kruk” działa Wasza drużyna – <b>nikt nie rozwiąże pokoju sam</b>. Macie 5 pomieszczeń. W każdym trzy kroki: każdy z Was widzi inną część zagadki, więc <b>piszcie do siebie na czacie 💬</b> – wiadomości idą szyfrem Morse\'a (ściągę macie poniżej), żeby w sali nie było hałasu. Wysyłajcie tylko to, o co prosi zadanie. Błędy kosztują punkty, podpowiedzi też. Powodzenia.</p>
 <div class="es-small" id="es-info"></div></div>
 <div id="es-ekip"></div>
-<div class="es-card"><h2>Ćwiczenie: znak wywoławczy (alfabet NATO)</h2><p class="es-small">Nie jest oceniane – rozgrzewka łączności. Przeliteruj swoje imię alfabetem NATO, klikając kolejne słowa.</p>
+<div class="es-card"><details><summary><b>📻 Ściąga: alfabet NATO i Morse'a</b> <span class="es-small">(kliknij, żeby rozwinąć – nie musisz znać na pamięć)</span></summary><p></p>${sciagaHtml()}</details></div>
+<div class="es-card"><h2>Ćwiczenie 1: znak wywoławczy (alfabet NATO)</h2><p class="es-small">Nie jest oceniane – rozgrzewka łączności. Przeliteruj swoje imię alfabetem NATO, klikając kolejne słowa.</p>
 <div>Imię: <input id="es-in" maxlength="12" style="width:140px" value="${h(String(ES.ctx.gracz.n).split(/[\s(]/)[0])}"></div>
 <div class="es-call" id="es-tgt"></div><div class="es-natok" id="es-keys"></div><div class="es-bar2"><i id="es-pb"></i></div><div id="es-nm2" class="es-small" style="margin-top:6px"></div></div>
+<div class="es-card" id="es-morse"><h2>Ćwiczenie 2: nadajemy w Morsie</h2><p class="es-small">Też nieocenianie. Wystukaj swoje imię: dla każdej litery klikaj • (kropka) i – (kreska) według ściągi.</p>
+<div>Imię: <input id="es-mn" maxlength="8" style="width:140px" value="${h(String(ES.ctx.gracz.n).split(/[\s(]/)[0].slice(0, 8))}"></div>
+<div class="es-call" id="es-mtgt"></div><div class="es-mseq" id="es-mseq"></div><div class="es-mk"><button data-m=".">•</button><button data-m="-">–</button></div><div id="es-mm" class="es-small"></div></div>
 <div class="es-card" style="text-align:center"><div class="es-big" id="es-rdy">Gotowość: ✘</div><button id="es-rb">Zgłaszam gotowość</button>
 <div class="es-small" style="margin-top:6px">START po sygnale nauczyciela, gdy wszyscy zgłoszą gotowość.</div></div></div>`;
       q("#es-in").oninput = () => { ES.nato = 0; q("#es-pb").style.width = "0"; natoRys(); };
@@ -191,7 +219,16 @@
         else q("#es-nm2").innerHTML = `<span class="es-bad">✘ To nie jest ${NATO[b.dataset.c]} dla litery ${w[ES.nato]}. Spróbuj jeszcze raz.</span>`;
       };
       q("#es-rb").onclick = () => { ES.gotowy = !ES.gotowy; ES.gotZmiana = Date.now() + 6000; gotRys(); api({ op: "gotowy", v: ES.gotowy ? 1 : 0 }).catch(() => {}); };
-      natoRys();
+      q("#es-mn").oninput = () => { ES.mi = 0; ES.mseq = ""; morseRys(); };
+      q("#es-morse").onclick = (ev) => {
+        const b = ev.target.closest("button[data-m]"); if (!b) return;
+        const w = slowo("#es-mn"); if (ES.mi >= w.length) return;
+        const kod = MORSE[w[ES.mi]]; ES.mseq += b.dataset.m;
+        if (ES.mseq === kod) { ES.mi++; ES.mseq = ""; q("#es-mm").dataset.e = ""; }
+        else if (!kod.startsWith(ES.mseq)) { ES.mseq = ""; q("#es-mm").dataset.e = 1; q("#es-mm").innerHTML = `<span class="es-bad">✘ To nie jest ${w[ES.mi]}. Zacznij tę literę jeszcze raz.</span>`; }
+        morseRys();
+      };
+      natoRys(); morseRys();
     }
     const n = r.dr ? r.dr.sklad.length : 0, got = (r.dr && r.dr.got) || [];
     if (r.dr && r.dr.rola >= 0 && got[r.dr.rola] != null && ES.gotowy !== !!got[r.dr.rola] && !(ES.gotZmiana > Date.now())) { ES.gotowy = !!got[r.dr.rola]; gotRys(); }
@@ -202,7 +239,7 @@
     const moje = role(r.dr.rola, n);
     q("#es-ekip").innerHTML = `<div class="es-grid"><div class="es-card"><h2>Twoja drużyna: ${h(nazwaDr(r.d))}</h2>
       ${r.dr.sklad.map((x, i) => `<div class="es-mate${i === r.dr.rola ? " me" : ""}"><span class="es-dot${got[i] ? " on" : ""}"></span>${h(x)}${i === r.dr.rola ? " (Ty)" : ""}<span class="rl">${h(rolaTxt(i, n))}</span></div>`).join("")}
-      <p class="es-small">${moje.length > 1 ? "Masz kilka ról – w pokoju przełączasz widoki zakładkami." : ""}${r.dr.rola === 0 ? " Jesteś Technikiem: tylko Ty klikasz w systemie – reszta drużyny podpowiada." : " Klika Technik – Ty dyktujesz mu, co widzisz."}</p></div>
+      <p class="es-small">${moje.length > 1 ? "Masz kilka ról – w pokoju przełączasz widoki zakładkami." : ""}${r.dr.rola === 0 ? " Jesteś Technikiem: tylko Ty klikasz w systemie – reszta drużyny podpowiada na czacie 💬." : " Klika Technik – Ty piszesz mu na czacie 💬, co widzisz."}</p></div>
       <div class="es-card"><h2>Twoje role – co widzisz</h2>${moje.map((j) => `<p><b>${ROLE[j].n}</b><br><span class="es-small">${ROLE[j].o}</span></p>`).join("")}</div></div>`;
   }
   function gotRys() {
@@ -216,16 +253,49 @@
     if (!s.dataset.b) {
       s.dataset.b = 1;
       s.innerHTML = `<div class="es-bar"><b>CZARNY KRUK</b><span class="es-pill" id="es-dr"></span><span class="es-pill" id="es-pok"></span><span class="es-sp"></span>
-        <span class="es-pill" id="es-rl"></span><span class="es-pill" id="es-pkt"></span><span class="es-pill" id="es-cz"></span></div>
-        <div class="es-kont"><iframe class="es-ifr" title="Pokój"></iframe><div class="es-ban" hidden></div><div class="es-awa" hidden></div></div>`;
+        <button id="es-chb" class="es-chb" title="Czat drużyny (szyfrowany Morsem)">💬 Wiadomości<span class="nb" hidden></span></button><button id="es-scb" title="Alfabet NATO i Morse'a">📻 Ściąga</button><span class="es-pill" id="es-rl"></span><span class="es-pill" id="es-pkt"></span><span class="es-pill" id="es-cz"></span></div>
+        <div class="es-kont"><iframe class="es-ifr" title="Pokój"></iframe><div class="es-ban" hidden></div><div class="es-chp" hidden><header><b>💬 Wiadomości drużyny</b><span class="es-sp"></span><button id="es-chx">✕</button></header>
+<div class="es-small" style="padding:6px 10px 0">💡 Wysyłajcie <b>tylko to, o co prosi zadanie</b> (np. jedno słowo) – wiadomość idzie szyfrem Morse'a, a odczytanie go kosztuje czas. Użyj 📻 Ściągi.</div>
+<div class="es-chl" id="es-chl"></div><div class="es-chf"><input id="es-chi" maxlength="40" placeholder="Wiadomość (max 40 znaków, bez polskich liter)" autocomplete="off"><div class="pv" id="es-chv"></div><button id="es-chs">Nadaj w Morsie</button></div></div><div class="es-awa" hidden></div><div class="es-sc" hidden><p><button id="es-scx">✕ Zamknij ściągę</button></p><h2 style="color:var(--a)">Alfabet NATO i Morse'a</h2>${sciagaHtml()}</div></div>`;
       ES.ifr = q(".es-ifr");
+      q("#es-scb").onclick = () => { q(".es-sc").hidden = !q(".es-sc").hidden; };
+      q("#es-scx").onclick = () => { q(".es-sc").hidden = true; };
+      q("#es-chb").onclick = () => { ES.chOpen = !ES.chOpen; czatPokaz(); };
+      q("#es-chx").onclick = () => { ES.chOpen = false; czatPokaz(); };
+      q("#es-chi").oninput = () => { q("#es-chv").textContent = kropki(toMorse(q("#es-chi").value)); };
+      q("#es-chi").onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === "Enter") czatWyslij(); };
+      q("#es-chs").onclick = czatWyslij;
     }
     q("#es-dr").textContent = "Drużyna " + nazwaDr(r.d);
     q("#es-rl").textContent = ES.role.map((j) => ROLE[j].n).join(" + ") + (ES.aktor ? "" : " · klika Technik");
     q("#es-pkt").textContent = "★ " + ES.pkt;
     const rs = ES.role.join("") + ES.aktor;
     if (rs !== ES.rsig) { ES.rsig = rs; ramkaUstaw(false); }
-    sync();
+    sync(); czatRys(r);
+  }
+  /* ---------- czat drużyny (Morse) ---------- */
+  function czatPokaz() {
+    q(".es-chp").hidden = !ES.chOpen;
+    if (ES.chOpen) { ES.chSig = ""; czatRys(ES.r); setTimeout(() => { const i = q("#es-chi"); if (i) i.focus(); }, 50); }
+  }
+  function czatRys(r) {
+    const l = q("#es-chl"); if (!l || !r || !r.dr) return;
+    const ch = r.dr.ch || [], me = ES.ctx.gracz.n, mx = ch.reduce((a, m) => Math.max(a, m.i), 0), n = r.dr.sklad.length;
+    if (ES.chOpen) ES.chSeen = mx;
+    const nb = ch.filter((m) => m.i > ES.chSeen && m.a !== me).length, b = q("#es-chb .nb");
+    b.hidden = !nb; b.textContent = nb;
+    const sig = mx + "|" + ES.chOpen + "|" + ch.length; if (sig === ES.chSig) return; ES.chSig = sig;
+    const dol = l.scrollTop + l.clientHeight >= l.scrollHeight - 30;
+    l.innerHTML = ch.map((m) => { const moje = m.a === me;
+      return `<div class="es-chm${moje ? " me" : ""}"><div class="w">${moje ? "Ty" : h(m.a)} · ${h(rolaTxt(m.r, n))}</div><div class="mo">${h(kropki(m.t))}</div>${moje && ES.chMoje[m.t] ? `<div class="pl">„${h(ES.chMoje[m.t])}”</div>` : ""}</div>`; }).join("") || `<div class="es-small">Brak wiadomości.</div>`;
+    if (dol || ES.chOpen) l.scrollTop = l.scrollHeight;
+  }
+  async function czatWyslij() {
+    const i = q("#es-chi"), t = i.value, m = toMorse(t);
+    if (!m || ES.chWys) return;
+    ES.chWys = true; ES.chMoje[m] = t.trim().slice(0, 40); i.value = ""; q("#es-chv").textContent = "";
+    try { const r = await api({ op: "czat", t: m }); if (r && r.ok && r.jest) aktualizuj(r); } catch (e) { tost("Nie udało się nadać – spróbuj jeszcze raz."); i.value = t; }
+    ES.chWys = false;
   }
   function ramkaUstaw(zKrokiem) {
     if (!ES.ifr || !ES.ifr.contentWindow || !ES.gotRamka) return;
@@ -328,5 +398,5 @@ ${rk.map((x, i) => `<tr${x.d === r.d ? ' class="me"' : ""}><td>${i + 1}</td><td>
     tab(akt);
   }
 
-  window.ESCAPE = { tyk, etok, ROLE, DRUZYNY, POKOJE, KROKOW, PREMIA_CZAS, nazwaDr, role, rolaTxt, indyw, sumaDr, procent, ranking, mmss };
+  window.ESCAPE = { toMorse, tyk, etok, ROLE, DRUZYNY, POKOJE, KROKOW, PREMIA_CZAS, nazwaDr, role, rolaTxt, indyw, sumaDr, procent, ranking, mmss };
 })();

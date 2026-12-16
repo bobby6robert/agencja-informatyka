@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape room – podgląd od środka</title>
+<style>
+:root{--bg:#0b120d;--p:#13201a;--l:#2a4a38;--g:#7CFC9A;--a:#ffb300;--t:#d7e8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.4 system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;height:100vh}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--p);border-bottom:2px solid var(--l)}
+.bar b{color:var(--g);letter-spacing:1px}.bar label{display:flex;gap:5px;align-items:center}
+select,button{background:#1d3328;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:5px 10px;font:inherit}button{cursor:pointer}
+.pill{border:1px solid var(--l);border-radius:20px;padding:2px 12px}.mala{opacity:.7;font-size:12px}
+iframe{flex:1;border:0;width:100%}
+</style></head><body>
+<div class="bar"><b>🔐 PODGLĄD ESCAPE ROOMU</b>
+<label>Pokój <select id="pok"></select></label>
+<label>Krok <select id="krok"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Widok jak uczeń: <select id="kto"></select></label>
+<label><input type="checkbox" id="akt" checked> klikam (Technik)</label>
+<button id="rst">↺ Od nowa</button>
+<span class="pill" id="lic">★ 0 · błędy 0 · podpowiedzi 0</span>
+<span class="mala">Tylko podgląd – nic nie zapisuje się w arkuszu. Uczeń z kilkoma rolami przełącza je zakładkami w pokoju.</span></div>
+<iframe id="f" title="Pokój"></iframe>
+<script src="../tresc/klasa1/gra/escape.js"></script>
+<script>
+const X=window.ESCAPE,$=id=>document.getElementById(id),L="TAZL";
+$("pok").innerHTML=X.POKOJE.map((n,i)=>`<option value="${i}">${i+1}. ${n}</option>`).join("");
+const opcje=[["Wszystkie cztery role",[0,1,2,3]]];
+[2,3,4].forEach(n=>{for(let i=0;i<n;i++)opcje.push([`Drużyna ${n}-osobowa · uczeń ${i+1}: ${X.rolaTxt(i,n)}${i?"":" (klika)"}`,X.role(i,n),i===0]);});
+$("kto").innerHTML=opcje.map((o,i)=>`<option value="${i}">${o[0]}</option>`).join("");
+let pkt=0,b=0,pd=0,ready=false;
+const f=$("f"),lic=()=>$("lic").textContent=`★ ${pkt} · błędy ${b} · podpowiedzi ${pd}`;
+function ustaw(zKrokiem){if(!ready)return;const o=opcje[+$("kto").value];
+  f.contentWindow.postMessage({esc:1,t:"ustaw",role:o[1].map(j=>L[j]),aktor:$("akt").checked,krok:zKrokiem?+$("krok").value:0},"*")}
+function laduj(){ready=false;pkt=b=pd=0;lic();f.src="../tresc/klasa1/gra/escape/pokoj"+(+$("pok").value+1)+".html?"+Date.now()}
+$("pok").onchange=laduj;$("rst").onclick=laduj;$("kto").onchange=()=>{const o=opcje[+$("kto").value];$("akt").checked=!!(o[1].includes(0));ustaw(false)};
+$("akt").onchange=()=>ustaw(false);
+$("krok").onchange=()=>{if(ready)f.contentWindow.postMessage({esc:1,t:"idz",krok:+$("krok").value},"*")};
+addEventListener("message",ev=>{if(ev.source!==f.contentWindow)return;const m=ev.data;if(!m||!m.esc)return;
+  if(m.t==="gotowy"){ready=true;ustaw(true)}
+  else if(m.t==="krok"){pkt+=100;const k=+$("krok").value;if(k<3)$("krok").value=k+1;lic()}
+  else if(m.t==="blad"){pkt-=m.p;b++;lic()}else if(m.t==="podp"){pkt-=m.p;pd++;lic()}});
+laduj();
+</script></body></html>
