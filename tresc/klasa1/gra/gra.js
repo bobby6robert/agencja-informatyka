@@ -394,17 +394,18 @@
   function logowanieNauczyciela(box) {
     box.innerHTML = `<form class="karta login" autocomplete="off">
       <h2>👩‍🏫 Tryb nauczyciela</h2>
-      <label>Hasło do panelu nauczyciela<input name="haslo" type="password" required autocomplete="current-password"></label>
+      ${window.AGENCJA_GOOGLE && AGENCJA_GOOGLE.dostepne() ? `<div id="gg" style="min-height:44px;margin:8px 0"></div><p class="mala">lub hasłem zapasowym:</p>` : ""}
+      <label>Hasło do panelu nauczyciela<input name="haslo" type="password" autocomplete="current-password"></label>
       <p><button class="glowny" type="submit">Dalej ▸</button> <button type="button" class="link" data-wroc>Wróć</button></p>
       <p class="blad" aria-live="polite"></p></form>`;
     const f = $("form", box), bl = $(".blad", box);
     $("[data-wroc]", box).onclick = () => logowanie();
     f.haslo.focus();
-    f.onsubmit = async (e) => {
-      e.preventDefault(); bl.textContent = "Łączę z centralą…";
+    const wejdz = async (haslo) => {
+      bl.textContent = "Łączę z centralą…";
       try {
-        const r = await api("nauczyciel", { haslo: f.haslo.value });
-        if (!r.ok) { bl.textContent = { haslo: "Złe hasło.", blokada: "Za dużo prób. Odczekaj 10 minut.", brakHasla: "Najpierw ustaw hasło w arkuszu (Ustawienia, B1)." }[r.e] || "Nie udało się zalogować."; return; }
+        const r = await api("nauczyciel", { haslo });
+        if (!r.ok) { if (r.e === "sesja" && window.AGENCJA_GOOGLE) AGENCJA_GOOGLE.wyczysc(); bl.textContent = { sesja: "Sesja wygasła – zaloguj się ponownie.", haslo: "Złe hasło.", blokada: "Za dużo prób. Odczekaj 10 minut.", brakHasla: "Najpierw ustaw hasło w arkuszu (Ustawienia, B1)." }[r.e] || "Nie udało się zalogować."; return; }
         const klasy = r.klasy.filter((k) => String(k.k).charAt(0) === String(F.klasa))
           .sort((a, b) => a.k.localeCompare(b.k) || String(a.g).localeCompare(String(b.g)));
         if (!klasy.length) { bl.textContent = `W arkuszu nie ma klas ${F.klasa}.`; return; }
@@ -425,6 +426,10 @@
         };
       } catch (er) { bl.textContent = er.stary ? "Zaktualizuj skrypt w arkuszu (nowa wersja ranking.gs)." : "Brak połączenia z centralą."; }
     };
+    f.onsubmit = (e) => { e.preventDefault(); if (f.haslo.value) wejdz(f.haslo.value); };
+    if ($("#gg")) AGENCJA_GOOGLE.przycisk($("#gg"), api, (t) => wejdz(t), (m) => { bl.textContent = m; });
+    const tk = window.AGENCJA_GOOGLE && AGENCJA_GOOGLE.tok();
+    if (tk) wejdz(tk);   // jesteś już zalogowany (Panel / Prowadzenie / wcześniejsze logowanie)
   }
 
   function wyborMotywu() {

@@ -68,6 +68,7 @@ p.blad[style*="font-weight:700"]{background:color-mix(in srgb,var(--zle) 8%,var(
 <body>
 <header><b>Agencja</b><span>Panel nauczyciela</span><span style="flex:1"></span><span id="stan" class="mute" style="color:#94a3b8"></span></header>
 <main id="app"></main>
+<script src="../tresc/klasa1/gra/google.js"></script>
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
@@ -88,7 +89,7 @@ try{const z=JSON.parse(localStorage.getItem("agencja-panel-filtry")||"{}");filtr
 const zapiszFiltry=()=>{try{localStorage.setItem("agencja-panel-filtry",JSON.stringify({f:filtr,g:filtrG,k:kolej}))}catch(e){}};   // kolej: "nazwisko" (jak w dzienniku) albo "imie"   // filtrG: "" wszystkie, "-" bez grupy, inaczej numer grupy
 const wRoczniku=x=>String(x.k||"")[0]===rocz;
 const filtruj=()=>Object.assign({},D0,{gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
-try{haslo=sessionStorage.getItem("agencja-panel")||""}catch(e){}
+try{haslo=(window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.tok())||sessionStorage.getItem("agencja-panel")||""}catch(e){}
 
 async function api(a,d){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},d,{a}))});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("stary")}}
 const stopien=xp=>{let i=0;F.progi.forEach((p,j)=>{if(xp>=p)i=j});return F.motywy.det.stopnie[i]};
@@ -100,17 +101,18 @@ function stanUcznia(g){try{return JSON.parse(g.stan||"{}")}catch(e){return {}}}
 function logowanie(msg){
   app.innerHTML=`<div class="karta" style="max-width:420px;margin:40px auto"><h2>Logowanie</h2>
   <p class="mute">Hasło ustawiasz w arkuszu Google, karta „Ustawienia”, komórka B1.</p>
-  <form><p><input type="password" name="h" placeholder="Hasło nauczyciela" autocomplete="current-password" style="width:100%"></p>
+  <form>${window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.dostepne()?`<div id="ggw"><div id="gg" style="min-height:44px"></div><p class="mute" style="margin:.8em 0 .2em">lub hasłem zapasowym:</p></div>`:""}<p><input type="password" name="h" placeholder="Hasło nauczyciela" autocomplete="current-password" style="width:100%"></p>
   <p><button class="glowny">Zaloguj</button></p><p class="blad">${esc(msg||"")}</p></form></div>`;
   const f=$("form");f.h.focus();
   f.onsubmit=e=>{e.preventDefault();haslo=f.h.value;wczytaj()};
+  if($("#gg"))AGENCJA_GOOGLE.przycisk($("#gg"),api,t=>{haslo=t;wczytaj()},m=>{$(".blad").textContent=m});
 }
 async function wczytaj(){
   $("#stan").textContent="Wczytuję…";
   try{
     const r=await api("panel",{haslo});
-    if(!r.ok){$("#stan").textContent="";return logowanie({haslo:"Złe hasło.",brakHasla:"Najpierw wpisz hasło w arkuszu (karta „Ustawienia”, komórka B1).",blokada:"Za dużo prób. Odczekaj 10 minut."}[r.e]||"Błąd logowania.")}
-    try{sessionStorage.setItem("agencja-panel",haslo)}catch(e){}
+    if(!r.ok){$("#stan").textContent="";if(r.e==="sesja"&&window.AGENCJA_GOOGLE)AGENCJA_GOOGLE.wyczysc();return logowanie({sesja:"Sesja wygasła – zaloguj się ponownie.",haslo:"Złe hasło.",brakHasla:"Najpierw wpisz hasło w arkuszu (karta „Ustawienia”, komórka B1).",blokada:"Za dużo prób. Odczekaj 10 minut."}[r.e]||"Błąd logowania.")}
+    try{if(haslo.length!==64)sessionStorage.setItem("agencja-panel",haslo)}catch(e){}
     D0=r;D=filtruj();$("#stan").textContent="Odświeżono "+new Date().toLocaleTimeString("pl-PL");rysuj();
   }catch(e){$("#stan").textContent="";logowanie(e.message==="stary"?"Skrypt w arkuszu nie jest jeszcze zaktualizowany (instrukcja w folderze DLA-NAUCZYCIELA).":"Brak połączenia z arkuszem.")}
 }
@@ -129,7 +131,7 @@ function rysuj(){
   $$("[data-z]").forEach(b=>b.onclick=()=>{zak=b.dataset.z;rysuj()});
   $$("[data-rocz]").forEach(b=>b.onclick=()=>{rocz=b.dataset.rocz;try{localStorage.setItem("agencja-rocznik",rocz)}catch(e){}D=filtruj();filtr="";filtrG="";zapiszFiltry();rysuj()});
   $("[data-odsw]").onclick=wczytaj;
-  $("[data-wyl]").onclick=()=>{haslo="";try{sessionStorage.removeItem("agencja-panel")}catch(e){}D=null;logowanie()};
+  $("[data-wyl]").onclick=()=>{haslo="";if(window.AGENCJA_GOOGLE)AGENCJA_GOOGLE.wyczysc();try{sessionStorage.removeItem("agencja-panel")}catch(e){}D=null;logowanie()};
   const t=$("#tresc");
   if(zak==="uczniowie")uczniowie(t,odd);
   if(zak==="klasy")klasy(t);

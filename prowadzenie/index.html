@@ -69,6 +69,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 </head>
 <body data-m="det">
 <div id="app"></div>
+<script src="../tresc/klasa1/gra/google.js"></script>
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
@@ -96,7 +97,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const app=$("#app");
 async function api(a,d){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},d,{a}))});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("stary")}}
 let haslo="",D=null,klasa=null,etapI=1,krok="plan",timer=null,dzienPl=null,teoriaNr=null;
-try{haslo=sessionStorage.getItem("agencja-panel")||"";const z=JSON.parse(sessionStorage.getItem("agencja-prow")||"{}");if(z.k)klasa=z.k;if(z.e!=null)etapI=z.e}catch(e){}
+try{haslo=(window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.tok())||sessionStorage.getItem("agencja-panel")||"";const z=JSON.parse(sessionStorage.getItem("agencja-prow")||"{}");if(z.k)klasa=z.k;if(z.e!=null)etapI=z.e}catch(e){}
 const zapamietaj=()=>{try{sessionStorage.setItem("agencja-prow",JSON.stringify({k:klasa,e:etapI}))}catch(e){}};
 
 /* klasa = „oddział|grupa”, np. „1C|2”; pusta grupa = cała klasa */
@@ -124,16 +125,17 @@ const DNI=["","Poniedziałek","Wtorek","Środa","Czwartek","Piątek"];
 /* ---------- logowanie ---------- */
 function logowanie(msg){
   document.body.dataset.m="det";
-  app.innerHTML=`<form class="karta login"><h2>Prowadzenie lekcji</h2><p class="mala">Zaloguj się hasłem do panelu nauczyciela.</p>
+  app.innerHTML=`<form class="karta login"><h2>Prowadzenie lekcji</h2><p class="mala">Zaloguj się kontem Google nauczyciela.</p>${window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.dostepne()?`<div id="ggw"><div id="gg" style="min-height:44px"></div><p class="mute" style="margin:.8em 0 .2em">lub hasłem zapasowym:</p></div>`:""}
     <p><input type="password" name="h" placeholder="Hasło nauczyciela" style="width:100%;padding:.6em;border-radius:10px;font:inherit" autocomplete="current-password"></p>
     <p><button class="glowny">Zaloguj</button></p><p class="blad">${esc(msg||"")}</p></form>`;
   const f=$("form");f.h.focus();f.onsubmit=e=>{e.preventDefault();haslo=f.h.value;wczytaj(true)};
+  if($("#gg"))AGENCJA_GOOGLE.przycisk($("#gg"),api,t=>{haslo=t;wczytaj(true)},m=>{$(".blad").textContent=m});
 }
 async function wczytaj(pierwszy){
   try{
     const r=await api("panel",{haslo});
-    if(!r.ok){if(pierwszy)return logowanie({haslo:"Złe hasło.",brakHasla:"Najpierw ustaw hasło w arkuszu (Ustawienia, B1).",blokada:"Za dużo prób. Odczekaj 10 minut."}[r.e]||"Błąd logowania.");return}
-    try{sessionStorage.setItem("agencja-panel",haslo)}catch(e){}
+    if(!r.ok){if(r.e==="sesja"){if(window.AGENCJA_GOOGLE)AGENCJA_GOOGLE.wyczysc();return logowanie("Sesja wygasła – zaloguj się ponownie.")}if(pierwszy)return logowanie({haslo:"Złe hasło.",brakHasla:"Najpierw ustaw hasło w arkuszu (Ustawienia, B1).",blokada:"Za dużo prób. Odczekaj 10 minut."}[r.e]||"Błąd logowania.");return}
+    try{if(haslo.length!==64)sessionStorage.setItem("agencja-panel",haslo)}catch(e){}
     D=r;D.plan=D.plan||[];if(!K())klasa=D.klasy[0]?klucz(D.klasy[0]):null;
     if(pierwszy)rysuj();else if(krok==="podglad")podglad();
   }catch(e){if(pierwszy)logowanie(e.message==="stary"?"Zaktualizuj skrypt w arkuszu.":"Brak połączenia z arkuszem.")}
