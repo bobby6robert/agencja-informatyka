@@ -1,7 +1,7 @@
 {
-  "wersja": 47,
-  "data": "2026-12-17 13:16",
-  "opis": "Poprawki kartkowek: liczy sie lepsza proba takze przy zadaniach do sprawdzenia",
+  "wersja": 48,
+  "data": "2026-12-17 13:21",
+  "opis": "Panel: scalanie podwojnych kont, zapis punktow u wszystkich naraz",
   "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
   "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",

@@ -161,13 +161,16 @@ function sprawdz(t){
       ${Object.entries(x.t.otw).map(([q,o])=>`<div style="border-top:1px solid var(--linia,#ddd);padding:8px 0"><p><b>${esc(o.q)}</b> <span class="mute">(max ${o.m} pkt)</span></p>
         ${o.kryt?`<p class="mute">Kryteria: ${esc(o.kryt)}</p>`:""}<blockquote style="margin:6px 0;padding:8px 12px;background:color-mix(in srgb,var(--nav,#36c) 8%,transparent);border-radius:8px;white-space:pre-wrap">${esc(o.odp)||"<i>brak odpowiedzi</i>"}</blockquote>
         <p>Punkty: ${(Number.isInteger(+o.m)?Array.from({length:o.m+1},(_,p)=>p):[0,+o.m]).map(p=>`<label style="margin-right:10px"><input type="radio" name="o${i}-${esc(q)}" value="${p}" ${o.p===p?"checked":""}> ${p}</label>`).join("")}</p></div>`).join("")}
-      <p><button data-zo="${i}">Zapisz punkty</button> <span class="mute" id="st${i}"></span></p></div>`).join("")||`<div class="karta mute">Nic nie czeka na sprawdzenie. 🎉</div>`}`;
+      <p><span class="mute" id="st${i}"></span></p></div>`).join("")||`<div class="karta mute">Nic nie czeka na sprawdzenie. 🎉</div>`}
+    ${lista.length?`<div class="karta" style="position:sticky;bottom:0;z-index:5"><button class="glowny" id="zoWszystkie">Zapisz punkty u wszystkich</button> <span class="mute" id="zoSt">Zapisują się tylko osoby, u których zaznaczyłeś punkty.</span></div>`:""}`;
   $("#pokOc").onchange=e=>{pokazOcenione=e.target.checked;sprawdz(t)};
-  $$("[data-zo]",t).forEach(b=>b.onclick=async()=>{const i=+b.dataset.zo,x=lista[i],pkt={};
-    Object.keys(x.t.otw).forEach(q=>{const r=t.querySelector(`input[name="o${i}-${CSS.escape(q)}"]:checked`);if(r)pkt[q]=+r.value});
-    if(!Object.keys(pkt).length)return $("#st"+i).textContent="Zaznacz punkty.";
-    const r=await akcja("ocenOtwarte",{n:x.g.n,k:x.g.k,etap:x.e.id,pkt},$("#st"+i));
-    if(r)await wczytaj()});
+  const zw=$("#zoWszystkie");
+  if(zw)zw.onclick=async()=>{
+    const zad=lista.map((x,i)=>{const pkt={};Object.keys(x.t.otw).forEach(q=>{const r=t.querySelector(`input[name="o${i}-${CSS.escape(q)}"]:checked`);if(r)pkt[q]=+r.value});return {x,i,pkt}}).filter(z=>Object.keys(z.pkt).length);
+    if(!zad.length){$("#zoSt").textContent="Zaznacz punkty przynajmniej u jednej osoby.";return}
+    zw.disabled=true;let ok=0,bl=0;
+    for(const z of zad){$("#zoSt").textContent=`Zapisuję… ${ok+bl+1}/${zad.length}`;(await akcja("ocenOtwarte",{n:z.x.g.n,k:z.x.g.k,etap:z.x.e.id,pkt:z.pkt},$("#st"+z.i)))?ok++:bl++}
+    $("#zoSt").textContent=`✔ Zapisano: ${ok}${bl?`, błędy: ${bl}`:""}.`;await wczytaj()};
 }
 
 function ocenaTestu(sk,mx){const p=Math.round((+sk||0)/(+mx||1)*100);for(const [g,o] of F.skalaTestow)if(p>=g-1e-9)return o;return "1"}
@@ -320,13 +323,25 @@ function listaDziennika(){
         <td><select data-dz>${opcje(w.g.k,w.wyb)}</select>${w.wyb<0&&w.ile>1?` <span class="blad">wybierz (${w.ile} pasują)</span>`:w.wyb<0?` <span class="blad">nie rozpoznano</span>`:""}</td>
         <td data-zm class="mute" style="white-space:normal"></td></tr>`).join("")}</table></div>
       ${bezKonta.length?`<p class="mute">Bez konta w grze (${bezKonta.length}): ${bezKonta.map(e=>esc(e.k+(e.g?"/"+e.g:"")+" "+e.nazw+" "+e.imie)).join(", ")}</p>`:""}
+      <div id="dzDubl"></div>
       <p><button class="glowny" id="dzZap">Zapisz zmiany</button> <span class="mute" id="dzSt2"></span></p>`;
     const zmiana=tr=>{const w=wiersze[+tr.dataset.r],i=+$("[data-dz]",tr).value,e=L[i];
       if(!e)return null;const z={w,e,g:e.g&&String(e.g)!==String(w.g.g||"")?e.g:null,nz:e.nz!==String(w.g.nz||"")?e.nz:null};return z.g||z.nz?z:null};
     const pokaz=()=>{const ile={};$$("tr[data-r]",$("#dzW")).forEach(tr=>{const v=$("[data-dz]",tr).value;if(v>=0)ile[v]=(ile[v]||0)+1});
       $$("tr[data-r]",$("#dzW")).forEach(tr=>{const z=zmiana(tr),v=$("[data-dz]",tr).value;
         $("[data-zm]",tr).innerHTML=(ile[v]>1?`<span class="blad">⚠ ten sam uczeń przy ${ile[v]} kontach (podwójne konto?)</span><br>`:"")+(z?[z.g?"grupa → "+esc(z.g):"",z.nz?"→ "+esc(z.nz):""].filter(Boolean).join("<br>"):"bez zmian")})};
-    $$("[data-dz]",$("#dzW")).forEach(s=>s.onchange=pokaz);pokaz();
+    const dubl=()=>{   // dwa konta przypisane do tego samego ucznia: postęp „najlepszy z dwóch” na konto nowsze, stare znika
+      const gr={};$$("tr[data-r]",$("#dzW")).forEach(tr=>{const v=$("[data-dz]",tr).value;if(v>=0)(gr[v]=gr[v]||[]).push(wiersze[+tr.dataset.r].g)});
+      const par=Object.values(gr).filter(a=>a.length>1).map(a=>{const s=[...a].sort((x,y)=>D0.gracze.indexOf(y)-D0.gracze.indexOf(x));return {nowy:s[0],starsze:s.slice(1)}});
+      $("#dzDubl").innerHTML=par.length?`<div class="karta" style="margin-top:10px"><h4>Podwójne konta: ${par.length}</h4>
+        <p class="mute">Zostaje konto założone później. Dostaje najlepsze wyniki z obu kont, grupę i imię z dziennika. Stare konto znika (kopia wiersza w karcie „Kopie scalen” w arkuszu).</p>
+        ${par.map(p=>`<div>zostaje <b>${esc(p.nowy.n)}</b> (${p.nowy.xp} XP) ← z ${p.starsze.map(x=>`<b>${esc(x.n)}</b> (${x.xp} XP)`).join(", ")}</div>`).join("")}
+        <p><button class="glowny" id="dzScal">Scal ${par.length} par</button> <span class="mute" id="dzSt3"></span></p></div>`:"";
+      if($("#dzScal"))$("#dzScal").onclick=async()=>{
+        $("#dzScal").disabled=true;let ok=0,bl=0;const sc=par.flatMap(p=>p.starsze.map(s=>({nowy:p.nowy,stary:s})));
+        for(const z of sc){$("#dzSt3").textContent=`Scalam… ${ok+bl+1}/${sc.length}`;(await akcja("scalKonta",{k:z.nowy.k,nowy:z.nowy.n,stary:z.stary.n},null))?ok++:bl++}
+        $("#dzSt3").textContent=`✔ Scalono: ${ok}${bl?`, błędy: ${bl}`:""}. Odświeżam…`;await wczytaj()}};
+    $$("[data-dz]",$("#dzW")).forEach(s=>s.onchange=()=>{pokaz();dubl()});pokaz();dubl();
     $("#dzZap").onclick=async()=>{
       const zad=$$("tr[data-r]",$("#dzW")).map(zmiana).filter(Boolean);
       if(!zad.length){$("#dzSt2").textContent="Nic do zmiany.";return}
