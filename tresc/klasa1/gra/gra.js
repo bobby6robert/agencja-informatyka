@@ -1507,8 +1507,9 @@
   const etapTestu = (id) => F.etapy.find((x) => x.id === id && x.gra);
   const czekaPoprawa = (e, run) => !!(run && run.poprawa && run.etap === e.id && S.testy[e.id] && S.testy[e.id].popr !== run.id);   // nauczyciel uruchomił poprawę, jeszcze nie napisana
   function testNajlepszy(p, popr) {   // to samo co testNajlepszy_ w ranking.gs: liczy się lepsze podejście (niesprawdzone otwarte – na wierzchu)
-    let i = p.findIndex((x) => x.doOceny);
-    if (i < 0) i = p.reduce((b, x, j) => ((+x.s || 0) / (+x.m || 1) > (+p[b].s || 0) / (+p[b].m || 1) ? j : b), 0);
+    /* lepsze podejście wg wyniku już sprawdzonego; przy remisie – to z zadaniami otwartymi do sprawdzenia (może jeszcze wzrosnąć) */
+    const u = (x) => (+x.s || 0) / (+x.m || 1);
+    const i = p.reduce((b, x, j) => (u(x) > u(p[b]) + 1e-9 || (Math.abs(u(x) - u(p[b])) <= 1e-9 && x.doOceny && !p[b].doOceny) ? j : b), 0);
     return Object.assign(JSON.parse(JSON.stringify(p[i])), { proby: p, pi: i }, popr ? { popr } : {});
   }
   function testSprawdz(run) {
@@ -1585,6 +1586,7 @@
     if (!document.hidden && $("#cel-klasy") && !$(".nakladka") && !$(".zadanie") && !$(".akta")) celKlasy();
   }, 20000);
   if (oczysc()) { S.xp = liczXP(); zapisz(); }
+  Object.keys(S.testy || {}).forEach((id) => { const t = S.testy[id]; if (t && t.proby && t.proby.length > 1) { const n = testNajlepszy(t.proby, t.popr); if (n.pi !== t.pi) { S.testy[id] = n; S.xp = liczXP(); zapisz(); } } });   // poprawki zapisane starą regułą: przelicz na lepsze podejście
   S.xp = liczXP();
   if (!S.motyw || (!S.gracz && !S.lokalny) || !S.wybralMotyw) start(); else { mapa(); chmuraTeraz(); srodowisko(); }
   BZ.t = setTimeout(burzaTyk, 2000);
