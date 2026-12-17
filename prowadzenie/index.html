@@ -36,7 +36,7 @@
 .czytW b{color:var(--akc)}.czytW code{font:700 .95em Consolas,monospace;background:#000;color:var(--akc2,#4cc9f0);border:1px solid color-mix(in srgb,var(--akc2,#4cc9f0) 45%,transparent);border-radius:6px;padding:.05em .4em;white-space:nowrap}
 .czytP,.czytZ{border-radius:12px;padding:12px 16px;margin:14px 0;background:var(--panel)}
 .czytP{border-left:5px solid var(--akc)}.czytP button{font-size:.75em;margin-left:8px}.czytP #odpT{margin-top:8px}
-.czytZ{font-size:.85em;border:1px dashed color-mix(in srgb,var(--tekst) 30%,transparent)}.czytZ ul{margin:.4em 0 0;padding-left:1.2em}
+.czytZ li.tk-m::marker{content:"🎯  ";font-size:.8em}.czytZ{font-size:.85em;border:1px dashed color-mix(in srgb,var(--tekst) 30%,transparent)}.czytZ ul{margin:.4em 0 0;padding-left:1.2em}
 .ostrz{background:#7c2d12;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;margin-bottom:14px}
 .liczniki{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 16px}
 .liczniki div{background:var(--panel);border-radius:12px;padding:10px 16px;min-width:140px}
@@ -87,6 +87,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <script src="../tresc/klasa1/gra/animacje-grafika.js"></script>
 <script src="../tresc/klasa1/gra/teczki.js"></script>
 <script src="../tresc/klasa1/gra/teczki-grafika.js"></script>
+<script src="../tresc/klasa1/gra/teczki-grafika-misja.js"></script>
 <script src="../tresc/klasa1/gra/zadania.js"></script>
 <script>
 (function(){
@@ -668,7 +669,7 @@ function teoriaKarty(e,T){
     c.innerHTML=`<div class="czytW"><h2>${i+1}. ${esc(k.t)}</h2>${k.n.map(x=>`<p>${x}</p>`).join("")}
       ${k.anim&&window.ANIMACJE?`<p><button class="glowny" id="animK">🎬 Pokaż animację: ${esc(window.ANIMACJE.nazwy[k.anim])}</button></p>`:""}
       ${k.pyt?`<div class="czytP"><b>❓ Pytanie do klasy:</b> ${k.pyt}<button class="drugi" id="odpK">Pokaż odpowiedź</button><div id="odpT" hidden>✅ ${k.odp}</div></div>`:""}
-      <div class="czytZ"><b>📂 Zapamiętaj</b> (to uczeń ma w teczce: przed misją za darmo, w czasie misji za 25% punktów zadania)<ul>${k.u.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`;
+      <div class="czytZ"><b>📂 Zapamiętaj</b> (to uczeń ma w teczce: przed misją za darmo, w czasie misji za 25% punktów zadania)<ul>${k.u.map((x,j)=>`<li${k.m&&k.m.includes(j)?' class="tk-m"':""}>${x}</li>`).join("")}</ul>${k.m&&k.m.length?`<div class="mala">🎯 – to pojawi się w zadaniach misji</div>`:""}</div></div>`;
     c.scrollTop=0;$("#pop").disabled=i===0;$("#nast").disabled=i===T.length-1;
     const a=$("#animK");if(a)a.onclick=()=>window.ANIMACJE.otworz([k.anim]);
     const o=$("#odpK");if(o)o.onclick=()=>{$("#odpT").hidden=false;o.remove()}};

@@ -604,7 +604,7 @@
       const k = T[i], b = $(".okno", o);
       b.innerHTML = `<div class="tk-g"><b>📂 Teczka: najważniejsze</b>${kon ? `<span class="tk-lic" aria-live="off"></span>` : ""}<button class="glowny" data-x>${przed ? "✔ Zamknij teczkę" : "← Wróć do zadania"}</button></div>
         <div class="tk-z">${T.map((x, j) => `<button data-k="${j}" aria-pressed="${j === i}">${j + 1}. ${esc(x.kr || x.t)}</button>`).join("")}</div>
-        <h2>${esc(k.t)}</h2><ul class="tk-u">${k.u.map((x) => `<li>${x}</li>`).join("")}</ul>
+        <h2>${esc(k.t)}</h2><ul class="tk-u">${k.u.map((x, j) => `<li${k.m && k.m.includes(j) ? ' class="tk-m"' : ""}>${x}</li>`).join("")}</ul>${k.m && k.m.length ? `<p class="tk-leg">🎯 – to pojawi się w zadaniach misji</p>` : ""}
         <div class="zad-p">${k.anim && window.ANIMACJE ? `<button class="drugi" data-anim>🎬 Animacja: ${esc(window.ANIMACJE.nazwy[k.anim])}</button>` : ""}
           ${i < T.length - 1 ? `<button class="drugi" data-nast>Następna karta ▸</button>` : ""}</div>
         <details class="tk-c"><summary>📚 Cała teoria z podręcznika (dla chętnych)</summary>
