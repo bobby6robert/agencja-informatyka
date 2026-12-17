@@ -148,7 +148,13 @@
         }
         skonczony = true; clearInterval(zeg); clearInterval(pilnuj);
         w.querySelector(".okno").innerHTML = `<p>⏳ Sprawdzam odpowiedzi…</p>`;
-        const r = await ocen(def, ul, odp); r.odp = odp; r.ul = ul.map((u) => u.i); r.wyj = wyj; if (kara) r.kara = kara;
+        let r;
+        try { r = await ocen(def, ul, odp); }
+        catch (er) {   // błąd przy sprawdzaniu: nie zostawiamy ucznia na „Sprawdzam…” (F5) – próbujemy ponownie, a na końcu oddajemy z samą auto-oceną
+          for (let i = 0; i < 3 && !r; i++) { await new Promise((ok) => setTimeout(ok, 1500)); try { r = await ocen(def, ul, odp); } catch (e2) {} }
+          if (!r) { const m = def.pytania ? def.pytania.length : ul.length; r = { s: 0, sAuto: 0, m, bledne: ["błąd sprawdzania – odpowiedzi zapisane, nauczyciel sprawdzi"], doOceny: 0, awaria: true }; }
+        }
+        r.odp = odp; r.ul = ul.map((u) => u.i); r.wyj = wyj; if (kara) r.kara = kara;
         w.remove(); gotowe(r);
       };
       w.querySelector("[data-oddaj]").onclick = () => oddaj(false);

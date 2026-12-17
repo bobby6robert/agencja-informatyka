@@ -160,7 +160,7 @@ function sprawdz(t){
     ${lista.map((x,i)=>`<div class="karta"><h3>${esc(x.g.n)} <span class="mute">· ${esc(x.g.k)}${x.g.g?" gr "+esc(x.g.g):""} · ${esc(x.e.tytul.det)}${x.t.gr?" · gr. "+esc(x.t.gr):""} · teraz ${x.t.s}/${x.t.m} → ${ocenaTestu(x.t.s,x.t.m)}</span></h3>
       ${Object.entries(x.t.otw).map(([q,o])=>`<div style="border-top:1px solid var(--linia,#ddd);padding:8px 0"><p><b>${esc(o.q)}</b> <span class="mute">(max ${o.m} pkt)</span></p>
         ${o.kryt?`<p class="mute">Kryteria: ${esc(o.kryt)}</p>`:""}<blockquote style="margin:6px 0;padding:8px 12px;background:color-mix(in srgb,var(--nav,#36c) 8%,transparent);border-radius:8px;white-space:pre-wrap">${esc(o.odp)||"<i>brak odpowiedzi</i>"}</blockquote>
-        <p>Punkty: ${Array.from({length:o.m+1},(_,p)=>`<label style="margin-right:10px"><input type="radio" name="o${i}-${esc(q)}" value="${p}" ${o.p===p?"checked":""}> ${p}</label>`).join("")}</p></div>`).join("")}
+        <p>Punkty: ${(Number.isInteger(+o.m)?Array.from({length:o.m+1},(_,p)=>p):[0,+o.m]).map(p=>`<label style="margin-right:10px"><input type="radio" name="o${i}-${esc(q)}" value="${p}" ${o.p===p?"checked":""}> ${p}</label>`).join("")}</p></div>`).join("")}
       <p><button data-zo="${i}">Zapisz punkty</button> <span class="mute" id="st${i}"></span></p></div>`).join("")||`<div class="karta mute">Nic nie czeka na sprawdzenie. 🎉</div>`}`;
   $("#pokOc").onchange=e=>{pokazOcenione=e.target.checked;sprawdz(t)};
   $$("[data-zo]",t).forEach(b=>b.onclick=async()=>{const i=+b.dataset.zo,x=lista[i],pkt={};
