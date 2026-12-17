@@ -21,9 +21,13 @@
   /* Ustala pytania dla ucznia: losowy wybór (def.ile) i kolejność, potasowane odpowiedzi. Zapisywane w szkicu,
      żeby po odświeżeniu strony uczeń miał te same pytania. */
   function ulozenie(def) {
-    let nr = def.pyt.map((_, i) => i);
-    if (def.ile && def.ile < nr.length) nr = tasuj(nr).slice(0, def.ile).sort((a, b) => a - b);
+    const stale = def.pyt.map((p, i) => (p.stale ? i : -1)).filter((i) => i >= 0);   // stale: pytanie zawsze w teście (np. dodatkowe, nielosowane); bonus: na końcu
+    let nr = def.pyt.map((_, i) => i).filter((i) => !stale.includes(i));
+    const ile = def.ile || 0;   // dodatkowe pytanie jest ponad limit
+    if (ile && ile < nr.length) nr = tasuj(nr).slice(0, ile).sort((a, b) => a - b);
     if (def.tasuj !== false) nr = tasuj(nr);
+    nr = nr.concat(stale.filter((i) => !def.pyt[i].bonus), []);
+    nr = nr.concat(stale.filter((i) => def.pyt[i].bonus));
     return nr.map((i) => { const p = def.pyt[i], u = { i };
       if (p.cele) u.c = p.cele[Math.floor(Math.random() * p.cele.length)];   // zadanie z konsolą: każdy uczeń ma swoją domenę
       if (p.o) u.o = p.tasuj === false ? p.o.map((_, j) => j) : tasuj(p.o.map((_, j) => j));   // tasuj: false – kolejność a, b, c, d jak na kartce
@@ -93,7 +97,7 @@
       w.innerHTML = `<div class="okno" role="dialog" aria-modal="true" aria-label="${esc(o.tytul)}">
         <div class="ts-gora"><b>${esc(o.tytul)}</b><span class="ts-czas" aria-live="off"></span><button class="glowny" data-oddaj>Oddaj ✔</button></div><div class="ts-ostrz-box" aria-live="assertive"></div>
         <div class="ts-lista">${ul.map((u, n) => { const p = pytanie(def.pyt[u.i], u);
-          return `<section class="ts-pyt" data-n="${n}"><h3><span class="ts-nr">${n + 1}.</span> ${esc(p.q)} <small>(${p.pkt || 1} pkt)</small></h3>${p.img ? `<p>${p.img}</p>` : ""}${poleHTML(p, u, n, odp)}</section>`; }).join("")}</div>
+          return `<section class="ts-pyt" data-n="${n}"><h3><span class="ts-nr">${n + 1}.</span> ${esc(p.q)} ${p.bonus ? `<small>(⭐ zadanie dodatkowe na ocenę celującą – wymaga aplikacji z konsolą)</small>` : `<small>(${p.pkt || 1} pkt)</small>`}</h3>${p.img ? `<p>${p.img}</p>` : ""}${poleHTML(p, u, n, odp)}</section>`; }).join("")}</div>
         <p class="mala">Odpowiedzi zapisują się na bieżąco. Gdy skończy się czas, test odda się sam.</p></div>`;
       document.body.appendChild(w);
       const zapiszSzkic = () => { if (o.szkic) o.szkic(ul, odp); };

@@ -20,6 +20,43 @@
     sl: "geforce|karta graficzna|gpu"
   });
 
+  /* ---------- Prolog: teczka z kart historii (zadania z prologu pytają dokładnie o te fakty) ---------- */
+  T.prolog = [
+    { t: "Od Turinga do Unixa (1936–1973)", kr: "1936–1973", min: 3, sl: "turing|eniac|arpanet|unix|norsar|1936|1945|1969|1972|1973",
+      n: ["Maszyny, które dziś mamy w kieszeniach, mają swoją historię. Zacznijmy od początku.",
+        "W <b>1936</b> roku Alan Turing opracował model maszyny liczącej, nazwany maszyną Turinga. Każde dzisiejsze urządzenie komputerowe jest jej praktyczną realizacją.",
+        "W <b>1945</b> powstał <b>ENIAC</b>. Zajmował 167 m², a obliczenie trajektorii pocisku, które człowiekowi z kalkulatorem zajmowało około 20 godzin, wykonywał w zaledwie 30 sekund.",
+        "W <b>1969</b> na zlecenie amerykańskiego departamentu obrony powstał <b>ARPANET</b> – sieć czterech ośrodków badawczych. W <b>1972</b> system <b>Unix</b> przepisano na język wysokiego poziomu. W <b>1973</b> norweski ośrodek <b>NORSAR</b> połączył sieci USA i Wielkiej Brytanii – to pierwsza sieć międzynarodowa."],
+      pyt: "Ile razy ENIAC był szybszy od człowieka z kalkulatorem, jeśli 20 godzin to 72 000 sekund, a ENIAC potrzebował 30 sekund?",
+      odp: "Około 2400 razy (72 000 : 30).",
+      u: ["<b>1936</b> – Alan Turing: model maszyny liczącej (maszyna Turinga).",
+        "<b>1945</b> – <b>ENIAC</b>: <b>167 m²</b>, obliczenie trajektorii w ok. <b>30 s</b> (człowiek: ok. 20 godz.).",
+        "<b>1969</b> – <b>ARPANET</b>: sieć czterech ośrodków badawczych (zlecenie departamentu obrony USA).",
+        "<b>1972</b> – <b>Unix</b> przepisany na język wysokiego poziomu.",
+        "<b>1973</b> – <b>NORSAR</b>: pierwsza sieć międzynarodowa."] },
+    { t: "Komputery osobiste i początek Internetu (1981–1985)", kr: "1981–1985", min: 3, sl: "ibm|dos|flag|tcp|macintosh|windows|jobs|1981|1983|1984|1985",
+      n: ["W <b>1981</b> roku premierę miał <b>IBM PC 5150</b> – pierwowzór komputerów osobistych. Pracował pod systemem <b>PC-DOS</b>, który obsługiwało się poleceniami tekstowymi. Był też pierwszym komputerem generującym dźwięk.",
+        "W <b>1983</b> roku wszystkie maszyny w ARPANET zaczęły korzystać z protokołu <b>TCP/IP</b>. Ten dzień, tzw. <b>flag day</b>, uznaje się za początek Internetu.",
+        "W <b>1984</b> roku Steve Jobs zaprezentował pierwszy <b>Macintosh</b> – wtedy jedyny komputer z graficznym interfejsem i myszą.",
+        "W <b>1985</b> roku do sprzedaży trafiła pierwsza wersja systemu <b>Windows 1.0</b>. Funkcje sieciowe dodano w Windows 3.11, a przeglądarka Internet Explorer pojawiła się w Windows 95."],
+      pyt: "Który komputer miał graficzny interfejs i mysz, a który polecenia tekstowe?",
+      odp: "Macintosh (1984) – interfejs graficzny i mysz; IBM PC 5150 (1981) – PC-DOS i polecenia tekstowe.",
+      u: ["<b>1981</b> – <b>IBM PC 5150</b>: pierwowzór komputerów osobistych, system <b>PC-DOS</b> (polecenia tekstowe), pierwszy z dźwiękiem.",
+        "<b>1983</b> – <b>flag day</b>: ARPANET przechodzi na protokół <b>TCP/IP</b> – początek Internetu.",
+        "<b>1984</b> – <b>Macintosh</b> (Steve Jobs): graficzny interfejs i mysz.",
+        "<b>1985</b> – <b>Windows 1.0</b>. Funkcje sieciowe: Windows 3.11. Internet Explorer: Windows 95."] },
+    { t: "Internet w kieszeni (1996–2018)", kr: "1996–2018", min: 2, sl: "nokia|wap|d-wave|kwant|1996|1999|2018|56|numer dostępowy",
+      n: ["W <b>1996</b> roku Telekomunikacja Polska udostępniła ogólnopolski numer dostępowy 0 20 21 22, który łączył z Internetem z prędkością do <b>56 kb/s</b>.",
+        "W <b>1999</b> roku Nokia wprowadziła model <b>7110</b> – pierwszy telefon komórkowy z przeglądarką internetową. Pracował w standardzie WAP i wyświetlał treści w rozdzielczości 96 na 65 pikseli.",
+        "W <b>2018</b> roku firma D-Wave zaprezentowała komputer kwantowy <b>D-Wave 2000Q</b>. Jego moc udostępniono w chmurze zwykłym użytkownikom – każdy miał za darmo minutę miesięcznie."],
+      pyt: "Który z wynalazków z osi czasu najbardziej zmienił Wasze codzienne życie?",
+      odp: "Pytanie otwarte – można podyskutować, np. o telefonie z przeglądarką i dostępie do Internetu w kieszeni.",
+      u: ["<b>1996</b> – numer dostępowy do Internetu 0 20 21 22: do <b>56 kb/s</b>.",
+        "<b>1999</b> – <b>Nokia 7110</b>: pierwszy telefon z przeglądarką (standard WAP, ekran 96 × 65 px).",
+        "<b>2018</b> – <b>D-Wave 2000Q</b>: komputer kwantowy w chmurze (1 minuta miesięcznie za darmo)."] }
+  ];
+  T.prolog.forEach((k) => { k.m = k.u.map((_, j) => j); });
+
   /* ---------- Systemy komputerowe ---------- */
   dop("systemy", 0, {
     u: ["Programy użytkowe to np. edytor tekstu, retusz zdjęć, projektowanie stron. Zarządzanie procesami, pamięcią i plikami to zadanie <b>systemu</b>."],
@@ -30,13 +67,16 @@
     u: ["Ścieżka <b>bezwzględna</b> zaczyna się od dysku (C:\\Akta\\raport.txt). <b>Względna</b> opisuje drogę od bieżącego folderu; „<b>..</b>” oznacza krok w górę.",
       "Zmienna <b>%OS%</b> w Windows ma wartość <b>Windows_NT</b> – wszystkie współczesne Windowsy mają jądro NT.",
       "W Wierszu polecenia: <b>hostname</b> – nazwa komputera; <b>systeminfo</b> – m.in. całkowita pamięć RAM."],
-    n: ["Ścieżka bezwzględna zaczyna się od litery dysku, a względna opisuje drogę od folderu, w którym jesteśmy. Dwie kropki oznaczają krok o folder wyżej. W Windows zmienna OS ma wartość Windows_NT, bo wszystkie współczesne wersje korzystają z jądra NT. W wierszu polecenia polecenie hostname pokazuje nazwę komputera, a systeminfo między innymi ilość pamięci RAM."],
+    n: ["Wróćmy do ścieżki dostępu. <b>Ścieżka bezwzględna</b> zaczyna się od litery dysku, a <b>względna</b> opisuje drogę od folderu, w którym jesteśmy. Dwie kropki <b>..</b> oznaczają krok o folder wyżej.",
+      "Jeszcze jedna ciekawostka o Windows: zmienna <b>%OS%</b> ma wartość <b>Windows_NT</b>, bo wszystkie współczesne wersje korzystają z jądra NT.",
+      "Systemu można zapytać o różne rzeczy w <b>Wierszu polecenia</b>. Polecenie <b>hostname</b> pokazuje nazwę komputera, a <b>systeminfo</b> – między innymi ilość pamięci RAM."],
     sl: "względn|bezwzględn|ścieżk|%os%|windows_nt|hostname|systeminfo"
   });
   dop("systemy", 2, {
     u: ["Silne hasło: <b>małe i wielkie litery, cyfry, znaki specjalne</b>; bez dat, imion i ciągów typu qwerty, 123456.",
       "Przeglądarki uruchamiają <b>osobny proces</b> dla każdej karty – dlatego w Menedżerze zadań jest ich tak dużo."],
-    n: ["Silne hasło łączy małe i wielkie litery, cyfry i znaki specjalne. Nie używamy w nim dat, imion ani popularnych ciągów, takich jak qwerty czy 123456 – te odgadnie każdy. Nowoczesne przeglądarki uruchamiają osobny proces dla każdej karty i rozszerzenia, dlatego w Menedżerze zadań widać ich bardzo dużo."],
+    n: ["Silne hasło łączy małe i wielkie litery, cyfry i znaki specjalne. Nie używamy w nim dat, imion ani popularnych ciągów, takich jak qwerty czy 123456 – te odgadnie każdy.",
+      "Wróćmy jeszcze do procesów. Nowoczesne przeglądarki uruchamiają <b>osobny proces</b> dla każdej karty i rozszerzenia, dlatego w Menedżerze zadań widać ich bardzo dużo."],
     sl: "silne|hasł|qwerty|przeglądark|proces"
   });
   dop("systemy", 3, {
@@ -47,8 +87,18 @@
     u: ["Kolejność napraw: od <b>najprostszych</b> do najbardziej ingerujących – ustawienia → narzędzie → sterownik → przywracanie systemu.",
       "<b>Tryb awaryjny</b> pozwala odinstalować wadliwy sterownik bez utraty danych.",
       "<b>Defragmentacja</b> układa części plików obok siebie i przyspiesza dyski <b>HDD</b>. Na <b>SSD</b> nie jest zalecana."],
-    n: ["Naprawy zaczynamy od najprostszych: najpierw ustawienia, potem narzędzie systemowe, potem sterownik, a dopiero na końcu przywracanie systemu. W trybie awaryjnym możemy odinstalować wadliwy sterownik bez utraty danych. Defragmentacja układa części plików obok siebie i przyspiesza dyski HDD, ale na dyskach SSD nie daje zauważalnego zysku, więc jej tam nie zalecamy."],
+    n: ["Zapamiętajmy kolejność. Naprawy zaczynamy od <b>najprostszych</b>: najpierw ustawienia, potem narzędzie systemowe, potem sterownik, a dopiero na końcu przywracanie systemu.",
+      "W <b>trybie awaryjnym</b> możemy odinstalować wadliwy sterownik bez utraty danych.",
+      "Na koniec dyski. <b>Defragmentacja</b> układa części plików obok siebie i przyspiesza dyski <b>HDD</b>, ale na dyskach <b>SSD</b> nie daje zauważalnego zysku, więc jej tam nie zalecamy."],
     sl: "defragment|hdd|ssd|najprostsz|sterownik"
+  });
+
+  /* Ciekawostki z podręcznika („A to ciekawe”) – tylko tekst do czytania, bez punktów w „Zapamiętaj” */
+  dop("systemy", 0, {
+    n: ["<b>A to ciekawe: systemy czasu rzeczywistego.</b> W fabrykach z robotami system operacyjny musi zareagować w czasie nie dłuższym niż na przykład 0,1 sekundy. Gdy robot wierci otwór i osiągnie zadaną głębokość, natychmiast musi przerwać pracę – spóźniony sygnał z czujnika zniszczyłby obrabiany element. W telefonach taka precyzja nie jest potrzebna."]
+  });
+  dop("systemy", 4, {
+    n: ["<b>A to ciekawe: komputer na misji kosmicznej.</b> W 2011 roku NASA wysłała na Marsa łazik Curiosity, którym zarządzają dwa komputery. System operacyjny łazika liczy 2 miliony linii kodu, a analitycy znaleźli w nim wiele usterek. Zdalna poprawa błędów jest bardzo trudna i ryzykowna. Ostatnia aktualizacja z kwietnia 2023 roku zawierała aż 180 poprawek, dotyczących między innymi obrazowania i szybkości poruszania się łazika."]
   });
 
   /* ---------- Budowa sieci ---------- */

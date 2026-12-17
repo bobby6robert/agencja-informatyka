@@ -1,6 +1,15 @@
 /* FABUŁA I ZADANIA – klasa 1, rozdział 1 (pilot)
    Tokeny w tekstach: {szef} {pomocnik} {wrog} {agencja} {dowod} – podmieniane zależnie od klimatu.
    Typy zadań: wybor, wiele, kolej, para, wpisz, blad, klucz. */
+/* Laboratorium haseł (lab-hasel.js): zawsze w misji (nie losowane); na wyższym poziomie pomijane, jeśli uczeń przeszedł niższy. */
+const LAB_HASLO = { typ: "labhaslo", zawsze: true, pomnizej: true, id: "lab-haslo",
+  fab: "{pomocnik} prosi: pokaż, jak zmiany w haśle wpływają na czas jego złamania.",
+  q: "Laboratorium haseł: zmieniaj hasło krok po kroku i obserwuj czas złamania.",
+  slowa: ["kot", "lato"],
+  wz: [{ slowa: ["kot", "lato"] }, { slowa: ["dom", "zima"] }, { slowa: ["rower", "kawa"] }, { slowa: ["pies", "woda"] }, { slowa: ["mapa", "okno"] }],
+  h: ["Wykonuj polecenie dokładnie tak, jak jest napisane w kroku.", "Patrz na kolumnę „atak słownikowy” – to realniejszy scenariusz.", "Zastanów się, który krok zwiększył czas najbardziej."],
+  why: "Haker zna podmiany a→@ i o→0 oraz cyfry i wykrzykniki na końcu, więc dają niewiele. Najwięcej daje długość – każde kolejne losowe słowo mnoży liczbę możliwości przez tysiące." };
+
 window.FABULA = {
   klasa: 1,
   rozdzial: "Rozdział 1. Urządzenia komputerowe w sieci",
@@ -58,7 +67,8 @@ window.FABULA = {
         { id: "kapelusz", n: "Kapelusz detektywa", wym: { stopien: 1 } },
         { id: "beret", n: "Beret agenta", wym: { stopien: 1 } },
         { id: "spiczasty", n: "Kapelusz czarodzieja", wym: { stopien: 2 } },
-        { id: "korona", n: "Korona legendy", wym: { stopien: 4 } }
+        { id: "korona", n: "Korona legendy", wym: { stopien: 4 } },
+        { id: "wawrzyn", n: "Wawrzyn zwycięzców", wym: { cel: 3 } }
       ],
       stroj: [
         { id: "bluza", n: "Bluza" },
@@ -71,13 +81,15 @@ window.FABULA = {
         { id: "lupa", n: "Lupa", wym: { karta: "c1" } },
         { id: "sluchawka", n: "Słuchawka", wym: { karta: "c2" } },
         { id: "rozdzka", n: "Różdżka", wym: { karta: "c4" } },
-        { id: "laptop", n: "Laptop śledczy", wym: { karta: "c5" } }
+        { id: "laptop", n: "Laptop śledczy", wym: { karta: "c5" } },
+        { id: "odznaka", n: "Odznaka klasy", wym: { cel: 2 } }
       ],
       tlo: [
         { id: "granat", n: "Granat" },
         { id: "miasto", n: "Miasto nocą", wym: { stopien: 1 } },
         { id: "gwiazdy", n: "Gwiezdne niebo", wym: { stopien: 3 } },
-        { id: "kod", n: "Zielony kod", wym: { karta: "c6" } }
+        { id: "kod", n: "Zielony kod", wym: { karta: "c6" } },
+        { id: "zloto", n: "Złoty blask", wym: { cel: 1 } }
       ]
     }
   },
@@ -98,7 +110,7 @@ window.FABULA = {
   /* Kolejne etapy rozdziału. typ: misja | test */
   etapy: [
     {
-      id: "prolog", typ: "misja", losuj: 4, lekcja: "Wprowadzenie do rozdziału", tytul: { det: "Wezwanie", szp: "Alarm w centrali", fan: "Pomieszana Kronika" },
+      id: "prolog", typ: "misja", losuj: 4, teczka: "prolog", lekcja: "Wprowadzenie do rozdziału", tytul: { det: "Wezwanie", szp: "Alarm w centrali", fan: "Pomieszana Kronika" },
       bezPoziomu: true, lekcje: [["k1", "Historia urządzeń komputerowych w sieci"]],
       wstep: {
         det: [
@@ -144,64 +156,77 @@ window.FABULA = {
         ]
       },
       zadania: { wszystkie: [
-        { typ: "kolej", fab: "{wrog} pomieszał oś czasu. Ułóż wydarzenia od najstarszego do najnowszego.",
-          q: "Ułóż wydarzenia chronologicznie.",
-          el: ["Maszyna Turinga – model maszyny liczącej", "ENIAC – komputer zajmujący 167 m²", "IBM PC 5150 – pierwowzór komputerów osobistych", "Macintosh – graficzny interfejs i mysz", "Windows 1.0 trafia do sprzedaży", "Nokia 7110 – telefon z przeglądarką"],
-          h: ["Najstarsze jest coś, co było tylko pomysłem na papierze – jeszcze przed prawdziwymi komputerami.", "ENIAC powstał w 1945 r., IBM PC w 1981 r.", "Macintosh: 1984, Windows 1.0: 1985, Nokia 7110: 1999."],
-          why: "1936 Turing, 1945 ENIAC, 1981 IBM PC, 1984 Macintosh, 1985 Windows 1.0, 1999 Nokia 7110." },
         { typ: "wybor", fab: "Na wizytówce {wrog} zostawił słowa „flag day”. Co się wtedy wydarzyło?",
           q: "Jaki protokół zaczęły stosować wszystkie komputery ARPANET w tzw. flag day (1983)?",
           o: ["TCP/IP", "WAP", "MS-DOS", "NTFS"], a: 0,
-          h: ["Ten dzień uznaje się za początek Internetu.", "Szukaj nazwy protokołu sieciowego, a nie systemu czy telefonu.", "To protokół, którego Internet używa do dziś: T…/I…"],
-          why: "Przejście ARPANET na TCP/IP w 1983 r. uznaje się za początek Internetu." },
+          wz: [
+            { fab: "Na wizytówce {wrog} zostawił słowa „flag day”. Co się wtedy wydarzyło?", q: "Jaki protokół zaczęły stosować wszystkie komputery ARPANET w tzw. flag day (1983)?", o: ["TCP/IP", "WAP", "MS-DOS", "NTFS"], a: 0, why: "Przejście ARPANET na TCP/IP w 1983 r. uznaje się za początek Internetu." },
+            { fab: "Archiwum pyta, od czego zaczęły się komputery osobiste.", q: "Który komputer uznaje się za pierwowzór komputerów osobistych?", o: ["IBM PC 5150", "ENIAC", "Macintosh", "D-Wave 2000Q"], a: 0, why: "IBM PC 5150 (1981) z systemem PC-DOS uznaje się za pierwowzór komputerów osobistych." },
+            { fab: "{wrog} zostawił w archiwum zdjęcie starego telefonu.", q: "Co było nowością w telefonie Nokia 7110 z 1999 roku?", o: ["Przeglądarka internetowa", "Obliczenia kwantowe", "Graficzny interfejs i mysz", "Komputer zajmujący 167 m²"], a: 0, why: "Nokia 7110 (1999) była pierwszym telefonem komórkowym z przeglądarką internetową (standard WAP)." }
+          ],
+          h: ["To pytanie z kart historii, które przeglądałeś.", "Odrzuć odpowiedzi, które nie pasują do epoki albo do rodzaju urządzenia.", "Zwróć uwagę na rok podany w pytaniu."],
+          why: "Odpowiedź wynika z kart historii z teorii." },
         { typ: "para", fab: "Archiwum odzyskane w połowie. Dopasuj wynalazek do tego, czym się wyróżniał.",
           q: "Połącz urządzenie z jego cechą.",
-          l: ["IBM PC 5150", "Macintosh (1984)", "Nokia 7110", "D-Wave 2000Q"],
-          r: ["System PC-DOS, polecenia tekstowe", "Graficzny interfejs i mysz", "Przeglądarka internetowa w telefonie", "Komputer kwantowy w chmurze"],
-          h: ["Nokia to producent telefonów.", "D-Wave to firma od komputerów kwantowych.", "Macintosh jako pierwszy miał mysz i okienka, IBM PC – polecenia tekstowe."],
-          why: "IBM PC – PC-DOS; Macintosh – GUI i mysz; Nokia 7110 – WAP; D-Wave 2000Q – obliczenia kwantowe w chmurze." },
-        { typ: "wpisz", fab: "{szef}: „W archiwum są dwie różne daty tego samego wydarzenia. Zweryfikuj w dwóch niezależnych źródłach.”",
-          q: "Wyszukaj w Internecie i wpisz rok.", ph: "rok",
           wz: [
-            { q: "W którym roku Linus Torvalds opublikował pierwszą wersję jądra Linux? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1991"], why: "Pierwsza wersja jądra Linux ukazała się w 1991 r." },
-            { q: "W którym roku do sprzedaży trafił Windows 95? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1995"], why: "Windows 95 zadebiutował w 1995 r." },
-            { q: "W którym roku założono firmę Google? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1998"], why: "Google powstało w 1998 r." },
-            { q: "W którym roku odbyła się premiera pierwszego iPhone’a? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["2007"], why: "Pierwszy iPhone trafił na rynek w 2007 r." },
-            { q: "W którym roku Tim Berners-Lee uruchomił pierwszą stronę WWW? Sprawdź w dwóch niezależnych źródłach i wpisz rok.", ok: ["1991", "1990"], why: "Pierwszą stronę WWW Berners-Lee uruchomił w CERN w 1990–1991 r. (zależnie od źródła przyjmujemy oba)." }
+            { l: ["IBM PC 5150", "Macintosh (1984)", "Nokia 7110", "D-Wave 2000Q"], r: ["System PC-DOS, polecenia tekstowe", "Graficzny interfejs i mysz", "Przeglądarka internetowa w telefonie", "Komputer kwantowy w chmurze"], why: "IBM PC – PC-DOS; Macintosh – GUI i mysz; Nokia 7110 – WAP; D-Wave 2000Q – obliczenia kwantowe w chmurze." },
+            { fab: "Zdjęcia z archiwum zostały bez podpisów. Rozpoznaj urządzenia.", q: "Dopasuj podpis do obrazka.", l: ["ENIAC", "IBM PC 5150", "Macintosh (1984)", "Nokia 7110"], r: ["ENIAC", "IBM PC 5150", "Macintosh (1984)", "Nokia 7110"],
+              obr: [(window.OBR_HIST || {}).eniac, (window.OBR_HIST || {}).ibm, (window.OBR_HIST || {}).mac, (window.OBR_HIST || {}).nokia], why: "ENIAC – szafy z lampami; IBM PC 5150 – monitor z tekstem i klawiatura; Macintosh – kompaktowy komputer z ekranem i myszą; Nokia 7110 – telefon z małym ekranem." },
+            { fab: "Zdjęcia z archiwum zostały bez podpisów. Rozpoznaj urządzenia.", q: "Dopasuj podpis do obrazka.", l: ["IBM PC 5150", "Macintosh (1984)", "Nokia 7110", "D-Wave 2000Q"], r: ["IBM PC 5150", "Macintosh (1984)", "Nokia 7110", "D-Wave 2000Q"],
+              obr: [(window.OBR_HIST || {}).ibm, (window.OBR_HIST || {}).mac, (window.OBR_HIST || {}).nokia, (window.OBR_HIST || {}).dwave], why: "IBM PC 5150 – monitor z tekstem i klawiatura; Macintosh – kompaktowy komputer z myszą; Nokia 7110 – telefon; D-Wave 2000Q – czarna szafa chłodząca komputera kwantowego." },
+            { l: ["ENIAC", "ARPANET", "Unix", "Windows 1.0"], r: ["Komputer zajmujący 167 m²", "Sieć czterech ośrodków badawczych", "System przepisany na język wysokiego poziomu", "Pierwsza wersja systemu Windows (1985)"], why: "ENIAC – 167 m²; ARPANET – sieć czterech ośrodków; Unix – przepisany na język wysokiego poziomu; Windows 1.0 – 1985 r." }
           ],
-          h: ["Użyj wyszukiwarki i otwórz co najmniej dwie różne strony.", "Najlepsze są encyklopedie i strony producentów.", "Szukaj roku, który powtarza się w obu źródłach."],
-          why: "Informację warto sprawdzić w co najmniej dwóch niezależnych, wiarygodnych źródłach." },
-        { typ: "wybor", fab: "Znalazłeś w sieci kilka opisów tej samej sprawy. {pomocnik} pyta, któremu zaufać.",
-          q: "Które źródło jest najbardziej wiarygodne?",
-          wz: [
-            { o: ["Strona producenta lub encyklopedia z podanymi autorami i źródłami", "Anonimowy post na forum bez źródeł", "Reklama z hasłem „Szok! Nie uwierzysz!”", "Wiadomość łańcuszkowa przekazana znajomym"], a: 0 },
-            { o: ["Wpis na blogu bez autora i daty", "Publikacja instytutu badawczego z bibliografią", "Film z krzykliwym tytułem i bez opisu", "Komentarz pod zdjęciem"], a: 1 },
-            { o: ["Plotka przekazana przez znajomego", "Post bez podpisu", "Strona urzędu lub uczelni z danymi kontaktowymi", "Mem z podpisem „podobno”"], a: 2 }
-          ],
-          h: ["Wiarygodne źródło ma autora i można sprawdzić, skąd są dane.", "Sensacyjne tytuły to sygnał ostrzegawczy.", "Szukaj instytucji, a nie anonimowych wpisów."],
-          why: "Wiarygodne źródło podaje autora, datę i źródła informacji; anonimowe i sensacyjne wpisy trzeba sprawdzać." },
+          l: ["a"], r: ["a"],
+          h: ["Nokia to producent telefonów, D-Wave – komputerów kwantowych.", "Macintosh jako pierwszy miał mysz i okienka, IBM PC – polecenia tekstowe.", "Zacznij od tych par, których jesteś pewien."],
+          why: "Dopasowania wynikają z kart historii z teorii." },
         { typ: "blad", fab: "{wrog} podrzucił do archiwum fałszywy „fakt”. Znajdź go.",
           q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
           wz: [
             { el: ["ENIAC powstał w 1945 roku.", "Pierwszy komputer osobisty IBM PC pojawił się w 1981 roku.", "Windows 1.0 zadebiutował w 1955 roku.", "Alan Turing opisał model maszyny liczącej w 1936 roku."], a: 2, why: "Windows 1.0 trafił do sprzedaży w 1985 r., nie w 1955." },
-            { el: ["Macintosh (1984) miał graficzny interfejs i mysz.", "ENIAC mieścił się w kieszeni płaszcza.", "Berners-Lee stworzył World Wide Web.", "TCP/IP stał się standardem ARPANET w 1983 roku."], a: 1, why: "ENIAC zajmował ok. 167 m² – nie zmieściłby się w kieszeni." },
-            { el: ["Grace Hopper pracowała nad językami programowania.", "Pierwsza przeglądarka z telefonem Nokia 7110 to rok 1999.", "Internet powstał dopiero w XXII wieku.", "ARPANET był poprzednikiem Internetu."], a: 2, why: "Internet wywodzi się z ARPANET-u z lat 60. XX wieku – XXII wiek jeszcze nie nastał." }
+            { el: ["Macintosh (1984) miał graficzny interfejs i mysz.", "ENIAC mieścił się w kieszeni płaszcza.", "Nokia 7110 (1999) miała przeglądarkę internetową.", "TCP/IP stał się standardem ARPANET w 1983 roku."], a: 1, why: "ENIAC zajmował ok. 167 m² – nie zmieściłby się w kieszeni." },
+            { el: ["ARPANET powstał w 1969 roku.", "Unix został przepisany na język wysokiego poziomu.", "D-Wave 2000Q to komputer kwantowy udostępniony w chmurze.", "Ekran Nokii 7110 miał rozdzielczość 4K."], a: 3, why: "Ekran Nokii 7110 miał tylko 96 × 65 pikseli." }
           ],
-          h: ["Trzy zdania są prawdziwe, jedno ma wyraźnie błędny rok lub opis.", "Sprawdź daty i rozmiary – czy brzmią wiarygodnie?", "Porównaj z tym, co znasz z osi czasu."],
+          el: ["a"], a: 0,
+          h: ["Trzy zdania są prawdziwe, jedno ma wyraźnie błędny rok lub opis.", "Sprawdź daty i rozmiary – czy brzmią wiarygodnie?", "Porównaj z tym, co znasz z kart historii."],
           why: "Fałszywe zdanie zawiera błędny fakt – zawsze warto sprawdzić daty i szczegóły." },
-        { typ: "wpisz", real: "wersja", konsola: true, wzor: "^(10\\.0\\.)?\\d{4,6}(\\.\\d+)?$", fab: "Agencja chce wiedzieć, na jakiej wersji Windows pracujesz.",
-          q: "W Wierszu polecenia wpisz ver. Przepisz numer wersji (liczby po słowie Version, np. 10.0.19045.1234).", ph: "np. 10.0.12345.678",
-          h: ["Kliknij „🖥 Idę do Wiersza polecenia”, potem Win + R → cmd → Enter.", "Wpisz dokładnie: ver i naciśnij Enter.", "Przepisz liczby z nawiasu kwadratowego, bez słowa Version."],
-          why: "Polecenie ver wyświetla wersję systemu Windows, np. Microsoft Windows [Version 10.0.xxxxx]." },
-        { typ: "para", fab: "{szef} układa tablicę zasłużonych dla informatyki. Dopasuj osoby.",
-          q: "Połącz osobę z jej dokonaniem.",
+        { typ: "wiele", fab: "{szef} sprawdza, co wiesz o dawnych maszynach.",
+          q: "Zaznacz WSZYSTKIE prawdziwe zdania.",
           wz: [
-            { l: ["Alan Turing", "Bill Gates", "Steve Jobs", "Tim Berners-Lee"], r: ["Model maszyny liczącej i łamanie szyfrów Enigmy", "Współtwórca firmy Microsoft", "Współtwórca firmy Apple", "Twórca World Wide Web"] },
-            { l: ["Grace Hopper", "Tim Berners-Lee", "Steve Jobs", "Alan Turing"], r: ["Pionierka języków programowania i kompilatora", "Twórca World Wide Web", "Współtwórca firmy Apple i iPhone’a", "Model teoretyczny komputera (maszyna Turinga)"] },
-            { l: ["Bill Gates", "Grace Hopper", "Alan Turing", "Steve Jobs"], r: ["Współtwórca systemu Windows i firmy Microsoft", "Pionierka języków programowania", "Autor pojęcia maszyny Turinga", "Współtwórca Macintosha"] }
+            { q: "Zaznacz WSZYSTKIE prawdziwe zdania o ENIAC-u.", o: ["Powstał w 1945 roku.", "Zajmował 167 m².", "Obliczenie trajektorii pocisku trwało w nim ok. 30 sekund.", "Mieścił się w kieszeni.", "Był pierwszym telefonem z przeglądarką."], a: [0, 1, 2], why: "ENIAC (1945) zajmował 167 m², a obliczenie trajektorii pocisku, które człowiekowi zajmowało ok. 20 godzin, wykonywał w ok. 30 s." },
+            { q: "Zaznacz WSZYSTKIE prawdziwe zdania o systemie Windows.", o: ["Windows 1.0 trafił do sprzedaży w 1985 roku.", "Funkcje sieciowe dodano w Windows 3.11.", "W Windows 95 po raz pierwszy pojawiła się przeglądarka Internet Explorer.", "Windows 1.0 powstał przed ENIAC-iem."], a: [0, 1, 2], why: "Windows 1.0 – 1985 r.; funkcje sieciowe – Windows 3.11; Internet Explorer – Windows 95. ENIAC (1945) jest znacznie starszy." }
           ],
-          h: ["Turing – teoria i szyfry, Hopper – języki programowania.", "Berners-Lee wymyślił WWW.", "Gates – Microsoft, Jobs – Apple."],
-          why: "Turing – maszyna obliczeniowa, Hopper – kompilator, Berners-Lee – WWW, Gates – Microsoft, Jobs – Apple." }
+          o: ["a"], a: [0],
+          h: ["Prawdziwych zdań jest więcej niż jedno.", "Sprawdź liczby: lata i rozmiary.", "Odrzuć zdania, w których wynalazek nie pasuje do epoki."],
+          why: "Odpowiedzi wynikają z kart historii z teorii." },
+        { typ: "luka", fab: "{pomocnik} dyktuje fragment kroniki.",
+          q: "Uzupełnij zdanie.",
+          wz: [
+            { tx: "Alan Turing opracował w {0} roku model {1}.", luki: [["1936", "1945", "1981"], ["maszyny liczącej", "telefonu komórkowego", "sieci międzynarodowej"]], a: [0, 0], why: "W 1936 r. Alan Turing opracował model maszyny liczącej (maszyna Turinga)." },
+            { tx: "W {0} roku wszystkie komputery ARPANET zaczęły używać protokołu {1} – za początek Internetu uznaje się ten tzw. flag day.", luki: [["1983", "1969", "1999"], ["TCP/IP", "WAP", "PC-DOS"]], a: [0, 0], why: "W 1983 r. ARPANET przeszedł na TCP/IP (flag day) – to początek Internetu." },
+            { tx: "IBM PC 5150 pracował pod systemem {0}, który obsługiwało się poleceniami {1}.", luki: [["PC-DOS", "Windows 95", "Unix"], ["tekstowymi", "głosowymi", "graficznymi"]], a: [0, 0], why: "IBM PC 5150 (1981) działał pod PC-DOS i obsługiwało się go poleceniami tekstowymi." }
+          ],
+          tx: "{0}", luki: [["a"]], a: [0],
+          h: ["Pierwszy wybór dotyczy roku albo nazwy systemu.", "Skorzystaj z kart historii.", "Pasuje tylko jedna odpowiedź w każdej luce."],
+          why: "Zdanie pochodzi z kart historii z teorii." },
+        { typ: "kat", fab: "{wrog} wrzucił wydarzenia do złych szuflad. Przenieś je do właściwych epok.",
+          q: "Przypisz wydarzenia do epok.",
+          wz: [
+            { el: ["ENIAC", "Macintosh", "Nokia 7110", "ARPANET", "IBM PC 5150"], kat: ["1936–1973", "1981–1985", "1996–2018"], a: [0, 1, 2, 0, 1], why: "ENIAC (1945) i ARPANET (1969) – pierwsza epoka; Macintosh (1984) i IBM PC (1981) – druga; Nokia 7110 (1999) – trzecia." },
+            { el: ["Maszyna Turinga", "Flag day", "D-Wave 2000Q", "Windows 1.0", "Unix"], kat: ["1936–1973", "1981–1985", "1996–2018"], a: [0, 1, 2, 1, 0], why: "Maszyna Turinga (1936) i Unix (1972) – pierwsza epoka; flag day (1983) i Windows 1.0 (1985) – druga; D-Wave 2000Q (2018) – trzecia." }
+          ],
+          el: ["a"], kat: ["a", "b"], a: [0],
+          h: ["Epoki odpowiadają trzem kartom historii z teorii.", "ENIAC i Turing to początki, Nokia i D-Wave – czasy nowsze.", "Lata 80. to IBM PC, flag day, Macintosh i Windows 1.0."],
+          why: "Wydarzenia pochodzą z trzech kart historii z teorii." },
+        { typ: "wpisz", fab: "{szef}: „Archiwum potrzebuje dokładnych liczb. Odczytaj je z kart historii.”",
+          q: "Wpisz liczbę.", ph: "liczba",
+          wz: [
+            { q: "Ile metrów kwadratowych zajmował ENIAC?", ok: ["167"], ph: "m²", why: "ENIAC zajmował 167 m²." },
+            { q: "W którym roku do sprzedaży trafiła pierwsza wersja systemu Windows (Windows 1.0)?", ok: ["1985"], ph: "rok", why: "Windows 1.0 trafił do sprzedaży w 1985 r." },
+            { q: "Ile sekund trwało w ENIAC-u obliczenie trajektorii pocisku, które człowiekowi z kalkulatorem zajmowało ok. 20 godzin?", ok: ["30"], ph: "sekundy", why: "ENIAC wykonywał to obliczenie w zaledwie 30 s." },
+            { q: "Z jaką maksymalną prędkością (w kb/s) łączył się z Internetem numer dostępowy 0 20 21 22 z 1996 roku?", ok: ["56"], ph: "kb/s", why: "Ogólnopolski numer dostępowy z 1996 r. umożliwiał połączenie z prędkością do 56 kb/s." }
+          ],
+          h: ["Liczba jest w kartach historii.", "Wpisz same cyfry.", "Przeczytaj jeszcze raz fragment o tym wynalazku."],
+          why: "Liczby pochodzą z kart historii z teorii." }
       ] },
       zagadka: null
     },
@@ -250,6 +275,7 @@ window.FABULA = {
       },
       zadania: {
         rekrut: [
+          LAB_HASLO,
           { typ: "wybor", fab: "{wrog} dostał się do komputera razem z „darmową” grą pobraną z przypadkowej strony.",
             q: "Skąd najbezpieczniej instalować programy i aplikacje?", o: ["Z oficjalnych sklepów i stron producentów", "Z linków w wiadomościach od nieznajomych", "Z dowolnej strony, jeśli program jest darmowy", "Z pendrive'a znalezionego na korytarzu"], a: 0,
             h: ["Niezaufane źródła to częsta droga wirusów.", "Komu ufasz bardziej: producentowi czy obcej stronie?", "Oficjalne sklepy i strony producentów."],
@@ -283,11 +309,11 @@ window.FABULA = {
           { typ: "wiele", fab: "{wrog} podsłuchał stare hasło. Układasz nowe z cegiełek – wybierz tylko dobre.",
             q: "Zaznacz WSZYSTKIE cegiełki, które możesz dodać do silnego hasła (długie, różne znaki, bez danych osobistych).",
             wz: [
-              { o: ["Kot", "Lata7", "#Dachem", "Zm!ana9", "qwerty", "20102009", "imię psa"], a: [0, 1, 2, 3] },
-              { o: ["Rower", "Mgła4", "$Ksiezyc", "Ba!nan8", "123456", "mojeimie", "12.03.2008"], a: [0, 1, 2, 3] },
-              { o: ["Okno", "Szafa6", "&Zebra", "Kro!pla2", "password", "abcdef", "PESEL"], a: [0, 1, 2, 3] }
+              { o: ["Kot#3", "Lata7", "#Dachem", "Zm!ana9", "qwerty", "20102009", "imię psa"], a: [0, 1, 2, 3] },
+              { o: ["Rower&5", "Mgła4", "$Ksiezyc", "Ba!nan8", "123456", "mojeimie", "12.03.2008"], a: [0, 1, 2, 3] },
+              { o: ["Okno*8", "Szafa6", "&Zebra", "Kro!pla2", "password", "abcdef", "PESEL"], a: [0, 1, 2, 3] }
             ],
-            h: ["Dobra cegiełka to losowe słowo, cyfra albo znak specjalny.", "Dat, imion i słów typu qwerty nie używamy.", "Cztery cegiełki są dobre."],
+            h: ["Dobra cegiełka to słowo z cyfrą albo znakiem specjalnym.", "Dat, imion i słów typu qwerty nie używamy.", "Cztery cegiełki są dobre."],
             why: "Silne hasło składa się z losowych słów, cyfr i znaków specjalnych. Daty, imiona i popularne ciągi (qwerty, 123456) są łatwe do odgadnięcia." },
           { typ: "wpisz", real: "nazwa", konsola: true, wzor: "^[A-Za-z0-9_-]{1,15}$", fab: "{pomocnik} chce wiedzieć, na którym komputerze działa podejrzany proces.",
             q: "W Wierszu polecenia wpisz hostname. Jak nazywa się Twój komputer?", ph: "nazwa komputera",
@@ -295,6 +321,7 @@ window.FABULA = {
             why: "Polecenie hostname wyświetla nazwę komputera w sieci." }
         ],
         agent: [
+          LAB_HASLO,
           { typ: "kolej", fab: "{pomocnik} odtwarza plan systemu. Ułóż warstwy od dołu do góry.",
             q: "Ułóż warstwy systemu komputerowego, zaczynając od najniższej.",
             el: ["Sprzęt", "System operacyjny", "Oprogramowanie użytkowe", "Użytkownicy"],
@@ -345,6 +372,7 @@ window.FABULA = {
             why: "Od najprostszych do najbardziej ingerujących: ustawienia → narzędzie → sterownik → przywracanie systemu." }
         ],
         elita: [
+          LAB_HASLO,
           { typ: "wiele", fab: "{szef} chce wiedzieć, za co odpowiada system, który przejął {wrog}.",
             q: "Zaznacz WSZYSTKIE zadania systemu operacyjnego.",
             o: ["Zarządzanie procesami", "Zarządzanie pamięcią operacyjną", "Obsługa systemu plików", "Kontrola dostępu i uprawnień", "Retusz zdjęć", "Projektowanie stron WWW"], a: [0, 1, 2, 3],
@@ -1118,6 +1146,19 @@ window.FABULA.baza = "tresc/klasa1/gra/";   // folder gry (ścieżka od katalogu
 window.FABULY = { 1: window.FABULA };   // fabuły wszystkich klas (panel i prowadzenie lekcji)
 
 /* Skala ocen z kartkówek i sprawdzianów (procent → ocena), wg statutu szkoły. */
+/* Wspólny cel klasy: liczony automatycznie = liczba uczniów × suma norm XP odblokowanych etapów (norma ≈ 70% możliwego XP z etapu).
+   Cel wpisany ręcznie w Panelu (inny niż domyślne 3000) ma pierwszeństwo. Trzy progi (% celu) odblokowują przedmioty awatara
+   każdemu uczniowi klasy – ustawiane automatycznie przy pierwszym wejściu po osiągnięciu progu. */
+window.FABULA.cel = {
+  normy: { prolog: 20, misja: 70, kartkowka: 56, boss: 140 },
+  progi: [50, 75, 100],
+  nagrody: [
+    { slot: "tlo", id: "zloto", n: "Złote tło awatara", opis: "Złote tło awatara" },
+    { slot: "dodatek", id: "odznaka", n: "Odznaka klasy", opis: "odznaka klasy dla awatara i 5 minut wolnego wyboru gry na koniec lekcji" },
+    { slot: "glowa", id: "wawrzyn", n: "Wawrzyn zwycięzców", opis: "wawrzyn zwycięzców dla awatara i pierwszeństwo wyboru tematu w projekcie zespołowym" }
+  ]
+};
+
 window.FABULA.skalaTestow = [[100, "6"], [99, "6-"], [97, "5+"], [94, "5"], [90, "5-"], [84, "4+"], [78, "4"], [72, "4-"],
   [67, "3+"], [61, "3"], [55, "3-"], [49, "2+"], [43, "2"], [36, "2-"], [30, "1+"], [0, "1"]];
 

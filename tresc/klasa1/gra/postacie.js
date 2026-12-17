@@ -92,6 +92,8 @@
     miasto: `<rect width="120" height="120" fill="#1d2b53"/><circle cx="96" cy="22" r="9" fill="#f6e7b0"/>` +
       `<path d="M0 120V78h14V64h12v20h10V56h16v28h10V70h14v14h12V60h16v60z" fill="#0b132b"/>` +
       [[18, 70], [42, 62], [46, 74], [64, 76], [90, 66], [104, 72]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3" height="3" fill="#fcd34d"/>`).join(""),
+    zloto: `<defs><radialGradient id="zg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#b8860b"/></radialGradient></defs><rect width="120" height="120" fill="url(#zg)"/>` +
+      [[14, 18], [100, 14], [20, 70], [104, 60], [60, 8]].map(([x, y]) => `<path d="M${x} ${y - 4} l1.4 2.6 2.6 1.4-2.6 1.4-1.4 2.6-1.4-2.6-2.6-1.4 2.6-1.4z" fill="#fff8dc"/>`).join(""),
     gwiazdy: `<rect width="120" height="120" fill="#120b2e"/>` +
       [[12, 14], [30, 30], [86, 12], [104, 34], [70, 24], [18, 56], [100, 64], [50, 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join(""),
     kod: `<rect width="120" height="120" fill="#020c02"/>` +
@@ -113,6 +115,8 @@
     spiczasty: () => `<path d="M38 40 L62 -4 L82 40Z" fill="#3f1d63"/><ellipse cx="60" cy="40" rx="28" ry="5" fill="#3f1d63"/><circle cx="64" cy="20" r="2.5" fill="#ffd166"/>`,
     rogatywka: () => `<path d="M36 34 L60 18 L84 34 L60 42Z" fill="#556b2f"/><path d="M40 38h40v6H40z" fill="#3c4a2c"/><path d="M40 44 Q60 52 80 44 L78 48 Q60 56 42 48Z" fill="#111"/><path d="M57 29 l3-3 3 3-3 3z" fill="#ffd400"/>`,
     czapkaSl: () => `<path d="M38 42 Q38 24 60 22 Q82 24 82 42Z" fill="#1d3557"/><rect x="38" y="36" width="44" height="6" fill="#c1121f"/><path d="M39 42 Q60 50 81 42 L79 46 Q60 54 41 46Z" fill="#111"/><circle cx="60" cy="30" r="3.5" fill="#ffd400"/>`,
+    wawrzyn: () => `<path d="M38 44 Q34 30 44 22 M82 44 Q86 30 76 22" stroke="#2f7d32" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+      [[37, 40], [36, 33], [39, 27], [43, 23], [83, 40], [84, 33], [81, 27], [77, 23]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.8" fill="#43a047" transform="rotate(${x < 60 ? -50 : 50} ${x} ${y})"/>`).join("") + `<circle cx="60" cy="21" r="2.6" fill="#fbbf24"/>`,
     korona: () => `<path d="M40 36 L42 18 L51 28 L60 14 L69 28 L78 18 L80 36Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><circle cx="60" cy="26" r="2.5" fill="#e63946"/>`
   };
   const DODATEK = {

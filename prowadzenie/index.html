@@ -71,6 +71,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <body data-m="det">
 <div id="app"></div>
 <script src="../tresc/klasa1/gra/google.js"></script>
+<script src="../tresc/klasa1/gra/obrazki-hist.js"></script>
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
@@ -637,8 +638,8 @@ function odprawa(){
   const e=E(),w=$("#ekran");
   let srodek="";
   if(e.typ==="misja"){
-    srodek=e.bezPoziomu?`<div class="misjaInfo"><p>${e.zadania.wszystkie.length} zadania na rozgrzewkę – bez oceny.</p></div>`
-      :`<div class="poz3 duzy">${Object.entries(F.poziomy).map(([k,p])=>`<div><b>${esc(p.n)}</b> · ${e.zadania[k].length} zadań · ocena do <b>${p.max}</b></div>`).join("")}</div>
+    srodek=e.bezPoziomu?`<div class="misjaInfo"><p>${e.losuj&&e.losuj<e.zadania.wszystkie.length?`${e.losuj} zadania z puli ${e.zadania.wszystkie.length}`:`${e.zadania.wszystkie.length} zadań`} na rozgrzewkę – bez oceny.</p></div>`
+      :`<div class="poz3 duzy">${Object.entries(F.poziomy).map(([k,p])=>`<div><b>${esc(p.n)}</b> · ${e.losuj?Math.min(e.losuj,e.zadania[k].length):e.zadania[k].length} zadań${e.losuj&&e.losuj<e.zadania[k].length?` (z puli ${e.zadania[k].length})`:""} · ocena do <b>${p.max}</b></div>`).join("")}</div>
        <p class="mala" style="margin-top:12px">Poziom wybierasz przed misją. Poprawa tylko na wyższym poziomie – zostaje najwyższa ocena. Podpowiedzi ${esc(M().pomocnik)}: −10% / −25% / −50% punktów za zadanie.</p>`;
   } else {
     srodek=e.gra?`<div class="misjaInfo duzy"><p>${e.niespodzianka?"Kartkówka-niespodzianka":"Sprawdzian"} w grze – ${e.gra.czas} min${e.gra.testy.length>1?", grupy A i B (wg numeru komputera)":""}. Bez hasła: uruchamiasz go w kroku 2.</p><p>Test piszesz tylko raz.</p></div>`
@@ -660,21 +661,27 @@ function odprawa(){
 let teoriaPelna=false;
 function teoriaKarty(e,T){
   const w=$("#ekran");let i=0,zoom=1;try{zoom=+localStorage.getItem("agencja-czyt")||1}catch(er){}
-  w.innerHTML=`<div class="ramkaT"><div class="nawT"><button class="drugi" id="pop">◂ Poprzednia karta</button><b id="tytT"></b>
+  w.innerHTML=`<div class="ramkaT"><div class="nawT"><button class="drugi" id="pop">◂ Wstecz</button><b id="tytT"></b>
     <button class="drugi" id="zoomM" title="Mniejszy tekst">A−</button><button class="drugi" id="zoomP" title="Większy tekst">A+</button>
-    <button class="drugi" id="nast">Następna karta ▸</button><button class="drugi" id="pelna" title="Wszystkie slajdy z podręcznika">📚 Cała teoria</button>
+    <button class="drugi" id="nast">Dalej ▸</button><button class="drugi" id="pelna" title="Wszystkie slajdy z podręcznika">📚 Cała teoria</button>
     <button class="glowny" id="doMisji">Koniec teorii – do misji ▸</button></div><div class="czyt" id="czyt"></div></div>`;
-  const pokaz=()=>{const k=T[i],c=$("#czyt");
-    $("#tytT").textContent=`Karta ${i+1}/${T.length} · ok. ${String(k.min).replace(".",",")} min czytania`;
+  /* karta -> slajdy po ~1100 znaków tekstu; animacja, pytanie i „Zapamiętaj” na ostatnim slajdzie karty */
+  const dziel=(lista,limit,maxN)=>{const g=[];let cur=[],len=0;for(const x of lista){const l=String(x).replace(/<[^>]+>/g,"").length;
+    if(cur.length&&(len+l>limit||(maxN&&cur.length>=maxN))){g.push(cur);cur=[];len=0}cur.push(x);len+=l}if(cur.length)g.push(cur);return g};
+  const S=[];T.forEach((k,ki)=>{const tg=dziel(k.n,1100);tg.forEach((g,gi)=>S.push({ki,g,ost:gi===tg.length-1}))});
+  const pokaz=()=>{const sl=S[i],k=T[sl.ki],c=$("#czyt");const wKarcie=S.filter(x=>x.ki===sl.ki),nr=wKarcie.indexOf(sl)+1;
+    $("#tytT").textContent=`Karta ${sl.ki+1}/${T.length} · slajd ${nr}/${wKarcie.length}`;
     c.style.fontSize=Math.round(21*zoom)+"px";
-    c.innerHTML=`<div class="czytW"><h2>${i+1}. ${esc(k.t)}</h2>${k.n.map(x=>`<p>${x}</p>`).join("")}
-      ${k.anim&&window.ANIMACJE?`<p><button class="glowny" id="animK">🎬 Pokaż animację: ${esc(window.ANIMACJE.nazwy[k.anim])}</button></p>`:""}
-      ${k.pyt?`<div class="czytP"><b>❓ Pytanie do klasy:</b> ${k.pyt}<button class="drugi" id="odpK">Pokaż odpowiedź</button><div id="odpT" hidden>✅ ${k.odp}</div></div>`:""}
-      <div class="czytZ"><b>📂 Zapamiętaj</b> (to uczeń ma w teczce: przed misją za darmo, w czasie misji za 25% punktów zadania)<ul>${k.u.map((x,j)=>`<li${k.m&&k.m.includes(j)?' class="tk-m"':""}>${x}</li>`).join("")}</ul>${k.m&&k.m.length?`<div class="mala">🎯 – to pojawi się w zadaniach misji</div>`:""}</div></div>`;
-    c.scrollTop=0;$("#pop").disabled=i===0;$("#nast").disabled=i===T.length-1;
+    let h=`<div class="czytW"><h2>${sl.ki+1}. ${esc(k.t)}</h2>`+sl.g.map(x=>`<p>${x}</p>`).join("");
+    if(sl.ost){/* animacja, pytanie i „Zapamiętaj” – na ostatnim slajdzie karty (do przewinięcia) */
+      if(k.anim&&window.ANIMACJE)h+=`<p><button class="glowny" id="animK">🎬 Pokaż animację: ${esc(window.ANIMACJE.nazwy[k.anim])}</button></p>`;
+      if(k.pyt)h+=`<div class="czytP"><b>❓ Pytanie do klasy:</b> ${k.pyt}<button class="drugi" id="odpK">Pokaż odpowiedź</button><div id="odpT" hidden>✅ ${k.odp}</div></div>`;
+      h+=`<div class="czytZ"><b>📂 Zapamiętaj</b> (to uczeń ma w teczce: przed misją za darmo, w czasie misji za 25% punktów zadania)<ul>${k.u.map((x,j)=>`<li${k.m&&k.m.includes(j)?' class="tk-m"':""}>${x}</li>`).join("")}</ul>${k.m&&k.m.length?`<div class="mala">🎯 – to pojawi się w zadaniach misji</div>`:""}</div>`}
+    c.innerHTML=h+"</div>";
+    c.scrollTop=0;$("#pop").disabled=i===0;$("#nast").disabled=i===S.length-1;
     const a=$("#animK");if(a)a.onclick=()=>window.ANIMACJE.otworz([k.anim]);
     const o=$("#odpK");if(o)o.onclick=()=>{$("#odpT").hidden=false;o.remove()}};
-  $("#pop").onclick=()=>{if(i>0){i--;pokaz()}};$("#nast").onclick=()=>{if(i<T.length-1){i++;pokaz()}};
+  $("#pop").onclick=()=>{if(i>0){i--;pokaz()}};$("#nast").onclick=()=>{if(i<S.length-1){i++;pokaz()}};
   const zm=d=>{zoom=Math.min(2,Math.max(.7,zoom+d));try{localStorage.setItem("agencja-czyt",zoom)}catch(er){}pokaz()};
   $("#zoomP").onclick=()=>zm(.1);$("#zoomM").onclick=()=>zm(-.1);
   $("#pelna").onclick=()=>{teoriaPelna=true;rysuj()};
@@ -691,7 +698,7 @@ function teoria(){
     <button class="drugi" id="nast">Następna część ▸</button>${e.animacje&&window.ANIMACJE?`<button class="drugi" id="anim">🎬 Animacje</button>`:""}<button class="glowny" id="doMisji">Koniec teorii – do misji ▸</button></div>
     <iframe id="ifT" title="Teoria"></iframe></div>`;
   const ifr=$("#ifT");let zoom=1;
-  const prezentacja=()=>{try{const d=ifr.contentDocument;if(!d||!d.body)return;
+  const prezentacja=()=>{try{const W=ifr.contentWindow;if(W.LESSONS&&!W._bezTz){W._bezTz=1;W.LESSONS.forEach(function(l){l.slides=l.slides.filter(function(s){return!/Teczka sprawy|Jak korzystać z podręcznika/.test(s.h)})});W.render()}}catch(er){}try{const d=ifr.contentDocument;if(!d||!d.body)return;
     if(!d.getElementById("trybPrez")){const st=d.createElement("style");st.id="trybPrez";const cs=getComputedStyle(document.body),v=n=>cs.getPropertyValue(n).trim();d.documentElement.dataset.theme="dark";
       /* Podręcznik w kolorach gry (tak samo jak w grze u ucznia), bez jego własnych pomarańczowo-różowych barw. */
       st.textContent=`:root{--bg:${v("--tlo")}!important;--panel:${v("--panel")}!important;--line:${v("--panel2")}!important;--ink:${v("--tekst")}!important;--mute:${v("--mute")}!important;--acc:${v("--akc")}!important;--acc-ink:#111!important;--c1:${v("--akc")}!important;--c2:${v("--akc2")}!important}

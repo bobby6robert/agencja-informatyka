@@ -236,7 +236,7 @@
     $("[data-x]", o).onclick = () => o.remove();
     // Ta sama domena: podręcznik dostaje kolory motywu gry, znikają menu, nagłówek i zakładki z quizami.
     const ifr = $("iframe", o);
-    ifr.onload = () => { try {
+    ifr.onload = () => { try{const W=ifr.contentWindow;if(W.LESSONS&&!W._bezTz){W._bezTz=1;W.LESSONS.forEach(function(l){l.slides=l.slides.filter(function(s){return!/Teczka sprawy|Jak korzystać z podręcznika/.test(s.h)})});W.render()}}catch(er){} try {
       const d = ifr.contentDocument, cs = getComputedStyle(document.body), v = (n) => cs.getPropertyValue(n).trim();
       if (!d || d.getElementById("zGry")) return;
       d.documentElement.dataset.theme = "dark";
@@ -256,7 +256,7 @@
     app.innerHTML = `
       <header class="gora">
         <div class="logo"><b>${esc(M().agencja)}</b><span>${esc(M().sprawa)} · ${esc(rozdzialAkt().nazwa)}</span></div>
-        <div class="gracz" title="${S.xp} XP">
+        <div class="gracz" role="button" tabindex="0" data-profil title="Mój profil – kliknij, żeby zmienić wygląd awatara · ${S.xp} XP">
           <div class="mini">${awatar(S.awatar, 44)}</div>
           <div><b>${esc(S.gracz ? S.gracz.n : "Gość")}</b>${S.gracz && S.gracz.k ? ` <small>${esc(S.gracz.k)}${S.gracz.g ? " gr " + esc(S.gracz.g) : ""}</small>` : ""}<br>
           ${S.nauczyciel ? `<span class="stopien">👩‍🏫 nauczyciel</span>` : `<span class="stopien">${esc(nazwaStopnia(st))}</span>`} <span class="xp">${S.xp} XP</span>
@@ -270,11 +270,11 @@
       </header>
       <nav class="dol">
         <button data-w="mapa" aria-current="${widok === "mapa"}">🗺️ Sprawa</button>
-        <button data-w="agent" aria-current="${widok === "agent"}">🕵️ Mój profil</button>
         <button data-w="ranking" aria-current="${widok === "ranking"}">🏆 Ranking</button>
       </nav>
       <main id="widok"></main>`;
     $$("nav.dol button").forEach((b) => (b.onclick = () => { dzwiek("klik"); ({ mapa, agent, ranking })[b.dataset.w](); }));
+    const gr = $("[data-profil]"); if (gr) { gr.onclick = () => { dzwiek("klik"); agent(); }; gr.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); agent(); } }; }
     if ($("[data-motyw]")) $("[data-motyw]").onclick = wyborMotywu;
     $("[data-dzwiek]").onclick = () => { S.dzwiek = !S.dzwiek; zapisz(); $("[data-dzwiek]").textContent = S.dzwiek ? "🔊" : "🔇"; dzwiek("ok"); };
     ustawChmure(chmuraStan);
@@ -351,13 +351,18 @@
       let n = f.n.value.trim().replace(/[<>&"]/g, "").slice(0, 16);
       const kod = f.kod.value.trim().toUpperCase(), pin = f.pin.value.trim();
       const nz = f.nz.value.replace(/[<>&"]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const nieMaNaLiscie = (podp) => {   // imię i nazwisko spoza listy z dziennika: zaproponuj najbliższe z listy
+        bl.innerHTML = `Nie ma Cię na liście klasy z dziennika. Sprawdź pisownię imienia i nazwiska${podp && podp.length ? ` – <b>czy chodziło o:</b> ${podp.map((x, i) => `<button type="button" class="drugi" data-sug="${i}">${esc(x)}</button>`).join(" ")}` : ""}.
+          <br><small>Jeśli to nie literówka i nadal Cię nie ma – powiedz nauczycielowi, poprawi listę.</small>`;
+        $$("[data-sug]", bl).forEach((b) => (b.onclick = () => { f.nz.value = podp[+b.dataset.sug]; bl.textContent = ""; f.nz.focus(); }));
+      };
       if (nz.length < 3 || !nz.includes(" ")) return (bl.textContent = "Wpisz imię i nazwisko jak w dzienniku (widzi je tylko nauczyciel).");
       if (!/^\d{4}$/.test(pin)) return (bl.textContent = "PIN to dokładnie 4 cyfry.");
       bl.textContent = "Łączę z centralą…";
       try {
         const kt = await api("ktoTo", !kod && teraz ? { nz, teraz: 1, kl: F.klasa } : { nz, kod });
         if (kt && kt.ok && kt.n) { n = kt.n; f.n.value = kt.n; }   // konto już ma to imię i nazwisko – pseudonim z arkusza
-        else if (kt && !kt.ok && kt.e === "dziennik") return (bl.textContent = "Nie ma Cię na liście klasy z dziennika. Wpisz imię i nazwisko dokładnie jak w dzienniku albo zapytaj nauczyciela.");
+        else if (kt && !kt.ok && kt.e === "dziennik") return nieMaNaLiscie(kt.podp);
         else if (kt && !kt.ok && kt.e === "kod") return (bl.textContent = "Nieznany kod klasy. Sprawdź go u nauczyciela.");
         if (n.length < 2) return (bl.textContent = "Pierwsze logowanie: wymyśl pseudonim do rankingu. Masz już konto? Wpisz nazwę, której używałeś dotąd.");
         const h = await sha("agencja|" + n.toLowerCase() + "|" + pin);
@@ -369,6 +374,7 @@
           f.pin.focus(); return;
         }
         if (!r.ok) {
+          if (r.e === "dziennik") return nieMaNaLiscie(r.podp);
           bl.textContent = { dziennik: "Nie ma Cię na liście klasy z dziennika. Wpisz imię i nazwisko dokładnie jak w dzienniku.", zajete: "To imię i nazwisko ma już konto w tej klasie. Wpisz jego pseudonim albo zapytaj nauczyciela.", kod: "Nieznany kod klasy. Sprawdź go u nauczyciela.", pin: "Zły PIN dla tej osoby w tej klasie.", blokada: "Za dużo prób. Odczekaj 10 minut.", nick: "Nieprawidłowe imię.", grupa: "To kod całej klasy. Wpisz kod swojej grupy – poda go nauczyciel.", brakLekcji: "Lekcja już się skończyła. Wpisz kod klasy od nauczyciela.", zajety: "Centrala jest zajęta. Spróbuj ponownie za chwilę." }[r.e] || "Nie udało się zalogować.";
           return;
         }
@@ -520,10 +526,32 @@
         return;
       }
       if (zmiana) return mapa();
-      const cel = moja.cel || 3000, pr = Math.min(100, Math.round(moja.suma / cel * 100));
+      if (!F.cel) {   // klasa 2 i stare konfiguracje: stały cel z Panelu
+        const cel = moja.cel || 3000, pr = Math.min(100, Math.round(moja.suma / cel * 100));
+        box.innerHTML = `<div class="karta cel"><b>Wspólny cel klasy ${esc(moja.k)}</b>
+          <div class="duzy-pasek"><i style="width:${pr}%"></i><span>${moja.suma} / ${cel} XP</span></div>
+          <small>Każdy Twój punkt przybliża całą klasę do celu. Gdy klasa go osiągnie, ${esc(M().szef)} przygotuje nagrodę.</small></div>`;
+        return;
+      }
+      /* cel automatyczny: uczniowie × normy odblokowanych etapów (albo ręczny z Panelu, gdy inny niż domyślne 3000) */
+      const grupyK = (r.grupy || []).filter((x) => x.k === S.gracz.k && x.od), wszystkie = !(r.grupy || []).some((x) => x.k === S.gracz.k && x.od) && !moja.od;
+      const idx = (id) => F.etapy.findIndex((e) => e.id === id);
+      const odIdx = wszystkie ? F.etapy.length - 1 : Math.max(...grupyK.map((x) => idx(x.od)), idx(moja.od), -1);
+      let norma = 0; F.etapy.forEach((e, i) => { if (i <= odIdx) norma += e.typ === "test" ? (e.boss ? F.cel.normy.boss : F.cel.normy.kartkowka) : czyProlog(e) ? F.cel.normy.prolog : F.cel.normy.misja; });
+      const reczny = moja.cel && moja.cel !== 3000, graczy = Math.max(moja.graczy || 0, 1);
+      const cel = Math.max(1, reczny ? moja.cel : graczy * norma), pr = Math.min(100, Math.round(moja.suma / cel * 100));
+      const etap = F.cel.progi.filter((p) => pr >= p).length;
+      if (etap > (S.celEtap || 0)) {   // nowy próg: przedmiot awatara dla każdego ucznia klasy, od razu założony
+        const stary = S.celEtap || 0; S.celEtap = etap;
+        for (let k = stary + 1; k <= etap; k++) { const n = F.cel.nagrody[k - 1]; if (n) S.awatar[n.slot] = n.id; }
+        zapisz(); dzwiek("awans");
+        scena([["s", `Klasa ${moja.k} osiągnęła ${F.cel.progi[etap - 1]}% wspólnego celu! ${etap === 3 ? "Cel zdobyty! " : ""}Nagroda: ${F.cel.nagrody[etap - 1].opis}. Nowy przedmiot awatara już na Tobie – sprawdź w profilu.`]]);
+      }
+      const znaczniki = F.cel.progi.map((p, i) => `<b class="cel-znak ${pr >= p ? "ok" : ""}" style="left:${p}%" title="${p}%: ${esc(F.cel.nagrody[i].opis)}">${p}%</b>`).join("");
+      const nast = F.cel.nagrody[etap];
       box.innerHTML = `<div class="karta cel"><b>Wspólny cel klasy ${esc(moja.k)}</b>
-        <div class="duzy-pasek"><i style="width:${pr}%"></i><span>${moja.suma} / ${cel} XP</span></div>
-        <small>Każdy Twój punkt przybliża całą klasę do celu. Gdy klasa go osiągnie, ${esc(M().szef)} przygotuje nagrodę.</small></div>`;
+        <div class="duzy-pasek"><i style="width:${pr}%"></i><span>${moja.suma} / ${cel} XP</span></div><div class="cel-skala">${znaczniki}</div>
+        <small>${nast ? `Następna nagroda (${F.cel.progi[etap]}%): <b>${esc(nast.opis)}</b>.` : `Cel zdobyty – gratulacje!`} Każdy Twój punkt przybliża całą klasę.</small></div>`;
     } catch (e) {}
   }
 
@@ -714,7 +742,10 @@
   function zadaniaUcznia(e, poziom, dom) {   // dom = praca w domu: pula poszerzona o zadania z wyższego poziomu (trudniejsze)
     let pula = e.bezPoziomu ? e.zadania.wszystkie : e.zadania[poziom];
     if (dom && !e.bezPoziomu) { const nast = POZ[POZ.indexOf(poziom) + 1]; if (nast && e.zadania[nast]) pula = e.zadania[nast].concat(pula); }
-    const lista = e.cwiczenia ? pula.slice() : kolejnoscUcznia(pula, [S.gracz && S.gracz.n, e.id, poziom, dom ? "dom" : ""].join("|"));   // ćwiczenia – stała kolejność z podręcznika
+    const zalNizej = !e.bezPoziomu && S.misje[e.id] && POZ.indexOf(maxPoziom(S.misje[e.id])) >= 0 && POZ.indexOf(maxPoziom(S.misje[e.id])) < POZ.indexOf(poziom);
+    if (zalNizej) pula = pula.filter((z) => !z.pomnizej);   // np. laboratorium haseł zrobione na niższym poziomie – nie powtarzamy
+    const stale = pula.filter((z) => z.zawsze), reszta = pula.filter((z) => !z.zawsze);
+    const lista = e.cwiczenia ? pula.slice() : stale.concat(kolejnoscUcznia(reszta, [S.gracz && S.gracz.n, e.id, poziom, dom ? "dom" : ""].join("|")));   // ćwiczenia – stała kolejność z podręcznika
     return e.losuj ? lista.slice(0, e.losuj) : lista;
   }
   function kolejnoscUcznia(lista, ziarno) {   // tasowanie z ziarnem: ten sam uczeń/misja/poziom = zawsze ta sama kolejność
@@ -935,13 +966,14 @@
 
       function widget() {
         if (z.typ === "praktyka") return praktykaHTML(z);
+        if (z.typ === "labhaslo") return window.LABHASLO.html(z, stan);
         if (z.typ === "wybor") return kolO.map((i) => `<button class="opcja" data-o="${i}">${esc(z.o[i])}</button>`).join("");
         if (z.typ === "wiele") return `<p class="mala">Zaznacz wszystkie poprawne.</p>` + kolO.map((i) => `<button class="opcja" data-w="${i}" aria-pressed="false">☐ ${esc(z.o[i])}</button>`).join("");
         if (z.typ === "blad") return z.el.map((t, i) => `<button class="opcja kod" data-o="${i}">${esc(t)}</button>`).join("");
         if (z.typ === "kolej") return `<ol class="kolej"></ol>`;
         if (z.typ === "kat") return `<p class="mala">Przypisz każdy element do właściwej kolumny.</p><div class="pary">${z.el.map((t, i) => `<label class="para"><span>${esc(t)}</span><select data-p="${i}"><option value="">— wybierz kolumnę —</option>${z.kat.map((k, j) => `<option value="${j}">${esc(k)}</option>`).join("")}</select></label>`).join("")}</div>`;
         if (z.typ === "luka") return `<p class="luka">${esc(z.tx).replace(/\{(\d+)\}/g, (m, n) => `<select data-p="${n}"><option value="">…</option>${z.luki[+n].map((o, j) => `<option value="${j}">${esc(o)}</option>`).join("")}</select>`)}</p>`;
-        if (z.typ === "para") return `<div class="pary">${z.l.map((t, i) => `<label class="para"><span>${esc(t)}</span><select data-p="${i}"><option value="">— wybierz —</option>${kolR.map((j) => `<option value="${j}">${esc(z.r[j])}</option>`).join("")}</select></label>`).join("")}</div>`;
+        if (z.typ === "para") return `<div class="pary">${z.l.map((t, i) => `<label class="para">${z.obr ? `<span class="para-ob" role="img" aria-label="obrazek ${i + 1}">${z.obr[i] || ""}</span>` : `<span>${esc(t)}</span>`}<select data-p="${i}"><option value="">— wybierz —</option>${kolR.map((j) => `<option value="${j}">${esc(z.r[j])}</option>`).join("")}</select></label>`).join("")}</div>`;
         return `<input class="wpis" placeholder="${esc(z.ph || "")}" autocomplete="off" spellcheck="false">`;
       }
       function rysujKolej() {
@@ -979,6 +1011,7 @@
       }));
       $$("[data-p]", w).forEach((s) => (s.onchange = () => { stan.para[s.dataset.p] = s.value; }));
       if (z.typ === "praktyka") praktykaZdarzenia(w, z, stan, () => sprawdzone, wynik);
+      if (z.typ === "labhaslo") window.LABHASLO.zdarzenia(w, z, stan, () => sprawdzone);
       const wp = $(".wpis", w); if (wp) { wp.focus(); wp.onkeydown = (ev) => { if (ev.key === "Enter") $("[data-spr]", w).click(); }; }
 
       const bt = $("[data-teczka]", w); if (bt) bt.onclick = () => {   // po sprawdzeniu odpowiedzi – już bez kary
@@ -1018,6 +1051,7 @@
         else if (z.typ === "kolej") dobrze = stan.kol.every((v, i) => v === i);
         else if (z.typ === "kat" || z.typ === "luka") { if (z.a.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Uzupełnij wszystkie pola.", "uwaga"); dobrze = z.a.every((v, i) => +stan.para[i] === v); }
         else if (z.typ === "para") { if (z.l.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Dopasuj wszystkie elementy.", "uwaga"); dobrze = z.l.every((_, i) => +stan.para[i] === i); }
+        else if (z.typ === "labhaslo") { const r = window.LABHASLO.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.LABHASLO.pokaz(w, stan); $$(".lh-in,[data-lhok]", w).forEach((x) => (x.disabled = true)); }
         else if (z.typ === "praktyka") {
           if (!stan.pl || !stan.pl.some(Boolean)) return wynik("Najpierw wgraj plik z wynikiem swojej pracy.", "uwaga");
           const pyty = praktykaPyt(z), pytOk = [], wsz = stan.pl.filter(Boolean).map((p) => p.info);
@@ -1147,11 +1181,13 @@
     if (!p.wym) return true;
     if (p.wym.stopien != null) return stopien() >= p.wym.stopien;
     if (p.wym.karta) return S.karty.includes(p.wym.karta);
+    if (p.wym.cel != null) return (S.celEtap || 0) >= p.wym.cel;
     return true;
   }
   function wymTxt(p) {
     if (p.wym.stopien != null) return "Stopień: " + nazwaStopnia(p.wym.stopien);
     if (p.wym.karta) return "Karta: " + (F.karty[p.wym.karta].t[S.motyw] || "");
+    if (p.wym.cel != null) return "Cel klasy: " + F.cel.progi[p.wym.cel - 1] + "%";
     return "";
   }
   function agent() {

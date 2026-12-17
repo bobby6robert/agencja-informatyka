@@ -66,7 +66,7 @@ nav.dol button[aria-current=true]{background:var(--panel2);color:var(--tekst)}
 .naglowek-sprawy{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .naglowek-sprawy h1{color:var(--akc);margin:0}
 .naglowek-sprawy p{margin:.2em 0 .6em;color:var(--mute)}
-.cel b{display:block;margin-bottom:6px}
+.cel > b{display:block;margin-bottom:6px}
 .duzy-pasek{position:relative;height:22px;background:var(--panel2);border-radius:11px;overflow:hidden;margin-bottom:6px}
 .duzy-pasek i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--akc),var(--akc2))}
 .duzy-pasek span{position:relative;display:block;text-align:center;font-size:.8rem;font-weight:700;line-height:22px;text-shadow:0 1px 2px #000}
@@ -400,3 +400,22 @@ line.an-klik:hover{stroke:var(--akc2);stroke-width:8}
 .prakt-gora:not(:has(.prakt-pliki)){grid-template-columns:1fr}
 .tk-u li.tk-m::marker{content:"🎯  ";font-size:.72em}
 .tk-leg{margin:-4px 0 12px;font-size:.82em;opacity:.65}
+.para-ob{display:block}.para-ob svg{width:132px;max-width:100%;height:auto;display:block;border-radius:10px;background:color-mix(in srgb,var(--tekst) 10%,transparent)}
+
+/* Laboratorium haseł (haslo-lab.js) */
+.lh-tab{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+.lh-tab th,.lh-tab td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}
+.lh-tab th{font-size:.78rem;opacity:.8}
+.lh-t{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.lh-zle{color:#ff8a80;font-weight:700}.lh-sr{color:#ffd54f;font-weight:700}.lh-ok{color:#69f0ae;font-weight:700}
+.lh-krok,.lh-pyt{margin-top:10px}
+.lh-in{max-width:100%}
+.lh-kom{margin-top:6px;color:#ffd54f}
+.opcja.wybrana{outline:2px solid var(--akc,#ffd54f)}
+
+.gracz[data-profil]{cursor:pointer}
+.gracz[data-profil]:hover,.gracz[data-profil]:focus-visible{outline:2px solid var(--akc,#ffd54f);outline-offset:3px;border-radius:12px}
+/* Wspólny cel klasy: znaczniki progów */
+.cel-skala{position:relative;height:18px;margin-bottom:6px}
+.cel-znak{position:absolute;top:0;transform:translateX(-50%);font-size:.72rem;font-weight:600;opacity:.6}
+.cel-znak.ok{opacity:1;color:var(--akc,#ffd54f)}
