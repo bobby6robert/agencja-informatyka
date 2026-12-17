@@ -74,6 +74,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <script src="../tresc/klasa1/gra/fabula.js"></script>
 <script src="../tresc/klasa1/gra/fabula-mundur.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial2.js"></script>
+<script src="../tresc/klasa1/gra/cwiczenia-grafika.js"></script>
 <script src="../tresc/klasa1/gra/rozdzial3.js"></script>
 <script src="../tresc/klasa2/gra/fabula.js"></script>
 <script src="../tresc/klasa2/gra/rozdzial1.js"></script>
@@ -146,8 +147,9 @@ async function wczytaj(pierwszy){
 /* ---------- szkielet ---------- */
 /* Zadania z podręcznika (zadania.js – generowane z podręcznika, treść 1:1): lista poleceń lekcji do wyświetlenia klasie. */
 function zadaniaL(e){
-  const Z=window.ZADANIA,w=[];if(!Z||!e||!e.lekcje||!String(F.lekcje).includes(Z.zrodlo))return w;
-  e.lekcje.forEach(([id,n])=>(Z.lekcje[id]||[]).forEach(g=>w.push({id,n,g})));return w;
+  const Z=window.ZADANIA,w=[];if(!Z||!e||!e.lekcje||e.cwiczenia||!String(F.lekcje).includes(Z.zrodlo))return w;
+  const kryte=window.CWICZENIA_POKRYTE||new Set();   // polecenia z własnym ćwiczeniem w grze – bez dubli
+  e.lekcje.forEach(([id,n])=>(Z.lekcje[id]||[]).forEach((g,gi)=>{const items=g.items.filter((z,j)=>!kryte.has(`${id}:${gi}:${j}`));if(items.length)w.push({id,n,g:Object.assign({},g,{items})});}));return w;
 }
 function zadaniaEkran(){
   const e=E(),w=$("#ekran"),Z=window.ZADANIA,L=zadaniaL(e);

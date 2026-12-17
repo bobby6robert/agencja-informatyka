@@ -523,6 +523,59 @@
     },
 
     {
+      id: "r2-m2c", r: 2, typ: "misja", bezPoziomu: true, cwiczenia: true, lekcja: "Ćwiczenia praktyczne · skalowanie, kadrowanie, maska warstwy", tytul: { det: "Pracownia dowodów" },
+      lekcje: [["k19", "3.3 Skalowanie i kadrowanie obrazu"], ["k20", "3.4 Warstwy i maska warstwy"]],
+      wstep: W([
+        ["n", "Pracownia dowodów. Na stole leżą trzy zdjęcia z akt sprawy – i zero czasu na teorię."],
+        ["s", "Tu nie ma pytań z tablicy. Otwierasz program, robisz to, co w poleceniu, i wgrywasz wynik. Sprawdzę go na miejscu."],
+        ["p", "Każde ćwiczenie ma opis krok po kroku, tak jak w podręczniku. Im dokładniej wykonasz polecenie, tym wyższa ocena."]
+      ]),
+      koniec: W([
+        ["s", "Dobra robota. Twoje pliki trafiły do akt sprawy."],
+        ["p", "Przycięte, przeskalowane i odsłonięte dowody są gotowe do kolejnego kroku śledztwa."]
+      ]),
+      zadania: { wszystkie: [
+        { typ: "praktyka", plik: "pies.jpg", prog: "GIMP", fab: "{wrog} wrzucił do sieci zdjęcie w ogromnej rozdzielczości. Serwer się dławi – trzeba je zmniejszyć.",
+          q: "Ćwiczenie 1. Otwórz zdjęcie pies.jpg, sprawdź jego rozmiar i przeskaluj je do szerokości 800 px.", ilu: (S) => S.skala(800),
+          kroki: ["Pobierz <b>pies.jpg</b> (przycisk <kbd>Pobierz plik</kbd> wyżej) i otwórz go w GIMP-ie: <kbd>Plik</kbd> › <kbd>Otwórz…</kbd>.",
+            "<b>Sprawdź rozmiar fotografii:</b> wybierz <kbd>Obraz</kbd> › <kbd>Skaluj obraz…</kbd>. W oknie zobaczysz szerokość i wysokość w pikselach. Zapisz sobie szerokość oryginału – przyda się do pytania na końcu.",
+            "W tym samym oknie upewnij się, że <b>ogniwo łańcucha</b> między wymiarami jest <b>zapięte</b> (skalowanie proporcjonalne – inaczej zniekształcisz obraz).",
+            "Zmień <b>szerokość na 800 px</b>, naciśnij <kbd>Tab</kbd> – wysokość zmieni się sama – i kliknij <kbd>Skaluj</kbd>.",
+            "Zapisz wynik: <kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd>, wybierz nazwę (np. pies-800.jpg) › <kbd>Eksportuj</kbd> (JPEG). Wgraj ten plik poniżej."],
+          spec: { fmt: ["jpeg"], w: 800, proporcje: true, zrodlo: "pies.jpg" },
+          pyt: { q: "Ile razy zmniejszyłeś(-aś) zdjęcie? (szerokość oryginału, którą sprawdziłeś(-aś) w GIMP-ie, podziel przez 800 i zaokrąglij do 0,1)", licz: (i, s) => s.w / i.w, tol: 0.06, ph: "np. 4,7" },
+          h: ["Rozmiar oryginału zobaczysz w oknie Obraz › Skaluj obraz.", "Jeśli zmieniasz szerokość, a wysokość się nie zmienia – łańcuch jest rozpięty.", "Eksport do JPEG robi się przez Plik › Eksportuj jako… (zwykły Zapisz tworzy plik .xcf)."],
+          why: "Skalowanie z zapiętym łańcuchem zmienia szerokość i wysokość w tej samej proporcji, więc zdjęcie się nie rozciąga." },
+        { typ: "praktyka", plik: "ogrod.jpg", prog: "GIMP", fab: "Na zdjęciu ogrodu {wrog} zostawił ślad: okrągły stolik z pierwszego planu. Wykadruj zdjęcie tak, by go wyeksponować – na dwa sposoby.",
+          q: "Ćwiczenie 2. Zdjęcie ogrod.jpg wykadruj do wysokości 1200 px. Ustaw kadr tak, aby stolik z pierwszego planu znalazł się: a) na środku obrazu, b) w jednym z rogów obrazu.", ilu: (S) => S.kadr("srodek"),
+          czesci: [
+            { etyk: "a) stolik na środku", spec: { fmt: ["jpeg"], h: 1200, zrodlo: "ogrod.jpg", obiekt: { x: 0.47, y: 0.62, nazwa: "Stolik" }, cel: "srodek" } },
+            { etyk: "b) stolik w rogu", spec: { fmt: ["jpeg"], h: 1200, zrodlo: "ogrod.jpg", obiekt: { x: 0.47, y: 0.62, nazwa: "Stolik" }, cel: "rog" } }],
+          kroki: ["Pobierz i otwórz <b>ogrod.jpg</b> w GIMP-ie. Obiekt na pierwszym planie to <b>okrągły stolik</b> na dole zdjęcia, nieco na lewo od środka.",
+            "Z Przybornika wybierz narzędzie <kbd>Kadrowanie</kbd> (skrót <kbd>Shift</kbd>+<kbd>C</kbd>) i <b>narysuj prostokątne okienko kadru</b> na zdjęciu.",
+            "W oknie <b>Opcje narzędzia</b> (lewy panel) doprecyzuj rozmiar kadru: wpisz <b>wysokość 1200 px</b>. Szerokość możesz wybrać sam, np. 1200 px. Możesz też włączyć linie pomocnicze (np. <i>Reguła trójpodziału</i>), żeby łatwiej ułożyć kompozycję.",
+            "<b>a)</b> Przesuń ramkę tak, aby stolik znalazł się <b>na środku</b> kadru. Zatwierdź przycięcie klawiszem <kbd>Enter</kbd> i wyeksportuj jako JPEG (np. kadr-a.jpg): <kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd>.",
+            "Cofnij przycięcie (<kbd>Ctrl</kbd>+<kbd>Z</kbd>) i zrób to jeszcze raz. <b>b)</b> Tym razem przesuń ramkę tak, aby stolik był <b>w jednym z rogów</b> kadru (lewy dolny lub prawy górny to najłatwiejsze). Zatwierdź i wyeksportuj drugi plik (np. kadr-b.jpg).",
+            "Wgraj oba pliki w odpowiednie pola poniżej."],
+          pyt: { q: "Jaki procent powierzchni oryginalnego zdjęcia (3018 × 3018 px) zajmuje Twój kadr a)? (szerokość × wysokość kadru podziel przez 3018 × 3018, podaj w %, zaokrąglij do 1%)", licz: (i) => i.w * i.h / (3018 * 3018) * 100, tol: 1.5, ph: "np. 25" },
+          h: ["Narzędzie Przycinanie to Shift+C. Ramkę możesz przesuwać myszką, trzymając ją za środek.", "Wysokość i szerokość kadru wpisujesz w Opcjach narzędzia po lewej.", "Gdy stolik wypadnie poza ramkę, przesuń ją w stronę stolika."],
+          why: "Kadrowanie nie zmienia skali ani jakości pikseli – wycina fragment. Kompozycją decydujesz, co jest głównym motywem zdjęcia." },
+        { typ: "praktyka", plik: "panorama.jpg", prog: "GIMP", fab: "Na panoramie {wrog} ukrył coś pod maską warstwy. Odkryj tylko wybrany fragment.",
+          q: "Ćwiczenie 3. W pliku panorama.jpg zastosuj maskę, która odkryje wybrany przez ciebie fragment obrazu.",
+          spec: { maska: true, zrodlo: "panorama.jpg", w: 2259, h: 1160 },
+          kroki: ["Pobierz i otwórz <b>panorama.jpg</b> w GIMP-ie. Żeby ukryte części były przezroczyste, dodaj kanał alfa: <kbd>Warstwa</kbd> › <kbd>Przezroczystość</kbd> › <kbd>Dodaj kanał alfa</kbd>.",
+            "W oknie <b>Warstwy</b> zaznacz warstwę z obrazem i dodaj maskę: <kbd>Warstwa</kbd> › <kbd>Maska</kbd> › <kbd>Dodaj maskę warstwy…</kbd>. Wybierz <b>czarną maskę (pełna przezroczystość)</b> – wtedy cały obraz zostanie ukryty.",
+            "<b>Zaznacz prostokąt maski</b> obok miniatury warstwy (a nie samą warstwę!) i wybierz <b>biały kolor</b> pierwszego planu. Malowanie po masce białym pędzlem odkrywa fragmenty obrazu.",
+            "Pomaluj pędzlem <b>wybrany przez siebie fragment</b> panoramy (np. jedno drzewo, dach albo wieżę). Reszta zostaje ukryta.",
+            "Jeśli efekt Ci odpowiada, połącz maskę z warstwą: <kbd>Warstwa</kbd> › <kbd>Maska</kbd> › <kbd>Zastosuj maskę warstwy</kbd>.",
+            "Wyeksportuj wynik jako <b>PNG</b> (PNG zachowuje przezroczystość): <kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd>, np. maska.png. Wgraj plik poniżej."],
+          pyt: { q: "Jaki procent obrazu odkrywa Twoja maska? (liczba z całości, zaokrąglona do 1%)", licz: (i) => Math.round((i.maska ? i.maska.widoczne : 0) * 100), tol: 4, ph: "np. 20" },
+          h: ["Maska warstwy: biel odkrywa, czerń ukrywa.", "Bez kanału alfa ukryte miejsca w PNG będą białe lub czarne, a nie przezroczyste.", "Pędzlem maluj po masce, a nie po obrazie – maska musi być zaznaczona."],
+          why: "Maska warstwy nie usuwa pikseli, tylko je ukrywa: biel odkrywa, czerń zasłania, a odcienie szarości dają półprzezroczystość." }
+      ] }
+    },
+
+    {
       id: "r2-m3", r: 2, typ: "misja", losuj: 6, teczka: "graf-r3", lekcja: "Grafika rastrowa (3/3) · fotomontaż i retusz", tytul: { det: "Dowód fotomontażu" },
       lekcje: [["k21", "3.5 Fotomontaż i 3.6 Retusz fotografii"], ["k22", "Zadania z tematu 3 (grafika rastrowa)"]],
       karta: "c9",

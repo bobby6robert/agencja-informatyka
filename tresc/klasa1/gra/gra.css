@@ -354,3 +354,47 @@ line.an-klik:hover{stroke:var(--akc2);stroke-width:8}
 .tk-lic{font-size:1.2em}.lob-lic{font-size:1.5em}.tk-lic.pilne,.lob-lic b.pilne{color:#fff;background:#b91c1c;animation:lobmig .6s infinite alternate}
 @keyframes lobmig{to{opacity:.55}}
 .luka{line-height:2.4}.luka select{margin:0 4px}
+
+/* ---------- Ćwiczenie praktyczne (typ "praktyka") ---------- */
+.prakt{display:grid;gap:14px;margin:6px 0}
+.prakt-gora{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start}
+.prakt-plik{margin:0;background:var(--panel2);border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tekst) 12%,transparent)}
+.prakt-plik img{display:block;width:100%;height:150px;object-fit:cover}
+.prakt-plik figcaption{padding:8px 12px 2px;display:grid;gap:2px}
+.prakt-plik figcaption span{color:var(--mute);font-size:.85rem}
+.prakt-pobierz{display:block;margin:8px 12px 12px;text-align:center;text-decoration:none}
+.prakt-cel h3{margin:0 0 6px;font-size:1rem;color:var(--akc2)}
+.prakt-cel ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.prakt-cel li{background:color-mix(in srgb,var(--akc) 16%,var(--panel2));border:1px solid color-mix(in srgb,var(--akc) 50%,transparent);border-radius:999px;padding:.25em .8em;font-size:.92rem}
+.prakt-ilu{margin-top:10px;max-width:330px}
+.prakt-ilu svg{width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.prakt-kroki{list-style:none;counter-reset:k;margin:0;padding:0;display:grid;gap:8px}
+.prakt-kroki li{counter-increment:k;display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border-left:4px solid var(--akc2);border-radius:10px;padding:9px 12px;line-height:1.45}
+.prakt-kroki li::before{content:counter(k);flex:none;width:1.6em;height:1.6em;border-radius:50%;background:var(--akc2);color:#06122a;font-weight:800;display:grid;place-items:center;font-size:.9rem}
+.prakt-ik{display:none}
+.prakt-kroki kbd{background:#2b2b2b;color:#f1f5f9;border:1px solid #666;border-bottom-width:2px;border-radius:5px;padding:.05em .5em;font:600 .88em Segoe UI,sans-serif;white-space:nowrap}
+.prakt-kroki b{color:var(--akc)}
+.prakt-drop{display:grid;justify-items:center;gap:4px;text-align:center;border:2px dashed color-mix(in srgb,var(--akc2) 70%,transparent);border-radius:14px;padding:18px 14px;cursor:pointer;background:color-mix(in srgb,var(--akc2) 7%,transparent);transition:.15s}
+.prakt-drop:hover,.prakt-drop:focus-visible,.prakt-drop.nad{background:color-mix(in srgb,var(--akc2) 18%,transparent);border-style:solid;outline:none}
+.prakt-drop-ik{font-size:2rem}
+.prakt-drop span:last-child{color:var(--mute);font-size:.88rem;max-width:46ch}
+.prakt-wynik{display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:12px;background:var(--panel2);border:2px solid transparent}
+.prakt-wynik[hidden],.prakt-pyt[hidden]{display:none}
+.prakt-wynik.ok{border-color:var(--dobrze)}.prakt-wynik.bl{border-color:color-mix(in srgb,var(--zle) 70%,transparent)}
+.prakt-mini{width:150px;max-height:150px;object-fit:contain;border-radius:8px;background:#000;flex:none}
+.prakt-nazwa{margin:0 0 6px;color:var(--mute);font-size:.9rem}
+.prakt-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.prakt-lista li{display:flex;gap:10px;align-items:flex-start;animation:praktWej .3s both}
+.prakt-lista li>span:first-child{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.prakt-lista li.t>span:first-child{background:var(--dobrze);color:#052e16}.prakt-lista li.n>span:first-child{background:var(--zle);color:#fff}
+.prakt-lista small{display:block;color:#fca5a5;margin-top:1px}
+.prakt-pod{margin:8px 0 0;font-size:.92rem}
+.prakt-pyt{background:color-mix(in srgb,var(--akc) 12%,var(--panel2));border-radius:12px;padding:10px 14px}
+.prakt-pyt p{margin:0 0 6px}.prakt-in{width:10em;font-size:1.1rem}
+@keyframes praktWej{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.prakt-gora{grid-template-columns:1fr}.prakt-wynik{flex-direction:column}}
+.prakt-poz{margin:0;color:var(--mute);font-size:.9rem}
+.prakt-cz{display:grid;gap:8px}.prakt-cz h4{margin:6px 0 0;color:var(--akc2)}.prakt-cz-et{margin:8px 0 4px}.prakt-ocena{margin:0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--akc2) 14%,var(--panel2))}.prakt-ocena[hidden]{display:none}
+.prakt-pobierz{color:var(--tekst)!important}
+.prakt-pliki{display:grid;gap:10px;min-width:180px;max-width:260px}.prakt-ik-plik{display:grid;place-items:center;font-size:3rem;height:120px;background:var(--panel)}.prakt-mini.prakt-ik-plik{width:110px;height:110px;border-radius:8px}
+.prakt-gora:not(:has(.prakt-pliki)){grid-template-columns:1fr}
