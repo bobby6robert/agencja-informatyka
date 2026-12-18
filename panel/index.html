@@ -34,6 +34,7 @@ th,td{padding:.6em .75em;border-bottom:1px solid var(--linia);text-align:left;ve
 tr:last-child td{border-bottom:0}
 th{color:var(--mute);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:color-mix(in srgb,var(--tlo) 60%,var(--panel));z-index:1}
 tr.klik{cursor:pointer}tr.klik:hover td{background:var(--akc2)}
+.wp{border:0;background:none;cursor:pointer;font-size:.8em;padding:0 3px;color:var(--mute,#888)}.wp.ok{color:#2a9d4a;font-weight:700}.wp.zm{color:#e07b00;font-weight:700}.oc.wpisana{opacity:.5}.oc.zm{background:#ffb454!important;color:#000}
 .oc{display:inline-block;min-width:1.7em;text-align:center;font-weight:700;border-radius:6px;padding:0 .35em;background:color-mix(in srgb,var(--marka) 28%,transparent)}
 .mute{color:var(--mute);font-size:.85em}
 .blad{color:var(--zle)}
@@ -91,7 +92,8 @@ let D=null,D0=null,haslo="",zak="uczniowie",filtr="",filtrG="",kolej="nazwisko";
 try{const z=JSON.parse(localStorage.getItem("agencja-panel-filtry")||"{}");filtr=z.f||"";filtrG=z.g||"";kolej=z.k||"nazwisko"}catch(e){}   // filtry zostają po odświeżeniu strony
 const zapiszFiltry=()=>{try{localStorage.setItem("agencja-panel-filtry",JSON.stringify({f:filtr,g:filtrG,k:kolej}))}catch(e){}};   // kolej: "nazwisko" (jak w dzienniku) albo "imie"   // filtrG: "" wszystkie, "-" bez grupy, inaczej numer grupy
 const wRoczniku=x=>String(x.k||"")[0]===rocz;
-const filtruj=()=>Object.assign({},D0,{gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
+let WP={};   // oceny wpisane do dziennika: klasa|konto|etap → ocena
+const filtruj=()=>Object.assign({},D0,{brak:(D0.brak||[]).filter(wRoczniku),gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
 try{haslo=(window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.tok())||sessionStorage.getItem("agencja-panel")||""}catch(e){}
 
 async function api(a,d){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},d,{a}))});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("stary")}}
@@ -116,6 +118,7 @@ async function wczytaj(){
     const r=await api("panel",{haslo});
     if(!r.ok){$("#stan").textContent="";if(r.e==="sesja"&&window.AGENCJA_GOOGLE)AGENCJA_GOOGLE.wyczysc();return logowanie({sesja:"Sesja wygasła – zaloguj się ponownie.",haslo:"Złe hasło.",brakHasla:"Najpierw wpisz hasło w arkuszu (karta „Ustawienia”, komórka B1).",blokada:"Za dużo prób. Odczekaj 10 minut."}[r.e]||"Błąd logowania.")}
     try{if(haslo.length!==64)sessionStorage.setItem("agencja-panel",haslo)}catch(e){}
+    WP={};(r.wpisane||[]).forEach(x=>{WP[x.k+"|"+x.n+"|"+x.e]=String(x.o)});
     D0=r;D=filtruj();$("#stan").textContent="Odświeżono "+new Date().toLocaleTimeString("pl-PL");rysuj();
   }catch(e){$("#stan").textContent="";logowanie(e.message==="stary"?"Skrypt w arkuszu nie jest jeszcze zaktualizowany (instrukcja w folderze DLA-NAUCZYCIELA).":"Brak połączenia z arkuszem.")}
 }
@@ -182,7 +185,16 @@ function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" 
   const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;
   return `${g.nr?`<span class="nrD" title="Numer w dzienniku">${g.nr}.</span> `:""}<b>${esc(pok)}</b><br><span class="mute" title="Pseudonim – widzą go uczniowie w rankingu">${esc(g.n)}</span>`}
 function nzHtml(g){if(!g.nz)return "";const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;return `<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(pok)}</span>`}
-function komorka(e,s){
+function ocenaAkt(e,s){   // liczy się zawsze lepsza ocena (po poprawie)
+  if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?String(ocenaTestu(r.s,r.m)):null}
+  const r=(s.misje||{})[e.id];return r&&!e.bezPoziomu?String(r.ocena):null}
+function komorka(e,s,g){
+  const h=komorka0(e,s);if(!g)return h;const cur=ocenaAkt(e,s);if(cur==null)return h;
+  const w=WP[g.k+"|"+g.n+"|"+e.id],id=`data-wp="${D.gracze.indexOf(g)}|${esc(e.id)}"`;
+  if(w==null)return h+` <button class="wp" ${id} title="Kliknij, gdy wpiszesz tę ocenę do dziennika">☐</button>`;
+  if(w===cur)return h.replace('class="oc"','class="oc wpisana"')+` <button class="wp ok" ${id} title="W dzienniku: ${esc(w)}. Kliknij, aby cofnąć oznaczenie">✔</button>`;
+  return h.replace('class="oc"','class="oc zm"')+` <button class="wp zm" ${id} title="W dzienniku masz ${esc(w)}, a teraz jest ${esc(cur)} – popraw w dzienniku i kliknij">⚠ w dzienniku: ${esc(w)}</button>`}
+function komorka0(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
   const r=(s.misje||{})[e.id];if(!r)return "–";
   if(e.bezPoziomu)return `${r.proc}%`;
@@ -214,13 +226,23 @@ function uczniowie(t,odd){
   ${(()=>{const bez=lista.filter(g=>!g.g&&D.klasy.some(k=>k.k===g.k&&k.g));return bez.length?`<p class="blad" style="font-weight:700">⚠ ${bez.length} uczniów bez przypisanej grupy – odblokowania z „Prowadzenia lekcji” ich nie obejmują. Wybierz grupę w kolumnie „Grupa” albo <button id="autoGr">🪄 Przypisz grupy wg planu lekcji</button></p>`:""})()}
   <div id="autoBox"></div>
   <p class="mute">Ocena przy misji to propozycja wg poziomu (Rekrut do 4, Agent do 5, Elita do 6); po poprawie widać „pierwsza (najlepsza)”, np. 4 (5). Pod imieniem – pełne imię i nazwisko (podaje uczeń przy logowaniu, widzisz tylko Ty). Kartkówka i sprawdzian wg skali szkolnej. 💡 = liczba podpowiedzi.</p>
-  <div class="przewin"><table><tr><th>Uczeń</th>${F.etapy.filter(e=>e.id!=="prolog").map(e=>`<th>${esc(e.tytul.det)}</th>`).join("")}<th>Oddział</th><th>Grupa</th><th>XP</th><th>Stopień</th>${F.etapy.filter(e=>e.id==="prolog").map(e=>`<th>${esc(e.tytul.det)}</th>`).join("")}<th>Ostatnio</th></tr>
-  ${wiersze.map((g,i)=>{if(g.duch)return `<tr style="opacity:.85"><td>${nazwaHtml(g)}</td><td colspan="${F.etapy.length-1}" class="blad">⚠ jeszcze nie założył konta</td><td>${esc(g.k)}</td><td>${esc(g.g||"")}</td><td colspan="4"></td></tr>`;const s=stanUcznia(g);return `<tr class="klik" data-i="${D.gracze.indexOf(g)}"><td>${nazwaHtml(g)}</td>${F.etapy.filter(e=>e.id!=="prolog").map(e=>`<td>${komorka(e,s)}</td>`).join("")}<td>${esc(g.k)}</td><td>${(()=>{const gr=[...new Set(D.klasy.filter(k=>k.k===g.k&&k.g).map(k=>k.g))].sort();return gr.length?`<select data-grupa="${D.gracze.indexOf(g)}" title="Grupa ucznia" style="${g.g?"":"border-color:var(--zle);color:var(--zle)"}"><option value="" ${g.g?"":"selected"}>brak!</option>${gr.map(x=>`<option ${x===String(g.g||"")?"selected":""}>${esc(x)}</option>`).join("")}</select>`:esc(g.g||"–")})()}</td><td>${+g.xp||0}</td><td>${esc(stopien(+g.xp||0))}</td>${F.etapy.filter(e=>e.id==="prolog").map(e=>`<td>${komorka(e,s)}</td>`).join("")}<td class="mute">${data(g.ost)}</td></tr>`}).join("")}
+  <div class="przewin"><table><tr><th>Uczeń</th>${F.etapy.filter(e=>e.id!=="prolog").map(e=>`<th>${esc(e.tytul.det)}${e.bezPoziomu?"":`<br><button class="wp" data-kol="${esc(e.id)}" title="Oznacz wszystkie widoczne oceny w tej kolumnie jako wpisane do dziennika">☑ wszystkie</button>`}</th>`).join("")}<th>Oddział</th><th>Grupa</th><th>XP</th><th>Stopień</th>${F.etapy.filter(e=>e.id==="prolog").map(e=>`<th>${esc(e.tytul.det)}</th>`).join("")}<th>Ostatnio</th></tr>
+  ${wiersze.map((g,i)=>{if(g.duch)return `<tr style="opacity:.85"><td>${nazwaHtml(g)}</td><td colspan="${F.etapy.length-1}" class="blad">⚠ jeszcze nie założył konta</td><td>${esc(g.k)}</td><td>${esc(g.g||"")}</td><td colspan="4"></td></tr>`;const s=stanUcznia(g);return `<tr class="klik" data-i="${D.gracze.indexOf(g)}"><td>${nazwaHtml(g)}</td>${F.etapy.filter(e=>e.id!=="prolog").map(e=>`<td>${komorka(e,s,g)}</td>`).join("")}<td>${esc(g.k)}</td><td>${(()=>{const gr=[...new Set(D.klasy.filter(k=>k.k===g.k&&k.g).map(k=>k.g))].sort();return gr.length?`<select data-grupa="${D.gracze.indexOf(g)}" title="Grupa ucznia" style="${g.g?"":"border-color:var(--zle);color:var(--zle)"}"><option value="" ${g.g?"":"selected"}>brak!</option>${gr.map(x=>`<option ${x===String(g.g||"")?"selected":""}>${esc(x)}</option>`).join("")}</select>`:esc(g.g||"–")})()}</td><td>${+g.xp||0}</td><td>${esc(stopien(+g.xp||0))}</td>${F.etapy.filter(e=>e.id==="prolog").map(e=>`<td>${komorka(e,s,g)}</td>`).join("")}<td class="mute">${data(g.ost)}</td></tr>`}).join("")}
   </table></div></div><div id="szczeg"></div>`;
   $("#f").onchange=e=>{filtr=e.target.value;filtrG="";zapiszFiltry();rysuj()};
   $("#fg").onchange=e=>{filtrG=e.target.value;zapiszFiltry();rysuj()};
   $("#fk").onchange=e=>{kolej=e.target.value;zapiszFiltry();rysuj()};
+  const zapiszWp=async(lista)=>{const r=await akcja("wpisane",{lista:JSON.stringify(lista)},null);if(!r){alert("Nie udało się zapisać oznaczenia (zaktualizuj skrypt w arkuszu albo spróbuj ponownie).");return false}
+    lista.forEach(x=>{const k=x.k+"|"+x.n+"|"+x.e;if(x.o)WP[k]=String(x.o);else delete WP[k]});return true};
+  $$("[data-kol]",t).forEach(b=>b.onclick=async()=>{const e=F.etapy.find(x=>x.id===b.dataset.kol),lis=[];
+    lista.forEach(g=>{const c=ocenaAkt(e,stanUcznia(g));if(c!=null&&WP[g.k+"|"+g.n+"|"+e.id]!==c)lis.push({n:g.n,k:g.k,e:e.id,o:c})});
+    if(!lis.length)return alert("Wszystkie widoczne oceny w tej kolumnie są już oznaczone.");
+    b.disabled=true;if(await zapiszWp(lis))rysuj();else b.disabled=false});
   $$("tr.klik",t).forEach(r=>r.onclick=async e=>{if(e.target.closest("select"))return;
+    const wb=e.target.closest("[data-wp]");
+    if(wb){const [gi,eid]=wb.dataset.wp.split("|"),g=D.gracze[+gi],et=F.etapy.find(x=>x.id===eid),c=ocenaAkt(et,stanUcznia(g)),k=g.k+"|"+g.n+"|"+eid;
+      if(c==null)return;wb.disabled=true;
+      if(await zapiszWp([{n:g.n,k:g.k,e:eid,o:WP[k]===c?"":c}])){const td=wb.closest("td");td.innerHTML=komorka(et,stanUcznia(g),g)}else wb.disabled=false;return}
     const kb=e.target.closest("[data-kara]");   // cofnięcie kary za 3 wyjścia z gry w teście
     if(kb){const g=D.gracze[+r.dataset.i];if(!confirm(`Cofnąć karę w teście dla: ${g.n}? Wynik wróci do punktów bez kary.`))return;
       kb.disabled=true;if(await akcja("ocenOtwarte",{n:g.n,k:g.k,etap:kb.dataset.kara,cofnijKare:true,pkt:{}}))await wczytaj();return}
