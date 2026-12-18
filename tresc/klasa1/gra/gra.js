@@ -668,7 +668,8 @@
           <p class="lob-k"><b>Dołączyło ${x.x} z ${x.y}</b> osób z klasy. Misja zacznie się dla wszystkich naraz.</p>
           <p class="mala">Potem macie <b>${LOB_T / 1000} sekund</b> na przejrzenie teczki. Pracujcie każdy u siebie – bez dyktowania odpowiedzi.</p>
           ${x.cz.length ? `<p class="mala">Czekamy na: ${x.cz.map(esc).join(", ")}</p>` : ""}
-          <p><button class="link" data-x>Wróć do mapy</button></p></section>`;
+          <p><button class="glowny" data-bez>▶ Robię zaległą misję – zacznij od razu</button> <button class="link" data-x>Wróć do mapy</button></p></section>`;
+        $("[data-bez]", w).onclick = () => koniec(true);
         $("[data-x]", w).onclick = () => koniec(false);
       };
       const odlicz = (x) => {
