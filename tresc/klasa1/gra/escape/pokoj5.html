@@ -20,6 +20,9 @@ table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1p
 .opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Consolas,monospace}.opt.sel{outline:2px solid var(--a)}
 .mail{border:1px solid #33425a;border-radius:6px;padding:8px;margin-bottom:6px}.mail b{display:block}.mail .l{color:#6cb0ff;text-decoration:underline}
 input{background:#050a07;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 10px;font:inherit}
+.sym-sprzet{display:flex;gap:10px;justify-content:center;margin:.3em 0}.sym-ik svg{width:56px;height:auto;display:block}.sym-prz{display:flex;gap:8px;flex-wrap:wrap;margin:.4em 0}
+.sym-out{background:#050a07;color:#d7e8dc;font:13px/1.35 Consolas,monospace;border-radius:8px;padding:10px;height:230px;overflow:auto;white-space:pre-wrap;margin:.4em 0;border:1px solid var(--l)}
+.sym-chipy{display:flex;gap:6px;flex-wrap:wrap;margin:.3em 0}.sym-chip{border-radius:999px;padding:3px 10px;font:12px Consolas,monospace}.sym-cmd{display:flex;gap:8px;align-items:center;margin:.4em 0}.sym-in{flex:1;font-family:Consolas,monospace}.sym-diag{display:none}.mala{font-size:12px;opacity:.75}
 </style><style>header{display:none}body.obs .stage button,body.obs .stage select,body.obs .stage input,body.obs .stage .row,body.obs .stage .win td{pointer-events:none}body.obs .stage .win{opacity:.85}</style>
 </head><body>
 <header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 5/5 · Diagnostyka i finał</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span></header>
@@ -30,10 +33,7 @@ input{background:#050a07;color:var(--t);border:1px solid var(--l);border-radius:
 <div class="steps"><span id="s1" class="cur">① Znajdź awarię (wszyscy)</span><span id="s2">② Polecenia diagnostyczne (wszyscy)</span><span id="s3">③ Sejf (finał) (wszyscy)</span></div>
 <div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik</button><button id="b2" onclick="v('A')">📁 Analityk</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca</button><button id="b4" onclick="v('L')">📻 Łącznościowiec</button></div>
 <div class="stage show" id="st1">
- <div class="role show" id="T1"><div class="win"><div class="wt"><span>🔍 Wyniki polecenia ping</span><span>— □ ✕</span></div><div class="wb"><pre style="margin:0;font:13px Consolas">ping 127.0.0.1        → odpowiedź (1 ms)
-ping 192.168.10.1     → odpowiedź (2 ms)
-ping 8.8.8.8          → odpowiedź (14 ms)
-ping www.mon.gov.pl   → <span class="bad">Nie można znaleźć hosta</span></pre><p class="small">Na którym poziomie jest awaria?</p><div id="lv"></div></div></div></div>
+ <div class="role show" id="T1"><div class="win"><div class="wt"><span>🔍 Wiersz polecenia – badanie sieci</span><span>— □ ✕</span></div><div class="wb"><div id="symw"></div><p class="small">Na którym poziomie jest awaria?</p><div id="lv"></div></div></div></div>
  <div class="role" id="A1"><div class="note">KOLEJNOŚĆ DIAGNOZY:<br>• 127.0.0.1 – sprawdza własną kartę sieciową/stos protokołów.<br>• Brama (router) – sprawdza połączenie z siecią lokalną.<br>• 8.8.8.8 – sprawdza internet po adresie IP.<br>• Nazwa (np. www…) – sprawdza <b>DNS</b>.</div></div>
  <div class="role" id="Z1"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Kabel wpięty, diody na przełączniku świecą.<br>• Ale strony otwierają się tylko, gdy wpiszemy adres liczbowy.</div></div>
  <div class="role" id="L1"><div class="note">📻 RADIO · Dyżurny:<br>„Internet po adresach działa, nie działają tylko nazwy. Szukajcie usługi, która <b>zamienia nazwy na adresy</b>.”</div></div>
@@ -55,6 +55,7 @@ ping www.mon.gov.pl   → <span class="bad">Nie można znaleźć hosta</span></p
 <div class="code"><span>?</span><span>?</span><span>?</span></div>
 <button onclick="hint()">💡 Podpowiedź (−20 pkt)</button>
 </div></main>
+<script src="../obrazki-siec.js"></script><script src="../symulator-sieci.js"></script>
 <script>
 const GATE='374';const CODE=['8','2','★'];
 const $=id=>document.getElementById(id);let pts=0,step=1,fin=false;
@@ -67,14 +68,15 @@ function done(n,t){pts+=100;sc();document.querySelector('.code').children[n-1].t
 function bad(t,p){pts-=p;sc();msg('bad','✘ '+t+' −'+p+' pkt.')}
 function sel3(rows,id){return '<table>'+rows.map((c,i)=>`<tr><td>${c[0]}</td><td><select onchange="pick[${i}]=this.value"><option value="">—</option>${OPTS.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></td></tr>`).join('')+'</table>'}
 const pick={};
+const SYS={},SYZ={typ:'sym',usterka:'dns',net:[10,23]};$('symw').innerHTML=SYMSIECI.html(SYZ,SYS);SYMSIECI.zdarzenia($('symw'),SYZ,SYS,()=>false);
 const LV=['Karta sieciowa','Połączenie z routerem','Internet po adresach IP','Usługa DNS (nazwy)'];
 $('lv').innerHTML=LV.map((a,i)=>`<button onclick="lv(${i})">${a}</button> `).join('');
-function lv(i){if(step!==1)return;if(i===3)done(1,'Diagnoza trafna: nie działa DNS.');else bad('Ten poziom działa – zobacz wyniki ping.',10)}
+function lv(i){if(step!==1)return;if(!(SYS.sym&&SYS.sym.n>=2))return msg('bad','Najpierw zbadaj sieć: wykonaj co najmniej dwa polecenia lub oględziny.');if(i===3)done(1,'Diagnoza trafna: nie działa DNS.');else bad('Ten poziom działa – zobacz wyniki ping.',10)}
 const OPTS=[['ping','ping'],['ipconfig','ipconfig'],['tracert','tracert']];const CM=[['Zobacz własny adres IP i bramę','ipconfig'],['Sprawdź, czy serwer odpowiada','ping'],['Zobacz trasę pakietów przez routery','tracert']];
 $('cm').innerHTML=sel3(CM);
 function cm(){if(step!==2)return;const w=CM.filter((c,i)=>pick[i]!==c[1]).length;if(w===0)done(2,'Polecenia dopasowane.');else bad(w+' z 3 dopasowań jest błędnych.',10*w)}
 function sej(){if(step!==3||fin)return;if($('sj').value==='1964'){fin=true;pts+=100;sc();document.querySelector('.code').children[2].textContent='★';msg('ok','🏆 SEJF OTWARTY! Operacja „Czarny Kruk” zakończona. ');[1,2,3].forEach(i=>$('s'+i).className='done')}else bad('Zły kod sejfu.',15)}
-function hint(){pts-=20;sc();const H={1:'Ping po adresach działa, po nazwie nie – to DNS.',2:'ipconfig – konfiguracja, ping – odpowiedź, tracert – trasa.',3:'Ostatnie cyfry kodów 731, 429, 586, 374: 1, 9, 6, 4.'};msg('ok','💡 '+(H[step]||''))}
+function hint(){pts-=20;sc();const H={1:'Wykonaj ping 8.8.8.8 i ping onet.pl. Po adresie działa, po nazwie nie – to DNS.',2:'ipconfig – konfiguracja, ping – odpowiedź, tracert – trasa.',3:'Ostatnie cyfry kodów 731, 429, 586, 374: 1, 9, 6, 4.'};msg('ok','💡 '+(H[step]||''))}
 </script><script>
 /* Połączenie z grą (escape.js): kroki, błędy i podpowiedzi idą do okna nadrzędnego; role i krok ustawia gra. */
 (function(){

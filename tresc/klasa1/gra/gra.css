@@ -138,6 +138,12 @@ body.pracownia .ramka-g a[target]{display:none}
 .odp{display:grid;gap:8px;margin:14px 0}
 .opcja{text-align:left;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:.7em 1em}
 .opcja.kod{font-family:Consolas,monospace}
+.sym-sprzet{display:flex;gap:10px;justify-content:center;margin:.3em 0}.sym-ik svg{width:64px;height:auto;display:block}.sym-prz{display:flex;gap:8px;flex-wrap:wrap;margin:.4em 0}
+.sym-out{background:#06101c;color:#d6e6ff;font:13px/1.35 Consolas,monospace;border-radius:10px;padding:10px;height:260px;overflow:auto;white-space:pre-wrap;margin:.4em 0}
+.sym-chipy{display:flex;gap:6px;flex-wrap:wrap;margin:.3em 0}.sym-chip{background:var(--panel2);border:1px solid #3a557d;border-radius:999px;padding:.25em .7em;font:12px Consolas,monospace;color:inherit}.sym-chip:hover{border-color:var(--akc2,#ffd54f)}
+.sym-cmd{display:flex;gap:8px;align-items:center;margin:.4em 0}.sym-cmd span{font-family:Consolas,monospace}.sym-in{flex:1;font-family:Consolas,monospace}.sym-diag{margin-top:.8em;padding-top:.5em;border-top:1px solid #3a557d}
+.opcje-ob{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.opcja-ob{display:flex;justify-content:center;padding:.5em}.opcja-ob .ob svg{width:100%;max-width:170px;height:auto;display:block;background:#0f2238;border-radius:10px}
+.schemat svg{width:100%;max-width:600px;height:auto;display:block;margin:.5em auto;background:#0f2238;border-radius:12px}.schemat [data-o]{cursor:pointer}.schemat [data-o]:hover .hl{stroke:var(--akc2,#ffd54f);stroke-opacity:.5}.schemat [data-o][aria-pressed=true] .hl{stroke:var(--akc2,#ffd54f);stroke-opacity:.9;fill:rgba(255,213,79,.12)}.schemat [data-o].dobra .hl{stroke:var(--dobrze,#4caf50);stroke-opacity:1;fill:rgba(76,175,80,.22)}.schemat [data-o].zla .hl{stroke:var(--zle,#e53935);stroke-opacity:1;fill:rgba(229,57,53,.22)}
 .opcja[aria-pressed=true]{border-color:var(--akc2);background:color-mix(in srgb,var(--akc2) 18%,var(--panel2))}
 .opcja.dobra,select.dobra{border-color:var(--dobrze)!important;background:color-mix(in srgb,var(--dobrze) 22%,var(--panel2))!important}
 .opcja.zla,select.zla{border-color:var(--zle)!important;background:color-mix(in srgb,var(--zle) 22%,var(--panel2))!important}

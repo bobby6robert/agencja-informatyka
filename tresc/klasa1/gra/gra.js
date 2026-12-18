@@ -668,8 +668,7 @@
           <p class="lob-k"><b>Dołączyło ${x.x} z ${x.y}</b> osób z klasy. Misja zacznie się dla wszystkich naraz.</p>
           <p class="mala">Potem macie <b>${LOB_T / 1000} sekund</b> na przejrzenie teczki. Pracujcie każdy u siebie – bez dyktowania odpowiedzi.</p>
           ${x.cz.length ? `<p class="mala">Czekamy na: ${x.cz.map(esc).join(", ")}</p>` : ""}
-          <p><button class="glowny" data-bez>▶ Robię zaległą misję – zacznij od razu</button> <button class="link" data-x>Wróć do mapy</button></p></section>`;
-        $("[data-bez]", w).onclick = () => koniec(true);
+          <p><button class="link" data-x>Wróć do mapy</button></p></section>`;
         $("[data-x]", w).onclick = () => koniec(false);
       };
       const odlicz = (x) => {
@@ -696,7 +695,37 @@
     });
   }
 
+  async function zgoda(e) {   // zaległa misja na lekcji: dopiero po skończeniu dzisiejszej i za zgodą nauczyciela (Prowadzenie → „Zatwierdź”)
+    if (!uczen() || !S.klasa || !S.klasa.od || e.typ !== "misja" || etapGotowy(e)) return null;
+    const ost = odblokowaneDo(), dz = F.etapy[ost];
+    if (F.etapy.indexOf(e) >= ost || !(await naLekcji())) return null;
+    const w = szkielet("mapa");
+    if (dz && dz.typ === "misja" && !etapGotowy(dz)) {
+      w.innerHTML = `<section class="karta akta"><h2>⏳ Zaległa misja: ${esc(tytul(e))}</h2>
+        <p>Klasa pracuje teraz nad misją <b>${esc(tytul(dz))}</b>. Najpierw skończ ją – potem poproś nauczyciela o zgodę na zaległą.</p>
+        <p><button class="glowny" data-x>Wróć do mapy</button></p></section>`;
+      return new Promise((ok) => { $("[data-x]", w).onclick = () => ok(false); });
+    }
+    const q = () => api("lob", { k: S.gracz.k, g: S.gracz.g || "", n: S.gracz.n, e: e.id, z: 1 });
+    let r; try { r = await q(); } catch (er) { return null; }
+    if (!r || !r.ok) return null;
+    return new Promise((ok) => {
+      let stop = false, tm = 0, bledy = 0;
+      w.innerHTML = `<section class="karta akta"><h2>⏳ Zaległa misja: ${esc(tytul(e))}</h2>
+        <p>Poprosiłeś o zgodę – nauczyciel zobaczy to w Prowadzeniu i Cię uruchomi. Poczekaj chwilę.</p>
+        <p><button class="link" data-x>Wróć do mapy</button></p></section>`;
+      $("[data-x]", w).onclick = () => { stop = true; clearTimeout(tm); ok(false); };
+      const pytaj = async () => {
+        if (stop) return;
+        try { const x = await q(); bledy = 0; if (x && x.ok && x.zg) { stop = true; return ok(true); } } catch (er) { if (++bledy > 5) { stop = true; return ok(false); } }
+        tm = setTimeout(pytaj, 3000);
+      };
+      if (r.zg) { stop = true; return ok(true); }
+      tm = setTimeout(pytaj, 3000);
+    });
+  }
   async function akta(e) {
+    { const z = await zgoda(e); if (z !== null) return z; }
     if (teczkaE(e)) { const p = await poczekalnia(e); if (p !== null) return p; }
     return aktaStare(e);
   }
@@ -968,6 +997,9 @@
       function widget() {
         if (z.typ === "praktyka") return praktykaHTML(z);
         if (z.typ === "labhaslo") return window.LABHASLO.html(z, stan);
+        if (z.typ === "sym") return window.SYMSIECI.html(z, stan);
+        if (z.typ === "klik") return `<p class="mala">Kliknij właściwe miejsce na schemacie.</p><div class="schemat">${z.svg}</div>`;
+        if (z.typ === "wybor" && z.ob) return `<div class="opcje-ob">${kolO.map((i, n) => `<button class="opcja opcja-ob" data-o="${i}" aria-label="obrazek ${n + 1}"><span class="ob">${z.ob[i]}</span></button>`).join("")}</div>`;
         if (z.typ === "wybor") return kolO.map((i) => `<button class="opcja" data-o="${i}">${esc(z.o[i])}</button>`).join("");
         if (z.typ === "wiele") return `<p class="mala">Zaznacz wszystkie poprawne.</p>` + kolO.map((i) => `<button class="opcja" data-w="${i}" aria-pressed="false">☐ ${esc(z.o[i])}</button>`).join("");
         if (z.typ === "blad") return z.el.map((t, i) => `<button class="opcja kod" data-o="${i}">${esc(t)}</button>`).join("");
@@ -1013,6 +1045,7 @@
       $$("[data-p]", w).forEach((s) => (s.onchange = () => { stan.para[s.dataset.p] = s.value; }));
       if (z.typ === "praktyka") praktykaZdarzenia(w, z, stan, () => sprawdzone, wynik);
       if (z.typ === "labhaslo") window.LABHASLO.zdarzenia(w, z, stan, () => sprawdzone);
+      if (z.typ === "sym") window.SYMSIECI.zdarzenia(w, z, stan, () => sprawdzone);
       const wp = $(".wpis", w); if (wp) { wp.focus(); wp.onkeydown = (ev) => { if (ev.key === "Enter") $("[data-spr]", w).click(); }; }
 
       const bt = $("[data-teczka]", w); if (bt) bt.onclick = () => {   // po sprawdzeniu odpowiedzi – już bez kary
@@ -1047,11 +1080,12 @@
       $("[data-spr]", w).onclick = async () => {
         if (sprawdzone || czeka) return;
         let dobrze;
-        if (z.typ === "wybor" || z.typ === "blad") { if (stan.wyb == null) return wynik("Najpierw wybierz odpowiedź.", "uwaga"); dobrze = stan.wyb === z.a; }
+        if (z.typ === "wybor" || z.typ === "blad" || z.typ === "klik") { if (stan.wyb == null) return wynik(z.typ === "klik" ? "Najpierw kliknij miejsce na schemacie." : "Najpierw wybierz odpowiedź.", "uwaga"); dobrze = stan.wyb === z.a; }
         else if (z.typ === "wiele") { if (!stan.wiele.size) return wynik("Zaznacz co najmniej jedną odpowiedź.", "uwaga"); dobrze = stan.wiele.size === z.a.length && z.a.every((i) => stan.wiele.has(i)); }
         else if (z.typ === "kolej") dobrze = stan.kol.every((v, i) => v === i);
         else if (z.typ === "kat" || z.typ === "luka") { if (z.a.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Uzupełnij wszystkie pola.", "uwaga"); dobrze = z.a.every((v, i) => +stan.para[i] === v); }
         else if (z.typ === "para") { if (z.l.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Dopasuj wszystkie elementy.", "uwaga"); dobrze = z.l.every((_, i) => +stan.para[i] === i); }
+        else if (z.typ === "sym") { const r = window.SYMSIECI.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.SYMSIECI.pokaz(w, stan, z); }
         else if (z.typ === "labhaslo") { const r = window.LABHASLO.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.LABHASLO.pokaz(w, stan); $$(".lh-in,[data-lhok]", w).forEach((x) => (x.disabled = true)); }
         else if (z.typ === "praktyka") {
           if (!stan.pl || !stan.pl.some(Boolean)) return wynik("Najpierw wgraj plik z wynikiem swojej pracy.", "uwaga");
@@ -1083,7 +1117,7 @@
         if (nav) { nav.wynik([dobrze ? 1 : 0, uzyte, zdobyte]); if (pm) pm.remove(); }
         dzwiek(dobrze ? "ok" : "zle");
         // pokaż poprawne
-        if (z.typ === "wybor" || z.typ === "blad") $$("[data-o]", w).forEach((b) => { const i = +b.dataset.o; if (i === z.a) b.classList.add("dobra"); else if (i === stan.wyb) b.classList.add("zla"); });
+        if (z.typ === "wybor" || z.typ === "blad" || z.typ === "klik") $$("[data-o]", w).forEach((b) => { const i = +b.dataset.o; if (i === z.a) b.classList.add("dobra"); else if (i === stan.wyb) b.classList.add("zla"); });
         if (z.typ === "wiele") $$("[data-w]", w).forEach((b) => { const i = +b.dataset.w; if (z.a.includes(i)) b.classList.add("dobra"); else if (stan.wiele.has(i)) b.classList.add("zla"); });
         if (z.typ === "kat" || z.typ === "luka") $$("[data-p]", w).forEach((s) => { s.disabled = true; s.classList.add(+s.value === z.a[+s.dataset.p] ? "dobra" : "zla"); });
         if (z.typ === "para") $$("[data-p]", w).forEach((s) => { s.disabled = true; s.classList.add(+s.value === +s.dataset.p ? "dobra" : "zla"); });

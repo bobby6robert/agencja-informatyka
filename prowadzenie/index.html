@@ -543,12 +543,16 @@ function rysujObecnosc(){
   const lobE=LOBc.e&&F.etapy.find(e=>e.id===LOBc.e),lobZ=LOBc.s?Math.round((LOBc.s+60000-LOBc.teraz)/1000):0;
   const lobH=!lobE||(LOBc.s&&lobZ<-5)?"":LOBc.s?`<div class="obec-lob">📂 Teczka (60 s): misja <b>${esc(tytul(lobE))}</b> startuje za ${Math.max(0,lobZ)} s</div>`
     :`<div class="obec-lob">🚪 Poczekalnia: <b>${esc(tytul(lobE))}</b> – dołączyło <b>${LOBc.x}/${LOBc.y}</b>${OBc.otw&&LOBc.cz&&LOBc.cz.length?`<div class="mala">Czekamy na: ${LOBc.cz.map(x=>esc(nrN(x)?nrN(x)+". "+pelne(x):x)).join(", ")}</div>`:""}
-    <button class="glowny" id="lobStart">▶ Start teraz</button> <button id="lobReset" title="Zamknij poczekalnię">✖</button></div>`;
-  w.innerHTML=lobH+`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
+    ${LOBc.jn&&LOBc.jn.length?`<div class="mala">W poczekalni (start tylko dla jednej osoby): ${LOBc.jn.map(x=>`${esc(nrN(x)?nrN(x)+". "+pelne(x):x)} <button class="lobU" data-lu="${esc(x)}" title="Uruchom misję tylko dla tej osoby">▶</button>`).join(" · ")}</div>`:""}
+    <button class="glowny" id="lobStart">▶ Start dla wszystkich</button> <button id="lobReset" title="Zamknij poczekalnię">✖</button></div>`;
+  const zwH=LOBc.zw&&LOBc.zw.length?`<div class="obec-lob">⏳ Chcą zacząć zaległą misję: ${LOBc.zw.map(z=>{const ez=F.etapy.find(x=>x.id===z.e);return `${esc(nrN(z.n)?nrN(z.n)+". "+pelne(z.n):z.n)} – <b>${esc(ez?tytul(ez):z.e)}</b> <button class="lobZ" data-n="${esc(z.n)}" data-e="${esc(z.e)}">✔ Zatwierdź</button>`}).join("<br>")}</div>`:"";
+  w.innerHTML=lobH+zwH+`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
     <button id="obecC" title="${OBc.cisza?"Włącz dźwięk":"Wycisz dźwięk"}">${OBc.cisza?"🔕":"🔔"}</button></div>
     ${OBc.otw?`<div class="obec-l">${n.sort((a,b)=>["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[a])-["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[b])||(nrN(a)||999)-(nrN(b)||999)||pelne(a).localeCompare(pelne(b),"pl"))
       .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${nrN(x)?nrN(x)+". ":""}${esc(pelne(x))} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
   const ls=$("#lobStart");if(ls)ls.onclick=async()=>{ls.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"start"})}catch(e){}rysujObecnosc()};
+  $$(".lobU",w).forEach(b=>b.onclick=async()=>{b.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"startU",u:b.dataset.lu})}catch(e){}rysujObecnosc()});
+  $$(".lobZ",w).forEach(b=>b.onclick=async()=>{b.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"zal",u:b.dataset.n,e:b.dataset.e})}catch(e){}rysujObecnosc()});
   const lr=$("#lobReset");if(lr)lr.onclick=async()=>{const k=K();try{await api("lobN",{haslo,k:k.k,g:k.g||"",op:"reset"})}catch(e){}LOBc={e:""};rysujObecnosc()};
   $("#obecT").onclick=()=>{OBc.otw=!OBc.otw;rysujObecnosc()};
   $("#obecC").onclick=()=>{OBc.cisza=!OBc.cisza;try{localStorage.setItem("agencja-cisza",OBc.cisza?"1":"0")}catch(e){}rysujObecnosc()};
