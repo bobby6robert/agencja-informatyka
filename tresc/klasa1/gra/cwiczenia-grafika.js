@@ -53,7 +53,28 @@
               `${M("Plik", "Eksportuj jako…")} › nazwa <b>moje-plotno.png</b> › ${k("Eksportuj")}. Wgraj plik poniżej.`],
             spec: { fmt: ["png", "jpeg"], w: 800, h: 600, tloRysunek: true },
             h: ["Nowy dokument: Plik › Nowy… i wpisz 800 × 600.", "Tło wypełnisz poleceniem Edycja › Wypełnij kolorem pierwszego planu. Wcześniej wybierz kolor inny niż biały.", "Rozmiar pędzla zmieniasz w Opcjach narzędzia (panel po lewej, pod przybornikiem)."],
-            why: "Nowy dokument ma wymiary, które podajemy w pikselach. Tło wypełniamy kolorem, a pędzlem rysujemy odręcznie – rozmiar pędzla zmieniamy w opcjach narzędzia." }
+            why: "Nowy dokument ma wymiary, które podajemy w pikselach. Tło wypełniamy kolorem, a pędzlem rysujemy odręcznie – rozmiar pędzla zmieniamy w opcjach narzędzia." },
+          { typ: "praktyka", pliki: [], prog: "GIMP", fab: "{wrog} zostawił ikonę z wielkich, kwadratowych pikseli. Narysuj własną w tym samym stylu.",
+            q: "Ćwiczenie 4. Za pomocą wielokrotnie powielanego kształtu (kwadratu) i różnych odcieni szarości (między białą i czarną) utwórz grafikę w stylu pixel art.",
+            kroki: [`Utwórz mały obraz: ${M("Plik", "Nowy…")}, szerokość i wysokość <b>32</b> px › ${k("OK")}. Przybliż go (${k("Ctrl")} + kółko myszy albo ${M("Widok", "Powiększenie", "8:1")}), żeby widzieć pojedyncze piksele.`,
+              `Wybierz narzędzie ${k("Ołówek")} (klawisz ${k("N")}) – rysuje twardą krawędzią, bez wygładzania. W Opcjach narzędzia ustaw <b>Rozmiar 1</b>: jedno kliknięcie = jeden kwadratowy piksel.`,
+              `Rysuj pikselami tylko <b>odcieniami szarości</b>: kliknij kolor pierwszego planu i wybierz szarość (jasną, średnią, ciemną, czarną). Użyj co najmniej <b>3 różnych odcieni</b>. Narysuj np. ikonę, twarz albo statek.`,
+              `${M("Plik", "Eksportuj jako…")} › nazwa <b>pixel-art.png</b> › ${k("Eksportuj")}. Wgraj plik poniżej i odpowiedz na pytanie.`],
+            spec: { fmt: ["png"], minW: 16, minH: 16, niepusty: true, szarosci: { min: 3 } },
+            pyt: [{ q: "Ile pikseli ma szerokość Twojego obrazka?", licz: (i) => i.w, tol: 0, ph: "szerokość w px" }],
+            h: ["Ołówek (N) rysuje ostre piksele, Pędzel – rozmyte.", "Szarość wybierzesz w oknie koloru: gdy składowe R, G i B mają tę samą wartość, kolor jest szary.", "Obraz ma być mały (np. 32 × 32 px) – wtedy każdy piksel jest widoczny."],
+            why: "Obraz rastrowy to siatka pikseli. Przy dużym powiększeniu każdy piksel jest widocznym kwadratem – pixel art wykorzystuje to jako styl." },
+          { typ: "praktyka", pliki: ["tabela.jpg"], prog: "GIMP", fab: "Dziennik z wynikami ma 12 wierszy. Do raportu potrzebny jest skrót: nagłówek i co drugi wiersz.",
+            q: "Ćwiczenie 5. Na podstawie zrzutu tabeli (o co najmniej 10 wierszach) przygotuj nową tabelę, w której znajdzie się nagłówek i tylko co drugi wiersz: 1., 3., 5., 7., 9. i 11.",
+            kroki: [`Pobierz <b>tabela.jpg</b> (zrzut tabeli: nagłówek i 12 wierszy, każdy ma 64 px wysokości) i otwórz go w GIMP-ie. Pracuj na tym pliku, nie na własnym zrzucie.`,
+              `Włącz siatkę co 64 px: ${M("Obraz", "Konfiguruj siatkę…")} (odstęp 64) i ${M("Widok", "Przyciągaj do siatki")}. Wiersze będą się wtedy równo układać.`,
+              `Wybierz ${k("Zaznaczanie prostokątne")} (klawisz ${k("R")}), zaznacz <b>nagłówek</b> (pierwsze 64 px od góry, na całą szerokość) i skopiuj: ${k("Ctrl")}+${k("C")}. Wklej do nowego obrazu: ${M("Edycja", "Wklej jako", "Nowy obraz")}.`,
+              `W nowym obrazie ustaw wysokość <b>448</b> px (7 wierszy po 64 px): ${M("Obraz", "Rozmiar płótna…")}, rozepnij łańcuch, „Zmień rozmiar warstw: Wszystkie warstwy” › ${k("Zmień rozmiar")}.`,
+              `Wróć do tabeli i dla wierszy <b>1., 3., 5., 7., 9. i 11.</b> zaznacz je, skopiuj i wklej do nowego obrazu: ${M("Edycja", "Wklej jako", "Nowa warstwa")}. Przesuń każdą warstwę (narzędzie ${k("Przesuwanie")}, klawisz ${k("M")}) pod poprzednią – bez przerw.`,
+              `${M("Plik", "Eksportuj jako…")} › <b>tabela-skrot.jpg</b> (JPEG lub PNG) › ${k("Eksportuj")}. Wgraj plik.`],
+            spec: { fmt: ["jpeg", "png"], niepusty: true, rel: { zrodlo: "tabela.jpg", w: 1, h: 7 / 13, tol: 0.08, etH: "Wysokość: nagłówek i 6 wierszy (ok. 448 px)" } },
+            h: ["Nowa tabela ma mieć tę samą szerokość (1000 px) i 7 wierszy po 64 px = 448 px wysokości.", "Wiersze oznaczone numerami: 1., 3., 5., 7., 9., 11. Nagłówek to wiersz zerowy.", "Siatka co 64 px pomaga ułożyć wklejone wiersze pod sobą."],
+            why: "Tabelę na zrzucie ekranu można przerobić jak każdy obraz rastrowy: zaznaczamy fragmenty, kopiujemy je i układamy w nowym obrazie." }
         ]
       }
     }),
@@ -86,24 +107,7 @@
               `<b>b)</b> Na koszuli zrób to samo z plamą: pobierz próbkę czystej tkaniny obok plamy i zamaluj plamę. Zmieniaj rozmiar pędzla, żeby nie zostawić śladów.`,
               `Wyeksportuj każde poprawione zdjęcie osobno: ${M("Plik", "Eksportuj jako…")} (JPEG lub PNG), <b>bez zmiany rozmiaru zdjęcia</b>. Wgraj oba pliki w odpowiednie pola.`],
             h: ["Klonowanie: Ctrl + klik wybiera próbkę, potem malujesz tą próbką po uszkodzeniu.", "Pędzel korygujący działa podobnie, ale lepiej dopasowuje kolory.", "Nie zmieniaj rozmiaru zdjęcia – eksportuj w oryginalnych wymiarach."],
-            why: "Retusz polega na zakryciu uszkodzeń fragmentami zdrowych części zdjęcia. Pracujemy na kopii warstwy, żeby można było porównać efekt z oryginałem." }
-        ]
-      }
-    }),
-    Object.assign(PRACOWNIA({
-      n: "Pracownia dowodów, część trzecia: zadania z tematu 3.",
-      s: "To zadania dodatkowe z podręcznika. Im więcej zrobisz, tym lepiej opanujesz grafikę rastrową.",
-      k: "Komplet. Grafika rastrowa nie ma przed Tobą tajemnic."
-    }), {
-      id: "r2-m3d", lekcja: "Zadania z tematu 3 · grafika rastrowa", tytul: { det: "Zadania z tematu 3" }, rodzic: "r2-m3c",
-      zadania: {
-        wszystkie: [
-          { typ: "praktyka", plik: "ogrody.jpg", prog: "GIMP", fab: "Zdjęcie do galerii jest za duże.",
-            q: "Zdjęcie ogrody.jpg przeskaluj w edytorze grafiki rastrowej do szerokości 1000 px.",
-            kroki: [`Pobierz <b>ogrody.jpg</b> i otwórz je w GIMP-ie.`, `${M("Obraz", "Skaluj obraz…")}, <b>ogniwo łańcucha zapięte</b>, szerokość <b>1000</b> px, ${k("Tab")}, ${k("Skaluj")}.`, `${M("Plik", "Eksportuj jako…")} › JPEG. Wgraj plik poniżej.`],
-            spec: { fmt: ["jpeg"], w: 1000, proporcje: true, zrodlo: "ogrody.jpg" }, ilu: (S) => S.skala(1000),
-            h: ["Obraz › Skaluj obraz…", "Zapięty łańcuch = zachowane proporcje.", "Eksport: Plik › Eksportuj jako…"],
-            why: "Skalowanie z zachowaniem proporcji zmienia wymiary, nie deformując obrazu." },
+            why: "Retusz polega na zakryciu uszkodzeń fragmentami zdrowych części zdjęcia. Pracujemy na kopii warstwy, żeby można było porównać efekt z oryginałem." },
           { typ: "praktyka", pliki: ["monitor.jpg", "tapeta.jpg"], prog: "GIMP", fab: "Na pustym ekranie monitora ma się pojawić tapeta.",
             q: "Z plików monitor.jpg i tapeta.jpg przygotuj fotomontaż przedstawiający monitor z tapetą na pulpicie.",
             kroki: [`Pobierz oba pliki. ${M("Plik", "Otwórz jako warstwy…")} – tapeta ma być nad monitorem.`,
@@ -124,6 +128,54 @@
             spec: { fmt: ["jpeg", "png"], zmiana: { zrodlo: "wycieczka.jpg", min: 0.004, max: 0.4 } },
             h: ["Zaznacz obiekt Lassem (F).", "Puste miejsce wypełnij klonowaniem z sąsiedniego tła.", "Zmieniaj próbki, żeby nie było powtarzających się wzorów."],
             why: "Usuwanie obiektu to zaznaczenie i wypełnienie miejsca fragmentami otoczenia tak, by tło wyglądało naturalnie." }
+        ]
+      }
+    }),
+
+    /* ---------- dla chętnych: ocena celująca (po lekcji 3/3) ---------- */
+    Object.assign(PRACOWNIA({
+      n: "Dodatkowa pracownia – tylko dla tych, którzy chcą więcej. Na stole leżą kolejne dowody do obróbki.",
+      s: "Te zadania są nieobowiązkowe. Kto zrobi kilka z nich dobrze, może dostać ocenę celującą. Pliki do pracy pobierz z zadania – nie używaj własnych zdjęć.",
+      k: "Świetna robota. Ta wiedza przyda się przy każdym fałszerstwie, jakie spotkasz."
+    }), {
+      id: "r2-m3e", opcja: true, lekcja: "Dla chętnych · ocena celująca", tytul: { det: "Dla chętnych – celujący" }, rodzic: "r2-m3c",
+      zadania: {
+        wszystkie: [
+          { typ: "praktyka", pliki: ["ogrody.jpg"], prog: "GIMP", fab: "Raport potrzebuje bogatszego ogrodu. Powiel wybrane rośliny tak, żeby nikt się nie domyślił.",
+            q: "Dla chętnych 1. Narzędziem Klonowanie powiel wybrany fragment zdjęcia ogrody.jpg w innym miejscu (np. krzew albo drzewko), tak aby wyglądało naturalnie.",
+            kroki: [`Pobierz <b>ogrody.jpg</b> i otwórz je w GIMP-ie. Powiel warstwę: ${k("Shift")}+${k("Ctrl")}+${k("D")}.`,
+              `Wybierz ${k("Klonowanie")} (klawisz ${k("C")}), ${k("Ctrl")} + klik na wybranym fragmencie (to próbka), potem maluj w innym miejscu małymi pociągnięciami.`,
+              `Zadbaj o naturalny wygląd: zmień rozmiar i twardość pędzla, nie powielaj tego samego kształtu dwa razy obok siebie.`,
+              `Wymiary zostaw bez zmian. ${M("Plik", "Eksportuj jako…")} › JPEG lub PNG. Wgraj plik.`],
+            spec: { fmt: ["jpeg", "png"], zmiana: { zrodlo: "ogrody.jpg", min: 0.01, max: 0.45 } },
+            h: ["Klonowanie: Ctrl + klik wybiera próbkę.", "Maluj małymi pociągnięciami, zmieniaj próbkę.", "Nie zmieniaj rozmiaru zdjęcia."],
+            why: "Klonowanie kopiuje piksele z jednego miejsca w drugie – tak samo działa retusz, ale też fałszowanie zdjęć." },
+          { typ: "praktyka", pliki: ["panorama.jpg", "pies.jpg"], prog: "GIMP", fab: "Z dwóch zdjęć złóż jeden krajobraz, którego nigdy nie było.",
+            q: "Dla chętnych 2. Wykonaj fotomontaż krajobrazu: tłem ma być panorama.jpg, a na niej umieść pies.jpg (lub jego fragment) tak, żeby wyglądało to wiarygodnie.",
+            kroki: [`${M("Plik", "Otwórz jako warstwy…")} – wybierz oba pliki. Panorama ma być na dole (tło), pies na górze.`,
+              `Dopasuj wielkość psa narzędziem ${k("Skalowanie")} (${k("Shift")}+${k("S")}) i ustaw go w ciekawym miejscu krajobrazu. Zbędne tło psa usuń gumką lub maską warstwy.`,
+              `Rozmiar całego obrazu zostaw taki jak panoramy. ${M("Plik", "Eksportuj jako…")} › JPEG lub PNG. Wgraj plik.`],
+            spec: { fmt: ["jpeg", "png"], montaz: { tlo: "panorama.jpg" }, minW: 800, minH: 400 },
+            h: ["Otwórz jako warstwy – panorama na dole.", "Maska warstwy lub gumka usuwa tło psa.", "Rozmiaru obrazu nie zmieniaj."],
+            why: "Fotomontaż łączy warstwy z różnych zdjęć. Wiarygodność daje dopasowanie rozmiaru i dokładne wycięcie elementu." },
+          { typ: "praktyka", pliki: ["uszkodzone.jpg"], prog: "GIMP", fab: "Zdjęcie z archiwum jest podarte, porysowane i poplamione. Trzeba je odnowić.",
+            q: "Dla chętnych 3. Napraw uszkodzone zdjęcie (uszkodzone.jpg), korzystając z różnych narzędzi programu GIMP.",
+            kroki: [`Pobierz <b>uszkodzone.jpg</b> i otwórz je w GIMP-ie. Powiel warstwę, żeby nie pracować na oryginale.`,
+              `<b>Rysy i plamy:</b> ${k("Pędzel korygujący")} (klawisz ${k("H")}) albo ${k("Klonowanie")} (${k("C")}): ${k("Ctrl")} + klik na czystym fragmencie, potem maluj po uszkodzeniu.`,
+              `<b>Pyłki:</b> ${M("Filtry", "Wzmocnienie", "Usuń plamki…")}. <b>Naddarty róg:</b> zaznacz biały obszar i wypełnij go klonowaniem z sąsiedniego nieba.`,
+              `Wymiary zostaw bez zmian. ${M("Plik", "Eksportuj jako…")} › JPEG lub PNG. Wgraj plik.`],
+            spec: { fmt: ["jpeg", "png"], zmiana: { zrodlo: "uszkodzone.jpg", min: 0.004, max: 0.5 } },
+            h: ["Do rys i plam użyj pędzla korygującego lub klonowania.", "Pyłki usuniesz filtrem Usuń plamki.", "Naddarty róg wypełnij klonowaniem nieba."],
+            why: "Odnowienie zdjęcia to połączenie kilku narzędzi: klonowania, pędzla korygującego i filtrów." },
+          { typ: "praktyka", pliki: ["t03-zad11.jpg", "krajobraz.jpg"], prog: "GIMP", fab: "Agencja chce zobaczyć, jak jej billboard wyglądałby przy ulicy.",
+            q: "Dla chętnych 4. Wykonaj projekt billboardu reklamowego i umieść go w zdjęciu otoczenia (t03-zad11.jpg). Na billboardzie może być zdjęcie krajobraz.jpg i napis.",
+            kroki: [`${M("Plik", "Otwórz jako warstwy…")} – wybierz t03-zad11.jpg (tło) i krajobraz.jpg (zdjęcie na billboard).`,
+              `Zmniejsz krajobraz (${k("Shift")}+${k("S")}) do rozmiaru billboardu i ustaw go na zdjęciu – np. nad drzewami albo obok latarni.`,
+              `Dodaj napis (${k("Tekst")}, klawisz ${k("T")}) i ramkę billboardu. Możesz użyć narzędzia ${k("Perspektywa")} (${k("Shift")}+${k("P")}), żeby billboard pasował do ujęcia.`,
+              `Rozmiar całego obrazu zostaw taki jak t03-zad11.jpg. ${M("Plik", "Eksportuj jako…")} › JPEG lub PNG. Wgraj plik.`],
+            spec: { fmt: ["jpeg", "png"], montaz: { tlo: "t03-zad11.jpg" }, minW: 600, minH: 800 },
+            h: ["Tło to t03-zad11.jpg – jego rozmiaru nie zmieniaj.", "Napis dodasz narzędziem Tekst.", "Perspektywa (Shift+P) dopasuje billboard do ujęcia."],
+            why: "Projekt reklamowy sprawdza się, wstawiając go w zdjęcie rzeczywistego otoczenia – tak powstaje wizualizacja billboardu." }
         ]
       }
     }),
@@ -300,7 +352,7 @@
   /* Polecenia z podręcznika (klucz „lekcja:grupa:nr”), które mają teraz własne ćwiczenie z automatyczną kontrolą –
      znikają ze starej listy „Zadania z podręcznika” (gra, Prowadzenie), żeby się nie dublowały. */
   window.CWICZENIA_POKRYTE = new Set(["k17:0:0", "k17:0:1", "k18:0:0", "k18:0:1", "k19:0:0", "k19:0:1", "k20:0:0", "k21:0:0", "k21:0:1",
-    "k22:0:0", "k22:0:1", "k22:0:7", "k22:0:10", "k24:0:0", "k24:0:1", "k25:0:0", "k25:0:1", "k26:0:0", "k28:0:0", "k29:0:1", "k31:0:0"]);
+    "k22:0:0", "k22:0:1", "k22:0:2", "k22:0:3", "k22:0:4", "k22:0:5", "k22:0:6", "k22:0:7", "k22:0:9", "k22:0:10", "k22:0:11", "k22:0:12", "k24:0:0", "k24:0:1", "k25:0:0", "k25:0:1", "k26:0:0", "k28:0:0", "k29:0:1", "k31:0:0"]);
 
   /* Jedna lekcja = jeden etap: misja-rodzic i jej ćwiczenia praktyczne łączą się w etap z id rodzica.
      teoria = kilka zadań z puli misji ([poziom, nr]) na początku, potem ćwiczenia z podręcznika (stała kolejność, bez poziomów). */
@@ -326,7 +378,6 @@
     const rodzic = F.etapy.find((x) => x.id === e.rodzic);
     if (rodzic && rodzic.lekcje && !e.lekcje) e.lekcje = rodzic.lekcje;
     if (e.id === "r2-m3c") e.lekcje = [["k21", "3.5 Fotomontaż i 3.6 Retusz fotografii"]];
-    if (e.id === "r2-m3d") e.lekcje = [["k22", "Zadania z tematu 3 (grafika rastrowa)"]];
     const i = F.etapy.findIndex((x) => x.id === e.rodzic);
     if (i >= 0) F.etapy.splice(i + 1, 0, e); else F.etapy.push(e);
   });

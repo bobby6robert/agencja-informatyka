@@ -1,6 +1,6 @@
 /* Uzupełnienie teczek rozdziału 2 (grafika) o teorię, o którą pytają zadania misji, oraz znaczniki „to będzie w misji”.
    Ładowane PO teczki-grafika.js. Karta może mieć:
-     m   – numery punktów u[], które pojawią się w zadaniach misji (w teczce ucznia dostają dyskretną ikonę 🎯);
+     m   – numery punktów u[], które pojawią się w zadaniach misji (ikona 🎯 tylko w teorii nauczyciela w Prowadzeniu, nie w teczce ucznia);
    Dopisujemy tu tylko brakujące punkty (u) i akapity do czytania na głos (n) – oryginalny plik zostaje bez zmian. */
 (function () {
   const T = window.TECZKI; if (!T) return;

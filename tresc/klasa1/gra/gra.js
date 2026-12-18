@@ -38,6 +38,7 @@
   const R = (nr) => F.rozdzialy.find((r) => r.nr === nr) || F.rozdzialy[0];
   const etapyRozdzialu = (nr) => F.etapy.filter((e) => rozdzialEtapu(e) === nr);
   function rozdzialAkt() {   // rozdział, w którym uczeń teraz gra: pierwszy z dostępnym, nieukończonym etapem
+    if (S.klasa && S.klasa.od && !(S.nauczyciel && S.nauczyciel.wszystko)) { const o = odblokowaneDo(); if (o >= 0 && F.etapy[o]) return R(rozdzialEtapu(F.etapy[o])); }   // lekcje odblokowuje nauczyciel – aktywny jest rozdział ostatnio odblokowanej lekcji
     const i = F.etapy.findIndex((e, j) => !etapGotowy(e) && dostepny(j));
     if (i >= 0) return R(rozdzialEtapu(F.etapy[i]));
     const ost = [...F.etapy].reverse().find(etapGotowy);
@@ -73,7 +74,7 @@
     if (S.nauczyciel && S.nauczyciel.wszystko) return true;   // nauczyciel testuje dowolny etap
     if (zamknietyPrzezSzefa(i)) return false;
     if (S.klasa && S.klasa.od) return true;   // lekcje odblokowuje nauczyciel – zaległe misje nie blokują kolejnych
-    for (let j = i - 1; j >= 0; j--) if (F.etapy[j].typ === "misja") return etapGotowy(F.etapy[j]);
+    for (let j = i - 1; j >= 0; j--) if (F.etapy[j].typ === "misja" && !F.etapy[j].opcja) return etapGotowy(F.etapy[j]);   // etapy „dla chętnych” (opcja) nie blokują kolejnych
     return true;
   }
   function tydzien(d = new Date()) {   // numer tygodnia ISO, np. 2026-W45
@@ -482,7 +483,7 @@
   function dzisHTML() {   // gdy lekcje odblokowuje nauczyciel: ostatnio odblokowana misja i zaległe
     if (!S.klasa || !S.klasa.od || S.nauczyciel) return "";
     const ost = odblokowaneDo(), e = F.etapy[ost];
-    const zal = F.etapy.map((x, j) => j).filter((j) => j < ost && F.etapy[j].typ === "misja" && !etapGotowy(F.etapy[j]));
+    const zal = F.etapy.map((x, j) => j).filter((j) => j < ost && F.etapy[j].typ === "misja" && !F.etapy[j].opcja && !etapGotowy(F.etapy[j]));
     const dzis = e && e.typ === "misja" && !etapGotowy(e);
     if (!dzis && !zal.length) return "";
     return `<section class="karta dzis">${dzis ? `<div><b>🎯 Dzisiejsza misja</b><button class="glowny" data-otworz="${ost}">${esc(tytul(e))}${postep(e) ? ` · ▶ dokończ (${postep(e)})` : ""}</button></div>` : ""}
@@ -491,19 +492,19 @@
   function etapLi(e, i) {
     if (e.niespodzianka && !S.testy[e.id] && !(S.nauczyciel && S.nauczyciel.wszystko)) return "";   // kartkówka-niespodzianka: niewidoczna przed napisaniem
     const ok = etapGotowy(e), dost = dostepny(i), wyn = e.typ === "test" ? S.testy[e.id] : S.misje[e.id];
-    const ikona = e.boss ? "💀" : e.cwiczenia ? "🛠️" : e.typ === "test" ? "🎙️" : czyProlog(e) ? "📞" : "📁";
+    const ikona = e.boss ? "💀" : e.opcja ? "⭐" : e.cwiczenia ? "🛠️" : e.typ === "test" ? "🎙️" : czyProlog(e) ? "📞" : "📁";
     let info = "";
     if (wyn && e.typ === "misja") info = e.bezPoziomu ? `${wyn.proc}%${e.cwiczenia ? (wyn.doOceny ? " · czeka na ocenę nauczyciela" : ` · ocena: <b>${wyn.ocena || ocenaTestu(wyn.proc, 100)}</b>`) : ""}` : `${F.poziomy[wyn.poziom].n} · ${wyn.proc}% · proponowana ocena: <b>${wyn.ocena}</b>${moznaPoprawic(e) ? " · można poprawić" : ""}`;
     if (wyn && e.typ === "test") info = `${wyn.s}/${wyn.m} pkt (${wyn.proc}%) · proponowana ocena: <b>${ocenaTestu(wyn.s, wyn.m)}</b>${wyn.doOceny ? " · otwarte czekają na sprawdzenie" : ""}`;
     if (!wyn && e.gra && !zamknietyPrzezSzefa(i)) info = TS.run && TS.run.etap === e.id ? "<b>▶ uruchomiony – kliknij</b>" : `uruchomi ${esc(M().szef)} na lekcji`;
     if (!ok && zamknietyPrzezSzefa(i)) info = `odblokuje ${esc(M().szef)}`;
-    const zaleg = !ok && S.klasa && S.klasa.od && i < odblokowaneDo();
+    const zaleg = !ok && !e.opcja && S.klasa && S.klasa.od && i < odblokowaneDo();
     if (zaleg) info = `<b class="zaleg-t">⚠ zaległa – do zaliczenia</b>`;
     if (postep(e)) info = `<b class="zaleg-t">▶ dokończ: ${postep(e)} zadań</b>`;
     return `<li class="etap ${ok ? "zrob" : dost ? "dost" : "zamk"} ${e.boss ? "boss" : ""} ${zaleg ? "zaleg" : ""}">
       <button data-i="${i}" ${dost || ok ? "" : "disabled"}>
         <span class="ik">${ok ? "✔" : dost ? ikona : "🔒"}</span>
-        <span class="tx"><b>${esc(tytul(e))}</b><small>${esc(e.lekcja || (e.typ === "test" ? (e.boss ? "Finał rozdziału – sprawdzian" : "Kartkówka") : czyProlog(e) ? "Prolog" : "Misja"))}${info ? " · " + info : ""}</small></span>
+        <span class="tx"><b>${esc(tytul(e))}</b><small>${e.opcja ? "⭐ nieobowiązkowe – do oceny celującej · " : ""}${esc(e.lekcja || (e.typ === "test" ? (e.boss ? "Finał rozdziału – sprawdzian" : "Kartkówka") : czyProlog(e) ? "Prolog" : "Misja"))}${info ? " · " + info : ""}</small></span>
       </button>${(() => { const [zs, zm] = dost || ok ? zadIle(e) : [0, 0]; return zm ? `<button class="zadp" data-zadp="${i}">📝 Zadania z podręcznika · ${zs}/${zm}</button>` : ""; })()}</li>`;
   }
 
@@ -632,7 +633,7 @@
       const k = T[i], b = $(".okno", o);
       b.innerHTML = `<div class="tk-g"><b>📂 Teczka: najważniejsze</b>${kon ? `<span class="tk-lic" aria-live="off"></span>` : ""}<button class="glowny" data-x>${przed ? "✔ Zamknij teczkę" : "← Wróć do zadania"}</button></div>
         <div class="tk-z">${T.map((x, j) => `<button data-k="${j}" aria-pressed="${j === i}">${j + 1}. ${esc(x.kr || x.t)}</button>`).join("")}</div>
-        <h2>${esc(k.t)}</h2>${k.ob && window.OBR_GRAF && window.OBR_GRAF[k.ob] ? `<div class="tk-ob">${window.OBR_GRAF[k.ob]}</div>` : ""}<ul class="tk-u">${k.u.map((x, j) => `<li${k.m && k.m.includes(j) ? ' class="tk-m"' : ""}>${x}</li>`).join("")}</ul>${k.m && k.m.length ? `<p class="tk-leg">🎯 – to pojawi się w zadaniach misji</p>` : ""}
+        <h2>${esc(k.t)}</h2>${k.ob && window.OBR_GRAF && window.OBR_GRAF[k.ob] ? `<div class="tk-ob">${window.OBR_GRAF[k.ob]}</div>` : ""}<ul class="tk-u">${k.u.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="zad-p">${k.anim && window.ANIMACJE ? `<button class="drugi" data-anim>🎬 Animacja: ${esc(window.ANIMACJE.nazwy[k.anim])}</button>` : ""}
           ${i < T.length - 1 ? `<button class="drugi" data-nast>Następna karta ▸</button>` : ""}</div>
         <details class="tk-c"><summary>📚 Cała teoria z podręcznika (dla chętnych)</summary>
@@ -726,6 +727,7 @@
   }
   async function akta(e) {
     { const z = await zgoda(e); if (z !== null) return z; }
+    if (e.opcja) return true;   // etap „dla chętnych”: bez teczki i akt – od razu zadania (pliki są przy zadaniach)
     if (teczkaE(e)) { const p = await poczekalnia(e); if (p !== null) return p; }
     return aktaStare(e);
   }
@@ -883,7 +885,9 @@
     const pliki = [].concat(z.pliki || z.plik || []);
     const cele = (sp) => [sp.fmt ? `Format <b>${sp.fmt.map((x) => P.NAZ_FMT[x]).join(" / ")}</b>` : "", sp.w ? `Szerokość <b>${sp.w} px</b>` : "", sp.h ? `Wysokość <b>${sp.h} px</b>` : "",
       sp.proporcje ? "Bez rozciągania" : "", sp.obiekt && sp.cel ? `${esc(sp.obiekt.nazwa)} <b>${P.NAZWA_POZ[sp.cel]}</b>` : "", sp.maska ? "Maska: <b>PNG z przezroczystością</b>" : "", sp.maxKB ? `Plik do <b>${sp.maxKB} KB</b>` : "",
-      sp.pdf && sp.pdf.wmm ? `Strona <b>${sp.pdf.wmm} × ${[].concat(sp.pdf.hmm).join("/")} mm</b> (ze spadem)` : "", sp.slowa ? `<b>${sp.slowa[0]}–${sp.slowa[1]}</b> słów` : "", sp.svg && sp.svg.minKolory ? `<b>${sp.svg.minKolory}</b> kolorów` : ""].filter(Boolean);
+      sp.pdf && sp.pdf.wmm ? `Strona <b>${sp.pdf.wmm} × ${[].concat(sp.pdf.hmm).join("/")} mm</b> (ze spadem)` : "", sp.slowa ? `<b>${sp.slowa[0]}–${sp.slowa[1]}</b> słów` : "", sp.svg && sp.svg.minKolory ? `<b>${sp.svg.minKolory}</b> kolorów` : "",
+      sp.rel && sp.rel.w != null ? (sp.rel.etW || `Szerokość ${sp.rel.w === 1 ? "jak w oryginale" : "ok. " + Math.round(sp.rel.w * 100) + "% oryginału"}`) : "", sp.rel && sp.rel.h != null ? (sp.rel.etH || `Wysokość ok. ${Math.round(sp.rel.h * 100)}% oryginału`) : "",
+      sp.ratio ? (sp.ratioEt || `Proporcje szerokość : wysokość od ${sp.ratio[0]} do ${sp.ratio[1]}`) : "", sp.szarosci ? `Tylko odcienie szarości, co najmniej <b>${sp.szarosci.min}</b> różne` : ""].filter(Boolean);
     return `<div class="prakt">
       <div class="prakt-gora">
         ${pliki.length ? `<div class="prakt-pliki">${pliki.map((f) => { const src = (window.PRAKTYKA_ZRODLA || {})[f];
@@ -900,9 +904,12 @@
           <span class="prakt-drop-ik">📤</span><b>Wgraj ${cz.length > 1 ? "plik: " + esc(c.etyk) : "wynik swojej pracy"}</b><span>Przeciągnij plik tutaj albo kliknij i wybierz. Plik zostaje na Twoim komputerze – nigdzie się nie wysyła.</span></label>
         <div class="prakt-wynik" hidden></div></div>`).join("")}
       ${pyt.length ? `<div class="prakt-pyt" hidden>${pyt.map((p, k) => `<p><b>${pyt.length > 1 ? `Pytanie ${k + 1}` : "Pytanie o Twój plik"}:</b> ${esc(tok(p.q))}</p><input class="prakt-in" data-i="${k}" inputmode="decimal" placeholder="${esc(p.ph || "liczba")}" autocomplete="off">`).join("")}</div>` : ""}
+      ${podgladNaucz() ? `<p class="prakt-podgl"><button class="drugi" data-podgl>👁 Podgląd nauczyciela: sprawdź bez wgrywania</button> <small>(wczytuje plik wyjściowy zamiast pracy ucznia – widać, co jest sprawdzane, i pytania dodatkowe; uczniowie tego przycisku nie mają)</small></p>` : ""}
       <p class="prakt-ocena" hidden></p>
     </div>`;
   }
+  // podgląd dla nauczyciela: tryb nauczyciela w grze albo test lokalny (localhost); uczniowie (GitHub Pages, aplikacja file://) go nie widzą
+  function podgladNaucz() { return !!S.nauczyciel || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); }
   // ocena 0–1: średnia z ocen części i pytań (pytOk – tablica true/false)
   function praktykaOcena(z, stan, pytOk) {
     const P = window.PRAKTYKA, cz = praktykaCzesci(z), o = cz.map((_, i) => (stan.pl[i] ? P.ocenaCzesci(stan.pl[i].lista) : 0));
@@ -931,7 +938,7 @@
         <ul class="prakt-lista">${lista.map((x, k) => `<li class="${x.ok ? "t" : "n"}" style="animation-delay:${k * 120}ms"><span>${x.ok ? "✔" : "✘"}</span><span>${x.t}${x.ok || !x.sz ? "" : `<small>${esc(x.sz)}</small>`}</span></li>`).join("")}</ul>
         <p class="prakt-pod"><b>${proc}%</b> ${ok ? "– wszystkie warunki spełnione." : "– popraw plik i wgraj go jeszcze raz (bez limitu prób) albo zatwierdź ten wynik."}</p></div>`;
     };
-    const refs = () => stan.pl.map((p) => p && p.info);
+    const refs = () => stan.pl.map((p) => p && p.info), wczyt = [];
     cz.forEach((c, i) => {
       const bl = $(`.prakt-cz[data-c="${i}"]`, w), drop = $(".prakt-drop", bl), inp = $("input[type=file]", drop);
       async function wczytaj(plik) {
@@ -944,12 +951,24 @@
         odswiez();
         if (pyt && i === 0 && stan.pl[0].ok) $(".prakt-in", pyt).focus();
       }
+      wczyt[i] = wczytaj;
       inp.onchange = () => wczytaj(inp.files[0]);
       ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("nad"); }));
       ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("nad"); }));
       drop.addEventListener("drop", (e) => wczytaj(e.dataTransfer.files[0]));
       drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
     });
+    const pg = $("[data-podgl]", w);
+    if (pg) pg.onclick = async () => {
+      const baza = String(F.lekcje).replace(/[^/]*$/, "") + "pliki-do-cwiczen/", pliki = [].concat(z.pliki || z.plik || []);
+      pg.disabled = true;
+      if (!pliki.length) { if (pyt) pyt.hidden = false; ocena.hidden = false; ocena.innerHTML = "Podgląd: to zadanie nie ma pliku wyjściowego – uczeń tworzy plik od zera. Warunki są w ramce „Co ma zawierać Twój wynik”."; return; }
+      try {
+        const f = pliki[0], b = await (await fetch(baza + encodeURI(f))).blob(), plik = new File([b], f, { type: b.type });
+        for (let i = 0; i < cz.length; i++) await wczyt[i](plik);
+        if (pyt) pyt.hidden = false;
+      } catch (er) { ocena.hidden = false; ocena.textContent = "Podgląd: nie udało się wczytać pliku wyjściowego (" + er.message + ")."; }
+    };
   }
 
   /* Jedno zadanie. Zwraca {pkt, podp}, {idz: nr} / {pomin: true} (przejście do innego zadania misji) albo null (wyjście).

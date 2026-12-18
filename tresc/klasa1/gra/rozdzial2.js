@@ -12,7 +12,7 @@
     c7: { t: { det: "Powiększony piksel" }, f: "Zdjęcie 3000 × 2000 px ma 6 mln pikseli. Po powiększeniu w rogu widać kilka pikseli innego koloru, które układają się w napis B0." },
     c8: { t: { det: "Ukryta warstwa" }, f: "Maska warstwy ukrywa fragment obrazu, ale go nie usuwa. Pod maską {wrog} zostawił drugi podpis: B0." },
     c9: { t: { det: "Ślad klonowania" }, f: "Narzędzie Klonowanie kopiuje próbkę obrazu w inne miejsce. Na zdjęciu powtarza się ta sama cegła – to dowód fotomontażu." },
-    c10: { t: { det: "Wektorowy znak" }, f: "Fałszywe logo {agencja} jest wektorowe: ścieżki, węzły i segmenty. Można je powiększyć bez utraty jakości – nawet na billboard." },
+    c10: { t: { det: "Wektorowy znak" }, f: "Fałszywe logo z napisem „{agencja}” jest wektorowe: ścieżki, węzły i segmenty. Można je powiększyć bez utraty jakości – nawet na billboard." },
     c11: { t: { det: "Napis na spadzie" }, f: "Na spadzie drukarskim fałszywej wizytówki, który drukarnia odcina, ukryto napis: „B0 – egzemplarz zerowy”." },
     c12: { t: { det: "Stare zdjęcie z archiwum" }, tajna: true,
       f: "Stare, wyretuszowane zdjęcie: {szef} stoi przy prototypie z naklejką B0. Ktoś zamalował stemplem datę i podpis projektu." }
@@ -61,7 +61,7 @@
       lekcje: [["k17", "3.1 Budowa obrazu rastrowego i jego formaty"], ["k18", "3.2 Grafika rastrowa w programie GIMP"]],
       karta: "c7",
       wstep: W([
-        ["n", "Poprzednio: w sieci pojawiło się fałszywe zdjęcie z podpisem B0. Rzekomo widać na nim: {szef}."],
+        ["n", "Poprzednio: w sieci pojawiło się fałszywe zdjęcie z podpisem B0. Rzekomo jest na nim {szef}."],
         ["p", "Mam oryginalny plik fałszywki. Ma rozszerzenie .jpg i ogromne wymiary."],
         ["s", "Żeby udowodnić fałszerstwo, musisz rozumieć, z czego zbudowany jest obraz rastrowy i jak działa edytor grafiki."],
         ["s", "Przejrzyj materiały i wybierz poziom."]
@@ -179,7 +179,7 @@
             o: ["PNG", "JPEG", "BMP", "GIF"], a: 0,
             h: ["Potrzebna jest przezroczystość i brak strat.", "GIF ma tylko 256 kolorów.", "Format bezstratny z przezroczystością."],
             why: "PNG ma kompresję bezstratną, ponad 16 mln kolorów i przezroczystość." },
-          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy megapiksele zdjęć znalezionych u {wrog}.",
+          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy megapiksele zdjęć z komputera, którego używał {wrog}.",
             gen: (r) => { const p = [[3000, 2000], [4000, 3000], [6000, 4000], [5000, 2000], [2000, 1500]][r.int(0, 4)], m = p[0] * p[1] / 1e6; return { q: `Zdjęcie ma ${p[0]} × ${p[1]} px. Ile megapikseli (Mpx) ma to zdjęcie? Wpisz liczbę.`, ok: [String(m)], why: `${p[0]} × ${p[1]} = ${p[0] * p[1]} pikseli, czyli ${m} Mpx.` }; },
             h: ["Pomnóż szerokość przez wysokość.", "Megapiksel to milion pikseli.", "Wynik podziel przez 1 000 000."] },
           { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} przygotowuje wydruk dowodu. Każdy z Was dostał inne zdjęcie.",
@@ -571,7 +571,32 @@
             "Wyeksportuj wynik jako <b>PNG</b> (PNG zachowuje przezroczystość): <kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd>, np. maska.png. Wgraj plik poniżej."],
           pyt: { q: "Jaki procent obrazu odkrywa Twoja maska? (liczba z całości, zaokrąglona do 1%)", licz: (i) => Math.round((i.maska ? i.maska.widoczne : 0) * 100), tol: 4, ph: "np. 20" },
           h: ["Maska warstwy: biel odkrywa, czerń ukrywa.", "Bez kanału alfa ukryte miejsca w PNG będą białe lub czarne, a nie przezroczyste.", "Pędzlem maluj po masce, a nie po obrazie – maska musi być zaznaczona."],
-          why: "Maska warstwy nie usuwa pikseli, tylko je ukrywa: biel odkrywa, czerń zasłania, a odcienie szarości dają półprzezroczystość." }
+          why: "Maska warstwy nie usuwa pikseli, tylko je ukrywa: biel odkrywa, czerń zasłania, a odcienie szarości dają półprzezroczystość." },
+        { typ: "praktyka", plik: "ogrody.jpg", prog: "GIMP", fab: "Zdjęcie do galerii jest za duże.",
+          q: "Zdjęcie ogrody.jpg przeskaluj w edytorze grafiki rastrowej do szerokości 1000 px.",
+          kroki: ["Pobierz <b>ogrody.jpg</b> i otwórz je w GIMP-ie.", "<kbd>Obraz</kbd> › <kbd>Skaluj obraz…</kbd>, <b>ogniwo łańcucha zapięte</b>, szerokość <b>1000</b> px, <kbd>Tab</kbd>, <kbd>Skaluj</kbd>.", "<kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd> › JPEG. Wgraj plik poniżej."],
+          spec: { fmt: ["jpeg"], w: 1000, proporcje: true, zrodlo: "ogrody.jpg" }, ilu: (S) => S.skala(1000),
+          h: ["Obraz › Skaluj obraz…", "Zapięty łańcuch = zachowane proporcje.", "Eksport: Plik › Eksportuj jako…"],
+          why: "Skalowanie z zachowaniem proporcji zmienia wymiary, nie deformując obrazu." },
+        { typ: "praktyka", pliki: ["ogrody.jpg"], prog: "GIMP", fab: "Agencja potrzebuje plakatu A3 na szkolny korytarz. Tłem ma być zdjęcie z akt.",
+          q: "Ćwiczenie 5. Zaprojektuj plakat w formacie A3 (pionowo) promujący swoją szkołę. Jako tło użyj zdjęcia ogrody.jpg, dodaj tytuł i krótkie hasło.",
+          kroki: ["Pobierz <b>ogrody.jpg</b>. Utwórz nowy obraz: <kbd>Plik</kbd> › <kbd>Nowy…</kbd>, w polu „Szablon” wybierz <b>A3 (300 ppi)</b>. Obraz powinien mieć <b>3508 × 4961</b> px (pionowo) › <kbd>OK</kbd>.",
+            "Otwórz zdjęcie jako warstwę: <kbd>Plik</kbd> › <kbd>Otwórz jako warstwy…</kbd>. Przeskaluj je (<kbd>Shift</kbd>+<kbd>S</kbd>) tak, żeby wypełniło cały plakat. Zdjęcie ma inne proporcje niż A3 – wystający kawałek możesz zostawić poza obrazem.",
+            "Dodaj tytuł i hasło narzędziem <kbd>Tekst</kbd> (klawisz <kbd>T</kbd>): duża, czytelna czcionka i kontrastowy kolor.",
+            "<kbd>Plik</kbd> › <kbd>Eksportuj jako…</kbd> › <b>plakat.jpg</b> (JPEG lub PNG) › <kbd>Eksportuj</kbd>. Wgraj plik."],
+          spec: { fmt: ["jpeg", "png"], w: 3508, h: 4961, niepusty: true },
+          h: ["Nowy obraz: Plik › Nowy…, szablon A3 (300 ppi).", "Skalowanie warstwy: Shift + S.", "Tekst dodasz narzędziem T."],
+          why: "Format A3 (297 × 420 mm) przy rozdzielczości 300 ppi to 3508 × 4961 px. Zdjęcie trzeba przeskalować i przyciąć do proporcji plakatu." },
+        { typ: "praktyka", pliki: [], prog: "GIMP", fab: "Na targach Agencja ustawi rollup. Drukarnia pyta o wymiary i proporcje projektu.",
+          q: "Ćwiczenie 6. Wyszukaj informacje o rozmiarach, jakie powinien mieć rollup (stojak reklamowy). Wykonaj projekt rollupu dla swojej szkoły.",
+          kroki: ["Wyszukaj w internecie, jakie wymiary ma typowy rollup. Zwykle szerokość to 85–150 cm, a wysokość ok. 200 cm. Zapisz wybrane wymiary.",
+            "Utwórz nowy obraz o tych samych <b>proporcjach</b>, ale w pikselach, np. dla 85 × 200 cm wpisz 850 × 2000 px: <kbd>Plik</kbd> › <kbd>Nowy…</kbd>.",
+            "Dodaj tło (kolor albo zdjęcie), nazwę szkoły (<kbd>Tekst</kbd>) i hasło. Ważne informacje daj na górze – dół rollupu zasłania podstawa.",
+            "Wyeksportuj do JPEG lub PNG i wgraj plik. Odpowiedz na pytanie."],
+          spec: { fmt: ["jpeg", "png"], ratio: [0.38, 0.8], ratioEt: "Proporcje rollupu: wysokość od ok. 1,25 do 2,6 razy większa od szerokości", minW: 400, minH: 1000, niepusty: true },
+          pyt: [{ q: "Ile razy wysokość Twojego projektu jest większa od szerokości? (podziel wysokość przez szerokość, zaokrąglij do 0,1)", licz: (i) => i.h / i.w, tol: 0.06, ph: "np. 2,4" }],
+          h: ["Rollup jest wąski i wysoki: np. 85 × 200 cm.", "Proporcje zachowasz, wpisując w pikselach te same liczby co w centymetrach, np. 850 × 2000.", "Dół rollupu zasłania podstawa – ważne treści daj wyżej."],
+          why: "Projekt reklamowy musi mieć proporcje nośnika. Rollup jest wąski i wysoki, więc obraz o proporcjach strony A4 się do niego nie nadaje." }
       ] }
     },
 
@@ -588,7 +613,7 @@
       koniec: W([
         ["p", "Na fałszywce ta sama cegła powtarza się trzy razy. To ślad narzędzia Klonowanie!"],
         ["s", "Publikujemy porównanie: oryginał i fałszywka obok siebie. Ludzie zobaczą różnicę."],
-        ["n", "Kilka minut później {wrog} usuwa fałszywkę z sieci. Zamiast niej pojawia się nowe logo – łudząco podobne do logo {agencja}."],
+        ["n", "Kilka minut później {wrog} usuwa fałszywkę z sieci. Zamiast niej pojawia się nowe logo – łudząco podobne do logo z napisem „{agencja}”."],
         ["s", "Zmienia taktykę. Tym razem nie zdjęcie, tylko grafika wektorowa."]
       ]),
       zadania: {
@@ -850,14 +875,14 @@
       lekcje: [["k23", "4.1 Grafika wektorowa: budowa obrazu i porównanie z rastrową"], ["k24", "4.2 Program Inkscape"]],
       karta: "c10",
       wstep: W([
-        ["n", "Poprzednio: {wrog} usunął fałszywe zdjęcie i opublikował logo łudząco podobne do logo {agencja}."],
+        ["n", "Poprzednio: {wrog} usunął fałszywe zdjęcie i opublikował logo łudząco podobne do logo z napisem „{agencja}”."],
         ["p", "To logo jest ostre w każdym powiększeniu – na telefonie i na billboardzie. Żadnych pikseli!"],
         ["s", "Bo to grafika wektorowa. Żeby wykryć fałszerstwo, musisz wiedzieć, jak jest zbudowana i w czym się ją tworzy."],
         ["s", "Wybierz poziom."]
       ]),
       koniec: W([
         ["p", "Fałszywe logo otwarte w Inkscape. Węzły są ułożone niedbale, a jedna ścieżka ma nazwę „B0_szkic”."],
-        ["s", "Prawdziwe logo {agencja} powstało ze zdjęcia starej pieczęci. Gdyby mieć jego wektorową wersję, porównalibyśmy je węzeł po węźle."],
+        ["s", "Prawdziwe logo z napisem „{agencja}” powstało ze zdjęcia starej pieczęci. Gdyby mieć jego wektorową wersję, porównalibyśmy je węzeł po węźle."],
         ["s", "Więc zrobimy wektoryzację."]
       ]),
       zadania: {
@@ -1353,7 +1378,7 @@
       lekcje: [["k26", "4.5 Tworzenie wizytówki"], ["k27", "Zadania z tematu 4 (grafika wektorowa)"]],
       karta: "c11",
       wstep: W([
-        ["n", "Poprzednio: porównanie pieczęci udowodniło, że logo {wrog} to podróbka."],
+        ["n", "Poprzednio: porównanie pieczęci udowodniło, że logo, które zrobił {wrog}, to podróbka."],
         ["p", "Mam plik, który {wrog} wysłał do drukarni: fałszywe wizytówki {szef}. Jest gotowy do druku – ze spadami i prowadnicami."],
         ["s", "Musisz rozumieć, jak przygotowuje się projekt do druku. Może w pliku jest coś, czego nie widać po przycięciu."],
         ["s", "Wybierz poziom."]
@@ -1593,7 +1618,7 @@
       lekcje: [["k28", "5.1 Sposoby przekazywania informacji i ich porządkowanie"], ["k29", "5.2 Piktogramy i 5.3 Przykłady infografik"]],
       wstep: W([
         ["n", "Poprzednio: na spadzie fałszywej wizytówki ukryto napis „B0 – egzemplarz zerowy”."],
-        ["p", "{wrog} publikuje „infografiki” o {agencja}. Wykres kołowy pokazuje, że „większość spraw nie została rozwiązana”."],
+        ["p", "{wrog} publikuje „infografiki” – ich celem jest {agencja}. Wykres kołowy pokazuje, że „większość spraw nie została rozwiązana”."],
         ["s", "Dane są prawdziwe, ale pokazane tak, żeby oszukać oko. Musisz wiedzieć, jak porządkuje się informacje i jak powinny wyglądać grafiki informacyjne."],
         ["s", "Wybierz poziom."]
       ]),
@@ -2129,7 +2154,7 @@
   F.wyzwania.push(
     { typ: "wpisz", fab: "{wrog} wysłał zdjęcie 4000 × 3000 px.", q: "Ile milionów pikseli (Mpx) ma zdjęcie?", ok: ["12"], ph: "liczba",
       h: ["Pomnóż szerokość przez wysokość.", "4000 × 3000 = 12 000 000.", "Milion pikseli = 1 Mpx."], why: "4000 × 3000 = 12 Mpx." },
-    { typ: "para", fab: "{pomocnik} sortuje pliki z dysku {wrog}.", q: "Połącz format z cechą.",
+    { typ: "para", fab: "{pomocnik} sortuje pliki z dysku, którego używał {wrog}.", q: "Połącz format z cechą.",
       l: ["SVG", "JPEG", "GIF", "PNG"], r: ["Wektorowy format na strony WWW", "Stratny, bez przezroczystości", "Animacje, 256 kolorów", "Bezstratny z przezroczystością"],
       h: ["Tylko jeden format jest wektorowy.", "GIF obsługuje animacje.", "PNG ma przezroczystość bez strat."], why: "SVG – wektor na WWW; JPEG – stratny; GIF – animacje; PNG – bezstratny z przezroczystością." },
     { typ: "wpisz", fab: "Obraz 1200 × 800 px skalujemy proporcjonalnie do szerokości 300 px.", q: "Jaka będzie wysokość (px)?", ok: ["200"], ph: "liczba",

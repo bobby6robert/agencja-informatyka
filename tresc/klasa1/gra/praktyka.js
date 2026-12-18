@@ -4,6 +4,7 @@
      fmt ["jpeg","png","bmp","svg","pdf","txt","docx"], w, h (dokładne px), minW, minH, proporcje (jak w źródle), maxKB,
      zrodlo (plik z pliki-do-cwiczen: wynik ma być jego przeskalowaną / wykadrowaną wersją), obiekt {x,y,nazwa} + cel (srodek|rog|lewy-dol|…),
      takSamo (nr części – te same wymiary), niepusty, tloRysunek (obraz z tłem w kolorze i rysunkiem),
+     rel {zrodlo, w, h, tol} (wymiary jako ułamek źródła), ratio [min, max] (szerokość : wysokość), szarosci {min} (pixel art w odcieniach szarości),
      zmiana {zrodlo, min, max} (retusz: ułamek zmienionych pikseli), montaz {tlo} (fotomontaż na tle z pliku),
      maska (PNG z przezroczystością), svg {minPath, minNodes, minText, noText, minKolory, minElem, bezKsztaltow}, pdf {wmm, hmm: [..], strony}, slowa [min, max]. */
 (function () {
@@ -136,9 +137,9 @@
   }
   /* porównanie z miniaturą źródła po przeskalowaniu na jej wymiary: udział pikseli „takich samych” i średnia różnica */
   function zgodnosc(bmp, nazwa, prog) {
-    const src = zrodloMini(nazwa), g = szare(bmp, src.tw, src.th); let ten = 0, sum = 0;
-    for (let i = 0; i < g.length; i++) { const dd = Math.abs(src.g[i] - g[i]); sum += dd; if (dd < prog) ten++; }
-    return { ten: ten / g.length, blad: sum / g.length };
+    const src = zrodloMini(nazwa), g = szare(bmp, src.tw, src.th); let ten = 0, sum = 0, z25 = 0, z40 = 0, z60 = 0;
+    for (let i = 0; i < g.length; i++) { const dd = Math.abs(src.g[i] - g[i]); sum += dd; if (dd < prog) ten++; if (dd > 25) z25++; if (dd > 40) z40++; if (dd > 60) z60++; }
+    return { ten: ten / g.length, blad: sum / g.length, z25: z25 / g.length, z40: z40 / g.length, z60: z60 / g.length };
   }
 
   const POZ = { "srodek": [[.3, .7], [.3, .7]], "lewy-dol": [[0, .4], [.55, 1]], "prawy-dol": [[.6, 1], [.55, 1]], "lewy-gora": [[0, .4], [0, .45]], "prawy-gora": [[.6, 1], [0, .45]] };
@@ -146,9 +147,9 @@
 
   /* ---------- kontrola: lista punktów [{ok, t, sz, klucz}] ---------- */
   function kontrola(spec, info, refs) {
-    const L = [], dod = (ok, t, sz, klucz) => L.push({ ok: !!ok, t, sz: sz || "", klucz: !!klucz });
+    const L = [], dod = (ok, t, sz, klucz, tryw) => L.push({ ok: !!ok, t, sz: sz || "", klucz: !!klucz, tryw: !!tryw });   // tryw: warunek oczywisty (format, „coś narysowano”) – sam nie daje punktów
     if (info.blad) { dod(false, "Otwarcie pliku", info.blad); return L; }
-    if (spec.fmt) dod(spec.fmt.includes(info.fmt), `Format: ${spec.fmt.map((x) => NAZ_FMT[x]).join(" lub ")}`, spec.fmt.includes(info.fmt) ? "" : `Wgrany plik to ${NAZ_FMT[info.fmt] || info.fmt}.`);
+    if (spec.fmt) dod(spec.fmt.includes(info.fmt), `Format: ${spec.fmt.map((x) => NAZ_FMT[x]).join(" lub ")}`, spec.fmt.includes(info.fmt) ? "" : `Wgrany plik to ${NAZ_FMT[info.fmt] || info.fmt}.`, spec.fmt.length === 1, spec.fmt.length > 1);   // jeden wymagany format = klucz (zły format to 0%); format do wyboru – warunek oczywisty
     if (info.w) {
       const src = spec.zrodlo ? zrodloMini(spec.zrodlo) : null;
       if (spec.w) dod(info.w === spec.w, `Szerokość ${spec.w} px`, `Masz ${info.w} px.`);
@@ -163,6 +164,15 @@
         const p = info.w / info.h, p0 = src.w / src.h, ok = Math.abs(p / p0 - 1) < 0.01;
         dod(ok, "Proporcje zachowane (obraz nie jest rozciągnięty)", ok ? "" : `Oryginał: ${p0.toFixed(2)} : 1, Twój: ${p.toFixed(2)} : 1. Zapnij łańcuch przy wymiarach.`);
       }
+      if (spec.rel) {   // wymiary względem pliku z ćwiczeń: szerokość i wysokość jako ułamek źródła (np. h: 0.5 = połowa wysokości)
+        const s0 = zrodloMini(spec.rel.zrodlo), tol = spec.rel.tol || 0.1;
+        if (spec.rel.w != null) { const ok = Math.abs(info.w / s0.w - spec.rel.w) <= tol * spec.rel.w; dod(ok, spec.rel.etW || `Szerokość ${spec.rel.w === 1 ? "jak w oryginale" : "ok. " + Math.round(spec.rel.w * 100) + "% oryginału"} (${s0.w} px)`, ok ? "" : `Masz ${info.w} px, oryginał ma ${s0.w} px.`); }
+        if (spec.rel.h != null) { const ok = Math.abs(info.h / s0.h - spec.rel.h) <= tol * spec.rel.h; dod(ok, spec.rel.etH || `Wysokość ok. ${Math.round(spec.rel.h * 100)}% oryginału (${Math.round(s0.h * spec.rel.h)} px)`, ok ? "" : `Masz ${info.h} px, oryginał ma ${s0.h} px.`, true); }
+      }
+      if (spec.ratio) {   // proporcje obrazu szerokość : wysokość w przedziale [min, max]
+        const p = info.w / info.h, ok = p >= spec.ratio[0] && p <= spec.ratio[1];
+        dod(ok, spec.ratioEt || `Proporcje obrazu mieszczą się w przedziale ${spec.ratio[0]}–${spec.ratio[1]} (szerokość : wysokość)`, ok ? "" : `Masz ${p.toFixed(2)} : 1.`, true);
+      }
       if (spec.zrodlo && src && !spec.maska && !spec.zmiana && !spec.montaz) {
         const m = info.dopasowanie = dopasuj(info, spec.zrodlo), ok = !!m && m.blad < 16 && !(info.w === src.w && info.h === src.h);
         dod(ok, `To zdjęcie ${spec.zrodlo} po Twojej obróbce`, ok ? "" : (info.w === src.w && info.h === src.h ? "Rozmiar jest taki sam jak oryginału – nic nie zmieniłeś." : "Nie widzę tu zdjęcia z pliku do ćwiczeń. Pracuj na pobranym pliku."), true);
@@ -173,10 +183,10 @@
         }
       }
       if (spec.maska && src) {
-        dod(info.fmt === "png" && info.alfa, "PNG z przezroczystością (ukryte części są przezroczyste)", info.fmt !== "png" ? "Eksportuj jako PNG – JPEG nie przechowuje przezroczystości." : "Plik PNG nie ma kanału alfa. Dodaj kanał alfa (Warstwa › Przezroczystość › Dodaj kanał alfa) przed nałożeniem maski.");
+        dod(info.fmt === "png" && info.alfa, "PNG z przezroczystością (ukryte części są przezroczyste)", info.fmt !== "png" ? "Eksportuj jako PNG – JPEG nie przechowuje przezroczystości." : "Plik PNG nie ma kanału alfa. Dodaj kanał alfa (Warstwa › Przezroczystość › Dodaj kanał alfa) przed nałożeniem maski.", true);
         dod(Math.abs(info.w / info.h / (src.w / src.h) - 1) < 0.01, "Proporcje jak w oryginale", `Oryginał: ${src.w} × ${src.h} px.`);
         const m = info.maska = maskaStat(info.bmp, src);
-        dod(m.ukryte >= 0.1 && m.ukryte <= 0.9, "Maska ukrywa część obrazu, a część odkrywa", m.ukryte < 0.1 ? "Prawie nic nie jest ukryte – maska powinna zasłaniać większość obrazu." : "Prawie wszystko jest ukryte – odkryj jakiś fragment.");
+        dod(m.ukryte >= 0.1 && m.ukryte <= 0.9, "Maska ukrywa część obrazu, a część odkrywa", m.ukryte < 0.1 ? "Prawie nic nie jest ukryte – maska powinna zasłaniać większość obrazu." : "Prawie wszystko jest ukryte – odkryj jakiś fragment.", true);
         dod(m.blad < 16 && m.widoczne > 0, `To zdjęcie ${spec.zrodlo} (odkryty fragment pasuje do oryginału)`, "Odkryty fragment nie pasuje do pobranego pliku.", true);
       }
       if (spec.zmiana) {   // retusz: te same wymiary co źródło, obraz nadal ten sam, ale w niewielkiej części zmieniony
@@ -188,8 +198,8 @@
           const u = zm / g.length, mn = spec.zmiana.min, mx = spec.zmiana.max;
           info.zmiana = u;
           dod(sum / g.length < 14, `To zdjęcie ${zr} po Twojej obróbce`, "Nie widzę tu zdjęcia z pliku do ćwiczeń.", true);
-          dod(u >= mn, "Retusz wprowadził widoczne zmiany", "Zdjęcie jest prawie identyczne z oryginałem – nic nie poprawiłeś.");
-          dod(u <= mx, "Poza poprawianym miejscem zdjęcie jest nietknięte", "Zmieniłeś zbyt duży obszar zdjęcia.");
+          dod(u >= mn, "Retusz wprowadził widoczne zmiany", "Zdjęcie jest prawie identyczne z oryginałem – nic nie poprawiłeś (bez retuszu ta część to 0%).", true);
+          dod(u <= mx, "Poza poprawianym miejscem zdjęcie jest nietknięte", "Zmieniłeś zbyt duży obszar zdjęcia.", true);
         }
       }
       if (spec.montaz) {   // fotomontaż: tło z jednego pliku, na nim coś dodanego
@@ -197,11 +207,19 @@
         dod(asp, `Proporcje obrazu jak w tle (${tl})`, `Oczekiwane ok. ${(s2.w / s2.h).toFixed(2)} : 1, masz ${(info.w / info.h).toFixed(2)} : 1.`);
         const z = zgodnosc(info.bmp, tl, 14); info.montaz = z;
         dod(z.ten >= 0.35, `To zdjęcie ${tl} jest tłem Twojego fotomontażu`, "Nie rozpoznaję tła z pliku do ćwiczeń.", true);
-        dod(z.ten <= 0.97, "Na tle coś zostało dodane", "Obraz jest nie do odróżnienia od tła – dodaj drugie zdjęcie jako warstwę.");
+        dod(z.ten <= 0.95 || z.z25 >= 0.008, "Na tle coś zostało dodane", "Obraz jest nie do odróżnienia od tła – dodaj drugie zdjęcie jako warstwę (bez montażu ta część to 0%).", true);
+      }
+      if (spec.szarosci && info.bmp) {   // pixel art: tylko odcienie szarości, co najmniej N różnych
+        const x = plotno(info.bmp, 64, 64), d = x.getImageData(0, 0, 64, 64).data, lv = new Map(); let neutr = 0;
+        for (let i = 0; i < 4096; i++) { const r = d[i * 4], g = d[i * 4 + 1], bb = d[i * 4 + 2]; if (Math.abs(r - g) <= 14 && Math.abs(g - bb) <= 14) neutr++; lv.set(r >> 4, (lv.get(r >> 4) || 0) + 1); }
+        let ile = 0; lv.forEach((v) => { if (v >= 41) ile++; });
+        info.szarosci = { neutr: neutr / 4096, ile };
+        dod(neutr / 4096 >= 0.97, "Obraz jest czarno-biały (tylko odcienie szarości)", "Są kolory – użyj tylko szarości od białej do czarnej.", true);
+        dod(ile >= spec.szarosci.min, `Co najmniej ${spec.szarosci.min} różne odcienie szarości`, `Widzę ${ile}.`);
       }
       if (spec.niepusty || spec.tloRysunek) {
         const k = info.kolory = kolorStat(info.bmp);
-        if (spec.niepusty) dod(k.istotne >= 2, "Na obrazie jest rysunek (co najmniej dwa kolory)", "Obraz wygląda na pusty.");
+        if (spec.niepusty) dod(k.istotne >= 2, "Na obrazie jest rysunek (co najmniej dwa kolory)", "Obraz wygląda na pusty.", false, true);
         if (spec.tloRysunek) {
           const biale = k.r > 235 && k.g > 235 && k.b > 235;
           dod(!biale && k.tlo >= 0.25, "Tło wypełnione kolorem (nie białe)", biale ? "Tło jest białe – wypełnij je innym kolorem." : "Nie widzę jednolitego tła.");
@@ -233,7 +251,12 @@
     return L;
   }
   /* Ocena częściowa 0–1 (bramka: gdy zdjęcie nie pasuje do źródła, część = 0) */
-  function ocenaCzesci(lista) { if (!lista || !lista.length) return 0; if (lista.some((x) => x.klucz && !x.ok)) return 0; return lista.filter((x) => x.ok).length / lista.length; }
+  function ocenaCzesci(lista) {
+    if (!lista || !lista.length) return 0; if (lista.some((x) => x.klucz && !x.ok)) return 0;
+    const wlasc = lista.filter((x) => !x.tryw);   // punkty dają tylko warunki, które trzeba było zrobić; oczywiste (format, niepusty) tylko je potwierdzają
+    const baza = wlasc.length ? wlasc : lista, w = baza.filter((x) => x.ok).length / baza.length;
+    return lista.some((x) => x.tryw && !x.ok) ? w * 0.5 : w;
+  }
 
   /* Ilustracje (SVG): okno „Skaluj obraz” i ramka kadrowania */
   const SVG = {
