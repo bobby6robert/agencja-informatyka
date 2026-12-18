@@ -493,7 +493,7 @@
     const ok = etapGotowy(e), dost = dostepny(i), wyn = e.typ === "test" ? S.testy[e.id] : S.misje[e.id];
     const ikona = e.boss ? "💀" : e.cwiczenia ? "🛠️" : e.typ === "test" ? "🎙️" : czyProlog(e) ? "📞" : "📁";
     let info = "";
-    if (wyn && e.typ === "misja") info = e.bezPoziomu ? `${wyn.proc}%` : `${F.poziomy[wyn.poziom].n} · ${wyn.proc}% · proponowana ocena: <b>${wyn.ocena}</b>${moznaPoprawic(e) ? " · można poprawić" : ""}`;
+    if (wyn && e.typ === "misja") info = e.bezPoziomu ? `${wyn.proc}%${e.cwiczenia ? (wyn.doOceny ? " · czeka na ocenę nauczyciela" : ` · ocena: <b>${wyn.ocena || ocenaTestu(wyn.proc, 100)}</b>`) : ""}` : `${F.poziomy[wyn.poziom].n} · ${wyn.proc}% · proponowana ocena: <b>${wyn.ocena}</b>${moznaPoprawic(e) ? " · można poprawić" : ""}`;
     if (wyn && e.typ === "test") info = `${wyn.s}/${wyn.m} pkt (${wyn.proc}%) · proponowana ocena: <b>${ocenaTestu(wyn.s, wyn.m)}</b>${wyn.doOceny ? " · otwarte czekają na sprawdzenie" : ""}`;
     if (!wyn && e.gra && !zamknietyPrzezSzefa(i)) info = TS.run && TS.run.etap === e.id ? "<b>▶ uruchomiony – kliknij</b>" : `uruchomi ${esc(M().szef)} na lekcji`;
     if (!ok && zamknietyPrzezSzefa(i)) info = `odblokuje ${esc(M().szef)}`;
@@ -836,7 +836,9 @@
     }
     await scena(e.koniec[S.motyw]);
     const przed = stopien();
-    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? null : ocena(poziom, proc), podp, zad: wyniki, data: new Date().toISOString(), dom: T.dom ? 1 : 0 };
+    const otw = {}; zad.forEach((_, j) => { if (T.odp[j][3]) otw["z" + j] = T.odp[j][3]; });
+    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? (e.cwiczenia && !Object.keys(otw).length ? ocenaTestu(proc, 100) : null) : ocena(poziom, proc), podp, zad: wyniki, data: new Date().toISOString(), dom: T.dom ? 1 : 0 };
+    if (Object.keys(otw).length) { rec.otw = otw; rec.sAuto = suma; rec.doOceny = Object.keys(otw).length; }
     let rodzaj = "pierwszy", stara = null;
     if (pierwszy) {
       S.misje[e.id] = Object.assign({}, rec, { maxPoziom: poziom, xpMax: rec.pkt, proby: [rec] });
@@ -858,7 +860,7 @@
       if (r.tajna && z.length && z.every((x) => S.zagadki[x.id]) && !S.karty.includes(r.tajna)) { S.karty.push(r.tajna); nowe.push(r.tajna); }
     });
     zapisz();
-    await podsumowanie({ e, poziom, suma: Math.round(suma), max, proc, podp, pierwszy, rodzaj, stara, xp, nowe, przed });
+    await podsumowanie({ e, poziom, suma: Math.round(suma), max, proc, podp, pierwszy, rodzaj, stara, xp, nowe, przed, doOceny: rec.doOceny });
     mapa();
   }
 
@@ -998,6 +1000,9 @@
         if (z.typ === "praktyka") return praktykaHTML(z);
         if (z.typ === "labhaslo") return window.LABHASLO.html(z, stan);
         if (z.typ === "sym") return window.SYMSIECI.html(z, stan);
+        if (z.typ === "projekt") return `<div class="projekt"><p class="mala">Wybierz jedno zadanie z listy, wykonaj je i pokaż nauczycielowi. Ocenę wystawia nauczyciel.</p>
+          <select class="proj-wyb"><option value="">— wybierz zadanie —</option>${z.lista.map((t, i) => `<option value="${i}">${"★".repeat(t.g || 1)} ${esc(t.t)}</option>`).join("")}</select>
+          <textarea class="proj-txt" rows="4" maxlength="600" placeholder="Opisz krótko, co zrobiłeś(-aś), w jakim programie i gdzie zapisałeś(-aś) plik."></textarea></div>`;
         if (z.typ === "klik") return `<p class="mala">Kliknij właściwe miejsce na schemacie.</p><div class="schemat">${z.svg}</div>`;
         if (z.typ === "wybor" && z.ob) return `<div class="opcje-ob">${kolO.map((i, n) => `<button class="opcja opcja-ob" data-o="${i}" aria-label="obrazek ${n + 1}"><span class="ob">${z.ob[i]}</span></button>`).join("")}</div>`;
         if (z.typ === "wybor") return kolO.map((i) => `<button class="opcja" data-o="${i}">${esc(z.o[i])}</button>`).join("");
@@ -1076,7 +1081,7 @@
         if (await pytanie("Przerwać misję? Postęp w tej misji nie zostanie zapisany.", "Przerwij", "Graj dalej")) gotowe(null);
       };
 
-      let czeka = false, tylkoFormat = false, dodatek = "", frakcja = null;
+      let czeka = false, tylkoFormat = false, dodatek = "", frakcja = null, projekt = null;
       $("[data-spr]", w).onclick = async () => {
         if (sprawdzone || czeka) return;
         let dobrze;
@@ -1086,6 +1091,13 @@
         else if (z.typ === "kat" || z.typ === "luka") { if (z.a.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Uzupełnij wszystkie pola.", "uwaga"); dobrze = z.a.every((v, i) => +stan.para[i] === v); }
         else if (z.typ === "para") { if (z.l.some((_, i) => stan.para[i] === "" || stan.para[i] == null)) return wynik("Dopasuj wszystkie elementy.", "uwaga"); dobrze = z.l.every((_, i) => +stan.para[i] === i); }
         else if (z.typ === "sym") { const r = window.SYMSIECI.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.SYMSIECI.pokaz(w, stan, z); }
+        else if (z.typ === "projekt") {
+          const wb = $(".proj-wyb", w).value, tx = $(".proj-txt", w).value.trim();
+          if (wb === "") return wynik("Wybierz zadanie z listy.", "uwaga");
+          if (tx.length < 15) return wynik("Opisz krótko, co zrobiłeś(-aś) (min. 15 znaków).", "uwaga");
+          projekt = { q: z.q + " – wybrane: " + z.lista[+wb].t, odp: tx, m: pkt, kryt: z.kryt || "" }; frakcja = 0; dobrze = true;
+          $(".proj-wyb", w).disabled = true; $(".proj-txt", w).disabled = true;
+        }
         else if (z.typ === "labhaslo") { const r = window.LABHASLO.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.LABHASLO.pokaz(w, stan); $$(".lh-in,[data-lhok]", w).forEach((x) => (x.disabled = true)); }
         else if (z.typ === "praktyka") {
           if (!stan.pl || !stan.pl.some(Boolean)) return wynik("Najpierw wgraj plik z wynikiem swojej pracy.", "uwaga");
@@ -1114,7 +1126,7 @@
         else { const v = norm(wp.value); if (!v) return wynik("Wpisz odpowiedź.", "uwaga"); dobrze = z.zakres ? (/^\d+([.,]\d+)?$/.test(v) && +v.replace(",", ".") >= z.zakres[0] && +v.replace(",", ".") <= z.zakres[1]) : z.ok.some((x) => norm(x) === v); }
         sprawdzone = true;
         const zdobyte = (frakcja != null ? frakcja : dobrze ? 1 : 0) * pkt * kary[Math.min(uzyte, kary.length - 1)] * (kalk ? 0.75 : 1) * (tk ? 0.75 : 1);
-        if (nav) { nav.wynik([dobrze ? 1 : 0, uzyte, zdobyte]); if (pm) pm.remove(); }
+        if (nav) { nav.wynik(projekt ? [1, uzyte, 0, projekt] : [dobrze ? 1 : 0, uzyte, zdobyte]); if (pm) pm.remove(); }
         dzwiek(dobrze ? "ok" : "zle");
         // pokaż poprawne
         if (z.typ === "wybor" || z.typ === "blad" || z.typ === "klik") $$("[data-o]", w).forEach((b) => { const i = +b.dataset.o; if (i === z.a) b.classList.add("dobra"); else if (i === stan.wyb) b.classList.add("zla"); });
@@ -1124,6 +1136,7 @@
         if (wp) wp.disabled = true;
         bp.disabled = true;
         wynik(`${dobrze ? `✔ Dobrze! +${Math.round(zdobyte * 10) / 10} pkt${uzyte ? ` (podpowiedzi: ${uzyte})` : ""}${kalk ? " (kalkulator −25%)" : ""}${tk ? " (teczka −25%)" : ""}` : frakcja != null && frakcja > 0 ? `◐ Zaliczone częściowo: ${Math.round(frakcja * 100)}% → +${Math.round(zdobyte * 10) / 10} pkt` : "✘ Niestety, to nie to."}<br><small>${esc(tok(z.why))}</small>${dodatek}${tylkoFormat ? `<br><small>ℹ Sprawdzono, czy odpowiedź ma sens. Każdy komputer ma inne dane – nauczyciel widzi, gdy dwie osoby wpiszą to samo.</small>` : ""}`, dobrze ? "dobrze" : "zle");
+        if (projekt) wynik("📨 Zapisane. To zadanie oceni nauczyciel – punkty i ocena pojawią się po sprawdzeniu.", "ok");
         const b = $("[data-spr]", w); b.textContent = (nav ? !nav.ostatnie : nr + 1 < ile) ? "Dalej ▸" : "Zakończ ▸";
         b.onclick = () => gotowe({ pkt: zdobyte, podp: uzyte });
         b.focus();
@@ -1192,13 +1205,13 @@
   function podsumowanie(d) {
     return new Promise((ok) => {
       const po = stopien(), awans = po > d.przed;
-      const oc = d.test ? ocenaTestu(d.suma, d.max) : !d.e.bezPoziomu ? ocena(d.poziom, d.proc) : null;
+      const oc = d.test || d.e.cwiczenia ? ocenaTestu(d.suma, d.max) : !d.e.bezPoziomu ? ocena(d.poziom, d.proc) : null;
       const zost = !d.test && S.misje[d.e.id] ? S.misje[d.e.id].ocena : oc;
       const o = okno(`<h2>${d.test ? "Wynik" : d.e.id === "wyzwanie" ? "Wyzwanie zakończone" : "Misja zakończona"}: ${esc(tytul(d.e))}</h2>
         <div class="podsum">
           <div class="duza-liczba">${d.proc}%</div>
           <div>${d.test ? `${d.suma} / ${d.max} pkt` : `${d.suma} / ${d.max} pkt${d.e.bezPoziomu ? "" : ` · poziom ${esc(F.poziomy[d.poziom].n)}`}${d.podp ? ` · podpowiedzi: ${d.podp}` : ""}`}
-          ${oc == null ? "" : d.test || d.rodzaj === "pierwszy" ? `<br>Proponowana ocena: <b class="ocena">${oc}</b> <small>(ostatecznie decyduje nauczyciel)</small>`
+          ${d.doOceny ? `<br>⏳ <b>Czeka na ocenę nauczyciela</b> <small>(${d.doOceny} zadanie do sprawdzenia – punkty dojdą po ocenie)</small>` : oc == null ? "" : d.test || d.rodzaj === "pierwszy" ? `<br>Proponowana ocena: <b class="ocena">${oc}</b> <small>(ostatecznie decyduje nauczyciel)</small>`
             : d.rodzaj === "poprawa" ? `<br>Poprawa: ${oc} (wcześniej ${d.stara}). Zostaje wyższa: <b class="ocena">${zost}</b>`
             : `<br><small>Trening – ocena się nie zmienia (zostaje ${zost}). Poprawa jest możliwa tylko na wyższym poziomie.</small>`}
           <br><b>+${d.xp} XP</b></div>
@@ -1255,7 +1268,7 @@
         ${F.etapy.map((e, i) => { const m = e.typ === "test" ? S.testy[e.id] : S.misje[e.id];
           const nag = F.rozdzialy.length > 1 && (i === 0 || rozdzialEtapu(F.etapy[i - 1]) !== rozdzialEtapu(e)) ? `<tr><th colspan="4">${esc(R(rozdzialEtapu(e)).nazwa)}</th></tr>` : "";
           if (!m && rozdzialEtapu(e) > rozdzialAkt().nr) return "";
-          return nag + `<tr><td>${esc(tytul(e))}</td><td>${m && m.poziom && !e.bezPoziomu ? esc(F.poziomy[m.poziom].n) : e.typ === "test" ? (e.boss ? "Sprawdzian" : "Kartkówka") : "–"}</td><td>${m ? (e.typ === "test" ? `${m.s}/${m.m} (${m.proc}%)` : `${m.proc}%`) : "–"}</td><td>${m && m.ocena ? `<b>${m.ocena}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : m && e.typ === "test" ? `<b>${ocenaTestu(m.s, m.m)}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : "–"}</td></tr>`; }).join("")}
+          return nag + `<tr><td>${esc(tytul(e))}</td><td>${m && m.poziom && !e.bezPoziomu ? esc(F.poziomy[m.poziom].n) : e.typ === "test" ? (e.boss ? "Sprawdzian" : "Kartkówka") : "–"}</td><td>${m ? (e.typ === "test" ? `${m.s}/${m.m} (${m.proc}%)` : `${m.proc}%`) : "–"}</td><td>${m && (m.ocena || (e.cwiczenia && !m.doOceny)) ? `<b>${m.ocena || ocenaTestu(m.proc, 100)}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : m && e.typ === "test" ? `<b>${ocenaTestu(m.s, m.m)}</b>${m.proby && m.proby.length > 1 ? " <small>(po poprawie)</small>" : ""}` : "–"}</td></tr>`; }).join("")}
       </table></section>
       <section class="karta"><h2>🎓 Dyplomy</h2>${F.rozdzialy.filter((r) => r.nr <= rozdzialAkt().nr).map((r) => {
         const et = etapyRozdzialu(r.nr), ile = et.filter(etapGotowy).length;

@@ -152,7 +152,10 @@ function doSprawdzenia(wszystkie){   // [{g, s, e, t}] – testy z zadaniami otw
   const out=[];
   D.gracze.forEach(g=>{const s=stanUcznia(g);Object.entries(s.testy||{}).forEach(([id,t])=>{
     if(!t.otw)return;const e=F.etapy.find(x=>x.id===id);if(!e)return;
-    if(wszystkie||Object.values(t.otw).some(o=>o.p==null))out.push({g,s,e,t})})});
+    if(wszystkie||Object.values(t.otw).some(o=>o.p==null))out.push({g,s,e,t})});
+    Object.entries(s.misje||{}).forEach(([id,m])=>{   // zadania końcowe z grafiki (oceniane przez nauczyciela)
+      if(!m.otw)return;const e=F.etapy.find(x=>x.id===id);if(!e)return;
+      if(wszystkie||Object.values(m.otw).some(o=>o.p==null))out.push({g,s,e,t:Object.assign({},m,{s:m.pkt,m:m.max}),misja:true})})});
   return out.sort((a,b)=>String(a.g.k).localeCompare(String(b.g.k))||(a.g.nr||999)-(b.g.nr||999)||String(a.g.nz||a.g.n).localeCompare(String(b.g.nz||b.g.n),"pl"));
 }
 let pokazOcenione=false;
@@ -172,7 +175,7 @@ function sprawdz(t){
     const zad=lista.map((x,i)=>{const pkt={};Object.keys(x.t.otw).forEach(q=>{const r=t.querySelector(`input[name="o${i}-${CSS.escape(q)}"]:checked`);if(r)pkt[q]=+r.value});return {x,i,pkt}}).filter(z=>Object.keys(z.pkt).length);
     if(!zad.length){$("#zoSt").textContent="Zaznacz punkty przynajmniej u jednej osoby.";return}
     zw.disabled=true;let ok=0,bl=0;
-    for(const z of zad){$("#zoSt").textContent=`Zapisuję… ${ok+bl+1}/${zad.length}`;(await akcja("ocenOtwarte",{n:z.x.g.n,k:z.x.g.k,etap:z.x.e.id,pkt:z.pkt},$("#st"+z.i)))?ok++:bl++}
+    for(const z of zad){$("#zoSt").textContent=`Zapisuję… ${ok+bl+1}/${zad.length}`;(await akcja("ocenOtwarte",{n:z.x.g.n,k:z.x.g.k,etap:z.x.e.id,pkt:z.pkt,misja:z.x.misja?1:0},$("#st"+z.i)))?ok++:bl++}
     $("#zoSt").textContent=`✔ Zapisano: ${ok}${bl?`, błędy: ${bl}`:""}.`;await wczytaj()};
 }
 
@@ -187,7 +190,7 @@ function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" 
 function nzHtml(g){if(!g.nz)return "";const t=String(g.nz).trim().split(/\s+/),pok=kolej==="nazwisko"&&t.length>1?t[t.length-1]+" "+t.slice(0,-1).join(" "):g.nz;return `<br><span class="mute" title="Pełne imię i nazwisko – widzisz tylko Ty">${esc(pok)}</span>`}
 function ocenaAkt(e,s){   // liczy się zawsze lepsza ocena (po poprawie)
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?String(ocenaTestu(r.s,r.m)):null}
-  const r=(s.misje||{})[e.id];return r&&!e.bezPoziomu?String(r.ocena):null}
+  const r=(s.misje||{})[e.id];return r&&(!e.bezPoziomu||e.cwiczenia)&&!r.doOceny?String(r.ocena||ocenaTestu(r.proc,100)):null}
 function komorka(e,s,g){
   const h=komorka0(e,s);if(!g)return h;const cur=ocenaAkt(e,s);if(cur==null)return h;
   const w=WP[g.k+"|"+g.n+"|"+e.id],id=`data-wp="${D.gracze.indexOf(g)}|${esc(e.id)}"`;
@@ -197,7 +200,7 @@ function komorka(e,s,g){
 function komorka0(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
   const r=(s.misje||{})[e.id];if(!r)return "–";
-  if(e.bezPoziomu)return `${r.proc}%`;
+  if(e.bezPoziomu)return e.cwiczenia?(r.doOceny?`<span class="mute">⏳ do oceny (${r.doOceny})</span>`:`<span class="oc">${r.ocena||ocenaTestu(r.proc,100)}</span> <span class="mute">${r.proc}%</span>`):`${r.proc}%`;
   const pop=r.proby&&r.proby.length>1?` · popr. ×${r.proby.length-1}`:"";
   return `<span class="oc" ${pop?'title="Pierwsza ocena (po poprawie)"':""}>${ocenaMisji(r)}</span> <span class="mute">${esc(F.poziomy[r.poziom].n)} · ${r.proc}%${r.podp?` · 💡${r.podp}`:""}${pop}</span>${poza(e,s)}`;
 }
@@ -252,8 +255,8 @@ function uczniowie(t,odd){
   $$("[data-grupa]",t).forEach(sel=>{sel.onclick=e=>e.stopPropagation();sel.onchange=async()=>{const g=D.gracze[+sel.dataset.grupa];
     if(await akcja("ustawGrupe",{n:g.n,k:g.k,g:sel.value},null)){g.g=sel.value;sel.style.cssText=sel.value?"":"border-color:var(--zle);color:var(--zle)"}else{alert("Nie udało się zapisać grupy (zaktualizuj skrypt w arkuszu albo spróbuj ponownie).");sel.value=g.g||""}}});
   $("#csv").onclick=()=>{
-    const wiersze=[["Uczeń","Imię i nazwisko","Oddział","XP",...F.etapy.flatMap(e=>e.typ==="test"?[e.tytul.det+" pkt",e.tytul.det+" max",e.tytul.det+" ocena"]:e.bezPoziomu?[e.tytul.det+" %"]:[e.tytul.det+" poziom",e.tytul.det+" %",e.tytul.det+" ocena",e.tytul.det+" podpowiedzi"])]];
-    lista.forEach(g=>{const s=stanUcznia(g);wiersze.push([g.n,g.nz||"",g.k,g.xp,...F.etapy.flatMap(e=>{if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?[r.s,r.m,ocenaT(r)]:["","",""]}const r=(s.misje||{})[e.id];if(e.bezPoziomu)return [r?r.proc:""];return r?[F.poziomy[r.poziom].n,r.proc,ocenaMisji(r),r.podp]:["","","",""]})])});
+    const wiersze=[["Uczeń","Imię i nazwisko","Oddział","XP",...F.etapy.flatMap(e=>e.typ==="test"?[e.tytul.det+" pkt",e.tytul.det+" max",e.tytul.det+" ocena"]:e.bezPoziomu?(e.cwiczenia?[e.tytul.det+" %",e.tytul.det+" ocena"]:[e.tytul.det+" %"]):[e.tytul.det+" poziom",e.tytul.det+" %",e.tytul.det+" ocena",e.tytul.det+" podpowiedzi"])]];
+    lista.forEach(g=>{const s=stanUcznia(g);wiersze.push([g.n,g.nz||"",g.k,g.xp,...F.etapy.flatMap(e=>{if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?[r.s,r.m,ocenaT(r)]:["","",""]}const r=(s.misje||{})[e.id];if(e.bezPoziomu)return e.cwiczenia?[r?r.proc:"",r?(r.ocena||ocenaTestu(r.proc,100)):""]:[r?r.proc:""];return r?[F.poziomy[r.poziom].n,r.proc,ocenaMisji(r),r.podp]:["","","",""]})])});
     const csv="﻿"+wiersze.map(w=>w.map(x=>`"${String(x==null?"":x).replace(/"/g,'""')}"`).join(";")).join("\r\n");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`agencja-wyniki${filtr?"-"+filtr:""}${filtrG&&filtrG!=="-"?"-gr"+filtrG:""}.csv`;a.click();
   };

@@ -61,7 +61,7 @@
       lekcje: [["k17", "3.1 Budowa obrazu rastrowego i jego formaty"], ["k18", "3.2 Grafika rastrowa w programie GIMP"]],
       karta: "c7",
       wstep: W([
-        ["n", "Poprzednio: w sieci pojawiło się fałszywe zdjęcie {szef} z podpisem B0."],
+        ["n", "Poprzednio: w sieci pojawiło się fałszywe zdjęcie z podpisem B0. Rzekomo widać na nim: {szef}."],
         ["p", "Mam oryginalny plik fałszywki. Ma rozszerzenie .jpg i ogromne wymiary."],
         ["s", "Żeby udowodnić fałszerstwo, musisz rozumieć, z czego zbudowany jest obraz rastrowy i jak działa edytor grafiki."],
         ["s", "Przejrzyj materiały i wybierz poziom."]

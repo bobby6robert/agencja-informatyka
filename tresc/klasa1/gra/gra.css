@@ -425,3 +425,7 @@ line.an-klik:hover{stroke:var(--akc2);stroke-width:8}
 .cel-skala{position:relative;height:18px;margin-bottom:6px}
 .cel-znak{position:absolute;top:0;transform:translateX(-50%);font-size:.72rem;font-weight:600;opacity:.6}
 .cel-znak.ok{opacity:1;color:var(--akc,#ffd54f)}
+
+/* zadanie końcowe do oceny przez nauczyciela (typ projekt) */
+.projekt select, .projekt textarea { width: 100%; box-sizing: border-box; margin-top: .6em; padding: .6em .8em; border-radius: 10px; border: 1px solid var(--linia, #345); background: var(--tlo2, rgba(255,255,255,.06)); color: inherit; font: inherit; }
+.projekt textarea { resize: vertical; }
