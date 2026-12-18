@@ -90,6 +90,7 @@ body:has(#obec) .pasekG{padding-right:290px}
 <script src="../tresc/klasa1/gra/teczki-grafika.js"></script>
 <script src="../tresc/klasa1/gra/teczki-grafika-misja.js"></script>
 <script src="../tresc/klasa1/gra/teczki-r1-misja.js"></script>
+<script src="../tresc/klasa1/gra/obrazki-grafika.js"></script>
 <script src="../tresc/klasa1/gra/zadania.js"></script>
 <script>
 (function(){
@@ -676,7 +677,7 @@ function teoriaKarty(e,T){
   const pokaz=()=>{const sl=S[i],k=T[sl.ki],c=$("#czyt");const wKarcie=S.filter(x=>x.ki===sl.ki),nr=wKarcie.indexOf(sl)+1;
     $("#tytT").textContent=`Karta ${sl.ki+1}/${T.length} · slajd ${nr}/${wKarcie.length}`;
     c.style.fontSize=Math.round(21*zoom)+"px";
-    let h=`<div class="czytW"><h2>${sl.ki+1}. ${esc(k.t)}</h2>`+sl.g.map(x=>`<p>${x}</p>`).join("");
+    let h=`<div class="czytW"><h2>${sl.ki+1}. ${esc(k.t)}</h2>`+(k.ob&&window.OBR_GRAF&&window.OBR_GRAF[k.ob]&&nr===1?`<div class="tk-ob">${window.OBR_GRAF[k.ob]}</div>`:"")+sl.g.map(x=>`<p>${x}</p>`).join("");
     if(sl.ost){/* animacja, pytanie i „Zapamiętaj” – na ostatnim slajdzie karty (do przewinięcia) */
       if(k.anim&&window.ANIMACJE)h+=`<p><button class="glowny" id="animK">🎬 Pokaż animację: ${esc(window.ANIMACJE.nazwy[k.anim])}</button></p>`;
       if(k.pyt)h+=`<div class="czytP"><b>❓ Pytanie do klasy:</b> ${k.pyt}<button class="drugi" id="odpK">Pokaż odpowiedź</button><div id="odpT" hidden>✅ ${k.odp}</div></div>`;
