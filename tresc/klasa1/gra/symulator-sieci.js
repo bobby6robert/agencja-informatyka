@@ -155,7 +155,7 @@
     return `<div class="sym"></div>`;
   }
 
-  function zdarzenia(w, z, stan, czyKoniec) {
+  function zdarzenia(w, z, stan, czyKoniec, naZmiane) {
     const box = w.querySelector(".sym"); if (!box) return;
     const S = stan.sym, ic = (n) => (window.OBS ? window.OBS(n) : "");
     const opcje = (k) => `<option value="">— wybierz —</option>` + WSZYSTKIE.slice().sort((a, b) => (a < b ? -1 : 1)).map((u) => `<option value="${u}" ${S[k] === u ? "selected" : ""}>${esc(k === "p" ? U[u].p : U[u].n)}</option>`).join("");
@@ -169,15 +169,16 @@
         <label class="para"><span>Naprawa</span><select data-sf>${opcje("f")}</select></label></div>`;
     const out = box.querySelector(".sym-out");
     const rys = () => { out.textContent = S.out.length ? S.out.join("\n\n") : "Tu pojawią się wyniki poleceń i oględzin."; out.scrollTop = out.scrollHeight; };
-    const dodaj = (cmd, wynik) => { S.out.push(cmd ? `C:\\> ${cmd}\n${wynik}` : wynik); S.n++; rys(); };
+    const zm = () => { if (naZmiane) naZmiane(); };
+    const dodaj = (cmd, wynik) => { S.out.push(cmd ? `C:\\> ${cmd}\n${wynik}` : wynik); if (S.out.length > 12) S.out.shift(); S.n++; rys(); zm(); };
     const wyk = (t) => { if (czyKoniec() || !t.trim()) return; dodaj(t.trim(), polecenie(z, t)); };
     box.querySelectorAll("[data-og]").forEach((b) => (b.onclick = () => { if (!czyKoniec()) dodaj("", ogledziny(z, b.dataset.og)); }));
     box.querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => wyk(b.dataset.ch)));
     const inp = box.querySelector(".sym-in");
     box.querySelector("[data-wyk]").onclick = () => { wyk(inp.value); inp.value = ""; inp.focus(); };
     inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); wyk(inp.value); inp.value = ""; } };
-    box.querySelector("[data-sp]").onchange = (e) => { if (!czyKoniec()) S.p = e.target.value; };
-    box.querySelector("[data-sf]").onchange = (e) => { if (!czyKoniec()) S.f = e.target.value; };
+    box.querySelector("[data-sp]").onchange = (e) => { if (!czyKoniec()) S.p = e.target.value; zm(); };
+    box.querySelector("[data-sf]").onchange = (e) => { if (!czyKoniec()) S.f = e.target.value; zm(); };
     rys();
   }
 

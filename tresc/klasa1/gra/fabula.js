@@ -1145,7 +1145,7 @@ Addresses:  13.227.146.66
     },
 
     {
-      id: "boss", typ: "test", gra: { testy: ["1r1-a", "1r1-b"], czas: 40 }, karta: "c5", boss: true, lekcja: "Sprawdzian z rozdziału 1",
+      id: "boss", typ: "test", gra: { testy: ["1r1-a", "1r1-b"], czas: 45 }, karta: "c5", boss: true, lekcja: "Sprawdzian z rozdziału 1",
       tytul: { det: "Konfrontacja z Cieniem", szp: "Starcie z Fantomem", fan: "Pojedynek z Nullem" },
       wstep: {
         det: [

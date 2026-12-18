@@ -38,6 +38,8 @@
 
   function poleHTML(p, u, n, odp) {
     const o = odp[n];
+    if (p.typ === "wybor" && p.ob) return `<div class="opcje-ob">${u.o.map((j, k) => `<label class="ts-o ts-ob"><input type="radio" name="q${n}" value="${j}" ${o == j ? "checked" : ""} aria-label="obrazek ${k + 1}"><span class="ob">${(window.OBS ? window.OBS(p.ob[j]) : "")}</span></label>`).join("")}</div>`;
+    if (p.typ === "sym") return `<div class="sym"></div>`;
     if (p.typ === "wybor") return u.o.map((j) => `<label class="ts-o"><input type="radio" name="q${n}" value="${j}" ${o == j ? "checked" : ""}> ${esc(p.o[j])}</label>`).join("");
     if (p.typ === "wiele") return `<p class="mala">Zaznacz wszystkie poprawne.</p>` + u.o.map((j) => `<label class="ts-o"><input type="checkbox" name="q${n}" value="${j}" ${(o || []).includes(j) ? "checked" : ""}> ${esc(p.o[j])}</label>`).join("");
     if (p.typ === "wymien") return `<div class="ts-wym">${Array.from({ length: p.n }, (_, j) => `<input data-w="${j}" value="${esc((o || [])[j] || "")}" placeholder="${j + 1}." autocomplete="off">`).join("")}</div>`;
@@ -62,6 +64,7 @@
         const zazn = Array.isArray(o) ? o : [], dobre = zazn.filter((x) => p.a.includes(x)).length, zle = zazn.length - dobre;
         zd = czesc(dobre - zle, p.a.length);
       }
+      else if (p.typ === "sym") zd = o && o.p === p.usterka && o.f === p.usterka ? pk : 0;
       else if (p.typ === "wpisz") zd = (p.ok || []).some((x) => norm(x) === norm(o)) ? pk : 0;
       else if (p.typ === "kolej") zd = Array.isArray(o) ? czesc(o.filter((v, j) => v === j).length, o.length) : 0;   // za każdy element na swoim miejscu
       else if (p.typ === "para") zd = o ? czesc(p.l.filter((_, j) => +o[j] === j).length, p.l.length) : 0;   // za każdą dobrą parę
@@ -109,6 +112,7 @@
         s.querySelectorAll("[data-w]").forEach((x) => (x.oninput = () => { odp[n] = [...s.querySelectorAll("[data-w]")].map((c) => c.value); zapiszSzkic(); }));
         s.querySelectorAll("[data-t]").forEach((x) => (x.oninput = () => { odp[n] = x.value; zapiszSzkic(); }));
         s.querySelectorAll("[data-p]").forEach((x) => (x.onchange = () => { odp[n] = [...s.querySelectorAll("[data-p]")].map((c) => c.value === "" ? null : +c.value); zapiszSzkic(); }));
+        if (p.typ === "sym" && window.SYMSIECI) { const st = { sym: odp[n] || undefined }; window.SYMSIECI.html(p, st); odp[n] = st.sym; window.SYMSIECI.zdarzenia(s, p, st, () => false, zapiszSzkic); }
         const ks = s.querySelector("[data-konsola]"); if (ks) ks.onclick = () => window.KONSOLA.otworz({ podpowiedz: p.q });
         const kc = s.querySelector("[data-cmd]"); if (kc) kc.onclick = () => { if (window.AGENCJA_CMD) window.AGENCJA_CMD(2); kc.textContent = "🖥 Masz 2 min: Win + R → cmd → Enter"; };
         const ol = s.querySelector("[data-k]");
