@@ -1,7 +1,7 @@
 {
-  "wersja": 50,
-  "data": "2026-12-18 10:21",
-  "opis": "Testy: dodatek na 6 liczy sie jako 0 i nie idzie do sprawdzenia bez kompletu punktow",
+  "wersja": 51,
+  "data": "2026-12-18 10:28",
+  "opis": "Panel: uczniowie z dziennika bez konta z wykrzyknikiem",
   "wersjaAplikacji": 3,
   "plikAplikacji": "aplikacja/Agencja Cyfrowych Detektywów.exe",
   "hashAplikacji": "ddbf76302302f59d2dc951849d67081a9627f34e4b58b4d41f88c37da539625c",
