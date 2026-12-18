@@ -50,11 +50,12 @@
   }
 
   async function ocen(def, ul, odp) {
-    let sAuto = 0, m = 0; const otw = {}, bledne = [];
+    let sAuto = 0, m = 0, stratne = false; const otw = {}, bledne = [];   // stratne: za zwykłe zadania nie ma kompletu punktów → zadania dodatkowe (na 6) liczą się jako 0 i nie trafiają do sprawdzenia
     for (let n = 0; n < ul.length; n++) {
       const p = pytanie(def.pyt[ul[n].i], ul[n]), o = odp[n], pk = p.pkt || 1, id = p.id || "q" + ul[n].i;
       m += pk;
       let zd = 0;
+      if (p.bonus && stratne) continue;   // dodatkowe na ocenę celującą: bez kompletu punktów za resztę nie sprawdzamy
       const czesc = (ile, z) => Math.max(0, Math.round(pk * ile / (z || 1) * 2) / 2);   // punkty częściowe, co 0,5 pkt
       if (p.typ === "wybor") zd = o != null && +o === p.a ? pk : 0;
       else if (p.typ === "wiele") {   // każda dobrze zaznaczona +, każda źle zaznaczona −
@@ -79,10 +80,10 @@
         }
         zd = r ? pk : 0;
       } else if (p.typ === "otwarte") {
-        if (!String(o || "").trim()) { zd = 0; bledne.push(n + 1); continue; }
+        if (!String(o || "").trim()) { zd = 0; bledne.push(n + 1); if (!p.bonus) stratne = true; continue; }
         otw[id] = { q: p.q, odp: String(o).slice(0, 1500), m: pk, kryt: p.kryt || "" }; continue;
       }
-      sAuto += zd; if (zd < pk) bledne.push(n + 1);
+      sAuto += zd; if (zd < pk) { bledne.push(n + 1); if (!p.bonus) stratne = true; }
     }
     return { sAuto, s: sAuto, m, otw, doOceny: Object.keys(otw).length, bledne };
   }
