@@ -95,7 +95,7 @@
       s: "To zadania dodatkowe z podręcznika. Im więcej zrobisz, tym lepiej opanujesz grafikę rastrową.",
       k: "Komplet. Grafika rastrowa nie ma przed Tobą tajemnic."
     }), {
-      id: "r2-m3d", lekcja: "Zadania z tematu 3 · grafika rastrowa", tytul: { det: "Pracownia dowodów III" }, rodzic: "r2-m3c",
+      id: "r2-m3d", lekcja: "Zadania z tematu 3 · grafika rastrowa", tytul: { det: "Zadania z tematu 3" }, rodzic: "r2-m3c",
       zadania: {
         wszystkie: [
           { typ: "praktyka", plik: "ogrody.jpg", prog: "GIMP", fab: "Zdjęcie do galerii jest za duże.",
@@ -260,7 +260,7 @@
     , Object.assign(PRACOWNIA({
       n: "Ostatnie dowody trzeba przygotować samodzielnie. Przed Tobą lista zleceń z agencji.", s: "Wybierz zadania, które potrafisz wykonać, i wykonaj je w Inkscape. Nauczyciel oceni Twoją pracę.", k: "Prace trafiły do akt. Wektorowa pracownia zamknięta."
     }), {
-      id: "r2-m6d", lekcja: "Zadania z tematu 4 · grafika wektorowa", tytul: { det: "Pracownia dowodów V" }, rodzic: "r2-m6c", lekcje: [["k27", "grafika wektorowa"]],
+      id: "r2-m6d", lekcja: "Zadania z tematu 4 · grafika wektorowa", tytul: { det: "Zadania z tematu 4" }, rodzic: "r2-m6c", lekcje: [["k27", "grafika wektorowa"]],
       zadania: { wszystkie: [
           { typ: "projekt", pkt: 10, fab: "Pierwsze zlecenie. Wybierz jedno zadanie i wykonaj je w programie.",
             q: "Zadanie końcowe 1 z tematu: grafika wektorowa.",
@@ -279,7 +279,7 @@
     , Object.assign(PRACOWNIA({
       n: "Ostatnie zlecenia: zamień dane w czytelną grafikę.", s: "Wybierz zadania z listy i przygotuj infografikę (Inkscape, GIMP albo inny program). Nauczyciel oceni Twoją pracę.", k: "Infografiki trafiły do akt. Dobra robota."
     }), {
-      id: "r2-m8d", lekcja: "Zadania z tematu 5 · grafiki informacyjne", tytul: { det: "Pracownia dowodów VII" }, rodzic: "r2-m8c", lekcje: [["k32", "grafiki informacyjne"]],
+      id: "r2-m8d", lekcja: "Zadania z tematu 5 · grafiki informacyjne", tytul: { det: "Zadania z tematu 5" }, rodzic: "r2-m8c", lekcje: [["k32", "grafiki informacyjne"]],
       zadania: { wszystkie: [
           { typ: "projekt", pkt: 10, fab: "Pierwsze zlecenie. Wybierz jedno zadanie.",
             q: "Zadanie końcowe 1 z tematu: grafiki informacyjne.",
@@ -304,14 +304,21 @@
 
   /* Jedna lekcja = jeden etap: misja-rodzic i jej ćwiczenia praktyczne łączą się w etap z id rodzica.
      teoria = kilka zadań z puli misji ([poziom, nr]) na początku, potem ćwiczenia z podręcznika (stała kolejność, bez poziomów). */
-  const SCAL = { "r2-m1": [["rekrut", 0], ["rekrut", 2], ["agent", 4]] };
+  const SCAL = { "r2-m1": [["rekrut", 0], ["rekrut", 2], ["agent", 4]], "r2-m2": [["rekrut", 0], ["rekrut", 5], ["agent", 0]], "r2-m3": [["rekrut", 0], ["rekrut", 3], ["agent", 0]],
+    "r2-m4": [["rekrut", 0], ["rekrut", 2], ["agent", 8]], "r2-m5": [["rekrut", 0], ["rekrut", 2], ["agent", 0]], "r2-m6": [["rekrut", 0], ["rekrut", 2], ["rekrut", 3]],
+    "r2-m7": [["rekrut", 0], ["rekrut", 1], ["agent", 2]], "r2-m8": [["rekrut", 0], ["rekrut", 2], ["agent", 0]] };
+  const bezPoziomu = (w) => Object.fromEntries(Object.entries(w || {}).map(([kl, l]) => [kl, l.map(([kto, t]) => [kto, String(t).replace(/ i wybierz poziom\./, " i zabierz się do pracy.").replace(/\s*Wybierz poziom\.?/, "").trim()]).filter(([, t]) => t)]));
   const scalone = [];
+  const m2c = F.etapy.find((x) => x.id === "r2-m2c");   // ćwiczenia lekcji 2 są zdefiniowane w rozdzial2.js
+  if (m2c) { F.etapy.splice(F.etapy.indexOf(m2c), 1); m2c.rodzic = m2c.rodzic || "r2-m2"; etapy.push(m2c); }
   etapy.forEach((e) => {
     const sc = SCAL[e.rodzic], rod = sc && F.etapy.find((x) => x.id === e.rodzic);
-    if (!rod) return;
+    if (!rod || rod.cwiczenia) return;
     const teoria = sc.map(([p, n]) => rod.zadania[p][n]);
-    const m = Object.assign({}, rod, { bezPoziomu: true, cwiczenia: true, losuj: 0, zadania: { wszystkie: teoria.concat(e.zadania.wszystkie) } });
+    const lek = (rod.lekcje || []).concat(e.id === "r2-m3c" ? [["k21", "3.5 Fotomontaż i 3.6 Retusz fotografii"]] : e.lekcje || []).filter((l, i, t) => t.findIndex((y) => y[0] === l[0]) === i);
+    const m = Object.assign({}, rod, { bezPoziomu: true, cwiczenia: true, losuj: 0, lekcje: lek, wstep: bezPoziomu(rod.wstep), zadania: { wszystkie: teoria.concat(e.zadania.wszystkie) } });
     F.etapy[F.etapy.indexOf(rod)] = m; scalone.push(e.id);
+    etapy.forEach((x) => { if (x.rodzic === e.id) x.rodzic = rod.id; });
   });
   for (let i = etapy.length - 1; i >= 0; i--) if (scalone.includes(etapy[i].id)) etapy.splice(i, 1);
 
