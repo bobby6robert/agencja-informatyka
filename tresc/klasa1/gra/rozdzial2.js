@@ -1782,7 +1782,7 @@
             q: "Co pokazał diagram Florence Nightingale z czasów wojny krymskiej?",
             o: ["Że więcej żołnierzy umierało z powodu złych warunków sanitarnych niż od ran", "Mapę frontu", "Skład nowego leku", "Liczbę koni w armii"], a: 0,
             h: ["Nightingale była pielęgniarką.", "Analizowała przyczyny zgonów.", "Warunki sanitarne."],
-            why: "Diagram biegunowy pokazał, że więcej żołnierzy umierało z powodu niedożywienia i złych warunków niż od ran." },
+            why: "Diagram biegunowy pokazał, że więcej żołnierzy umierało z powodu chorób wywołanych złymi warunkami sanitarnymi niż od ran." },
           { typ: "para", fab: "Nobliści z podręcznika ułożeni na pięć sposobów pokazują różne rzeczy.",
             q: "Połącz porządek z tym, co dzięki niemu widać.",
             l: ["Mapa miejsc urodzenia", "Oś czasu", "Kategorie nagród", "Alfabet"],

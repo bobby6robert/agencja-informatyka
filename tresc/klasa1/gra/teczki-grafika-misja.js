@@ -154,8 +154,8 @@
   dop("graf-i1", 0, {
     u: ["Rodzaj danych decyduje o formie: <b>liniowy</b> – zmiany w czasie, <b>słupkowy</b> – porównania, <b>kołowy</b> – udział w całości, <b>mapa</b> – położenie.",
       "Uczciwy wykres: <b>opisane osie</b>, <b>źródło</b>, nieskrzywiona skala. <b>Ucięta oś</b> i efekty 3D to manipulacje – podnoszą współczynnik kłamstwa.",
-      "Diagram biegunowy <b>Florence Nightingale</b> pokazał, że więcej żołnierzy umierało z niedożywienia i chorób niż od ran."],
-    n: ["Rodzaj danych decyduje o wyborze wykresu. Zmiany w czasie pokazuje wykres liniowy, porównania – słupkowy, udział w całości – kołowy, a położenie – mapa. Uczciwy wykres ma opisane osie, podane źródło i nieuciętą skalę. Ucięta oś sprawia, że mała różnica wygląda na ogromną. Słynny diagram biegunowy Florence Nightingale pokazał, że więcej żołnierzy umierało z niedożywienia i chorób niż z powodu ran."],
+      "Diagram biegunowy <b>Florence Nightingale</b> pokazał, że więcej żołnierzy umierało z chorób wywołanych złymi warunkami sanitarnymi niż od ran."],
+    n: ["Rodzaj danych decyduje o wyborze wykresu. Zmiany w czasie pokazuje wykres liniowy, porównania – słupkowy, udział w całości – kołowy, a położenie – mapa. Uczciwy wykres ma opisane osie, podane źródło i nieuciętą skalę. Ucięta oś sprawia, że mała różnica wygląda na ogromną. Słynny diagram biegunowy Florence Nightingale pokazał, że więcej żołnierzy umierało z chorób wywołanych złymi warunkami sanitarnymi niż z powodu ran."],
     sl: "wykres liniowy|słupkow|kołow|ucięt|oś|3d|źródło|nightingale|biegunow"
   });
   dop("graf-i1", 1, {
