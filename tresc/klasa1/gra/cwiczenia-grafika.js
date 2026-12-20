@@ -529,7 +529,7 @@
   etapy.forEach((e) => {
     const sc = SCAL[e.rodzic], rod = sc && F.etapy.find((x) => x.id === e.rodzic);
     if (!rod || rod.cwiczenia) return;
-    const teoria = sc.map(([p, n]) => rod.zadania[p][n]);
+    const teoria = [];   // teoria przeniesiona do sprawdzianu końcowego (1r2-a / 1r2-b); lekcja = same ćwiczenia
     const lek = (rod.lekcje || []).concat(e.id === "r2-m3c" ? [["k21", "3.5 Fotomontaż i 3.6 Retusz fotografii"]] : e.lekcje || []).filter((l, i, t) => t.findIndex((y) => y[0] === l[0]) === i);
     const m = Object.assign({}, rod, { bezPoziomu: true, cwiczenia: true, losuj: 0, lekcje: lek, wstep: bezPoziomu(rod.wstep), zadania: { wszystkie: teoria.concat(e.zadania.wszystkie) } });
     F.etapy[F.etapy.indexOf(rod)] = m; scalone.push(e.id);

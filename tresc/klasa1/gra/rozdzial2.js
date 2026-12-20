@@ -2131,7 +2131,7 @@
     },
 
     {
-      id: "r2-boss", r: 2, typ: "test", test: ["k12a", "k12b"], karta: [], boss: true, lekcja: "Sprawdzian z rozdziału 2",
+      id: "r2-boss", r: 2, typ: "test", gra: { testy: ["1r2-a", "1r2-b"], czas: 45 }, karta: [], boss: true, lekcja: "Sprawdzian z rozdziału 2",
       tytul: { det: "Konfrontacja w archiwum" },
       wstep: W([
         ["n", "Finał rozdziału 2. Potrzebujesz hasła od nauczyciela i informacji, którą grupę piszesz: A czy B."],

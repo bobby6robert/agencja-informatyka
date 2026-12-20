@@ -825,7 +825,7 @@
     const wyniki = zad.map((_, j) => [T.odp[j][0], T.odp[j][1]]);
     const suma = zad.reduce((a, _, j) => a + T.odp[j][2], 0), podp = zad.reduce((a, _, j) => a + T.odp[j][1], 0);
     delete S.niedok[e.id]; delete S.trwa;
-    const max = pkt * zad.length, proc = Math.round(suma / max * 100);
+    const max = zad.reduce((a, z) => a + pkt * (z.waga != null ? z.waga : 1), 0), proc = Math.round(suma / max * 100);
     const pierwszy = !S.misje[e.id];
     const xpPrzed = liczXP();
     let zagadkaXP = 0;
@@ -1011,6 +1011,7 @@
   /* Jedno zadanie. Zwraca {pkt, podp}, {idz: nr} / {pomin: true} (przejście do innego zadania misji) albo null (wyjście).
      nav (tylko w misji): odp – odpowiedziane zadania, h – zużyte podpowiedzi, podp(n) / wynik([dobrze, podp, pkt]) – zapis. */
   function zadanie(e, z, nr, ile, pkt, suma, bonus, nav) {
+    if (z && z.waga != null) pkt = pkt * z.waga;   // waga zadania w misji (np. pytania z teorii w lekcjach grafiki liczą się mniej niż ćwiczenia)
     z = wariantZadania(z, [(S.gracz && S.gracz.n) || "", e.id, z.id || z.q, nr].join("|"));
     if (z.cele && window.KONSOLA) {   // zadanie z konsolą: każdy uczeń dostaje swój cel (np. inną domenę), ten sam przy każdym otwarciu
       const cel = window.KONSOLA.wybierz(z.cele, ((S.gracz && S.gracz.n) || "") + "|" + e.id + "|" + nr), pod = (t) => String(t).split("{cel}").join(cel);
