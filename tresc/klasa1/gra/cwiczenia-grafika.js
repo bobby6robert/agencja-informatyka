@@ -183,22 +183,54 @@
     /* ---------- 4.2 Inkscape ---------- */
     Object.assign(PRACOWNIA({
       n: "Pracownia dowodów. Na ekranie pusta kartka Inkscape'a.",
-      s: "Teraz grafika wektorowa. Narysujesz ścieżkę, zmienisz jej kształt i zapiszesz ją w dwóch formatach.",
+      s: "Teraz grafika wektorowa. Narysujesz ścieżkę, zmienisz jej kształt, pokolorujesz znak i wyeksportujesz go do PNG.",
       k: "Ścieżki, węzły i eksport do PNG – to podstawa pracy w Inkscape."
     }), {
       id: "r2-m4c", lekcja: "Ćwiczenia praktyczne · Inkscape", tytul: { det: "Pracownia wektorów" }, rodzic: "r2-m4",
       zadania: {
         wszystkie: [
           { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Fałszywe logo zostało narysowane piórem. Sprawdźmy, czy potrafisz robić to samo.",
-            q: "Uruchom Inkscape, narysuj piórem dowolną ścieżkę i zmień jej kształt, przeciągając węzły. Zapisz rysunek jako Inkscape SVG, a potem wyeksportuj go do PNG.",
-            czesci: [{ etyk: "a) rysunek zapisany jako SVG", spec: { fmt: ["svg"], svg: { minPath: 1, minNodes: 4 } } }, { etyk: "b) ten sam rysunek wyeksportowany do PNG", spec: { fmt: ["png"], minW: 50, minH: 50 } }],
+            q: "Ćwiczenie 1. Uruchom Inkscape, narysuj piórem dowolną ścieżkę (co najmniej 6 węzłów) i zapisz rysunek jako Inkscape SVG.",
             kroki: [`Uruchom Inkscape. Wybierz narzędzie ${k("Pióro")} (klawisz ${k("B")}).`,
-              `Narysuj ścieżkę: <b>klikaj</b>, żeby wstawiać kolejne węzły (łączą je segmenty). Jeśli podczas kliknięcia przeciągniesz mysz, nadasz segmentowi łuk. Zakończ rysowanie klawiszem ${k("Enter")}. Zrób co najmniej 4 węzły.`,
-              `Wybierz ${k("Narzędzie węzłów")} (klawisz ${k("N")}) i <b>przeciągaj węzły</b> oraz uchwyty, aby zmienić kształt ścieżki.`,
-              `Zapisz rysunek: ${M("Plik", "Zapisz jako…")}, typ pliku <b>Inkscape SVG</b>, nazwa np. <b>sciezka.svg</b>.`,
-              `Wyeksportuj do PNG: ${M("Plik", "Eksportuj…")} (${k("Shift")}+${k("Ctrl")}+${k("E")}), wybierz <b>Rysunek</b> lub <b>Strona</b>, format <b>PNG</b> › ${k("Eksportuj")}. Wgraj oba pliki w odpowiednie pola.`],
-            h: ["Pióro to klawisz B. Klikasz węzły, Enter kończy ścieżkę.", "Narzędzie węzłów to N – przeciągasz węzły i uchwyty.", "Eksport: Plik › Eksportuj… (Shift + Ctrl + E)."],
-            why: "Grafika wektorowa opisuje obraz węzłami i segmentami. Ten sam rysunek możemy zapisać jako SVG (wektor) albo wyeksportować do PNG (raster)." }
+              `Narysuj ścieżkę: <b>klikaj</b>, żeby wstawiać kolejne węzły (łączą je segmenty). Jeśli podczas kliknięcia przeciągniesz mysz, nadasz segmentowi łuk. Zakończ rysowanie klawiszem ${k("Enter")}. Zrób co najmniej 6 węzłów.`,
+              `Zapisz rysunek: ${M("Plik", "Zapisz jako…")}, typ pliku <b>Inkscape SVG</b>, nazwa np. <b>sciezka.svg</b>. Wgraj ten plik poniżej.`],
+            spec: { fmt: ["svg"], svg: { minPath: 1, minNodes: 6 } },
+            h: ["Pióro to klawisz B. Klikasz węzły, Enter kończy ścieżkę.", "Zapis: Plik › Zapisz jako… › typ Inkscape SVG.", "Potrzebujesz co najmniej 6 kliknięć."],
+            why: "Ścieżka składa się z węzłów połączonych segmentami. Inkscape zapisuje ją domyślnie jako SVG." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "{wrog} zmienił kształt na fałszywym logo, przesuwając węzły. Zrób to samo na własnym kształcie.",
+            q: "Ćwiczenie 2. Narysuj prostokąt, zamień go w ścieżkę i zmień jego kształt, przeciągając węzły.",
+            kroki: [`Wybierz narzędzie ${k("Prostokąt")} (klawisz ${k("R")}) i narysuj prostokąt.`,
+              `Zamień go w ścieżkę: zaznacz go i wybierz ${M("Ścieżka", "Obiekt w ścieżkę")} (${k("Shift")}+${k("Ctrl")}+${k("C")}). Dopiero wtedy ma węzły, które można edytować.`,
+              `Wybierz ${k("Narzędzie węzłów")} (klawisz ${k("N")}) i <b>przeciągnij kilka węzłów</b> w inne miejsca – z prostokąta zrób np. latawiec albo strzałkę. Możesz dodać węzeł, klikając dwukrotnie na segment.`,
+              `Zapisz jako Inkscape SVG (np. <b>ksztalt.svg</b>) i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minPath: 1, bezKsztaltow: true, minNodes: 4 } },
+            h: ["Prostokąt to klawisz R, narzędzie węzłów – N.", "Bez zamiany w ścieżkę (Shift + Ctrl + C) węzłów nie da się przesuwać.", "W pliku nie może zostać gotowy prostokąt – tylko ścieżka."],
+            why: "Gotowy kształt (prostokąt) zamieniamy w ścieżkę, żeby swobodnie edytować jego węzły." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Fałszywe logo ma kilka kolorów. Przygotuj własny znak w kolorach.",
+            q: "Ćwiczenie 3. Narysuj prosty znak z co najmniej trzech obiektów w trzech różnych kolorach wypełnienia, każdy z konturem.",
+            kroki: [`Narysuj trzy obiekty (np. kształt z ćwiczenia 2, koło i trójkąt Piórem) tak, aby się częściowo nakładały.`,
+              `<b>Wypełnienie:</b> zaznacz obiekt i kliknij kolor w palecie na dole okna. <b>Kontur:</b> kliknij kolor z klawiszem ${k("Shift")}.`,
+              `Użyj <b>trzech różnych</b> kolorów wypełnienia. Zapisz jako Inkscape SVG (np. <b>znak.svg</b>) i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minElem: 3, minKolory: 3 } },
+            h: ["Zwykłe kliknięcie koloru = wypełnienie, Shift + kliknięcie = kontur.", "Kolory muszą być różne – sprawdzimy ich liczbę.", "Nie scalaj obiektów w jeden – ma być co najmniej 3."],
+            why: "Każdy obiekt wektorowy ma własne wypełnienie i kontur, które można zmieniać niezależnie." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Fałszywe logo trzeba wysłać drukarni jako obrazek rastrowy. Wyeksportuj swój znak do PNG.",
+            q: "Ćwiczenie 4. Wyeksportuj swój znak z ćwiczenia 3 do pliku PNG o szerokości dokładnie 800 px.",
+            kroki: [`Otwórz plik <b>znak.svg</b> z ćwiczenia 3.`,
+              `Otwórz okno eksportu: ${M("Plik", "Eksportuj…")} (${k("Shift")}+${k("Ctrl")}+${k("E")}). Wybierz zakres <b>Rysunek</b>.`,
+              `W polu <b>Szerokość</b> wpisz <b>800</b> (piksele) i ${k("Enter")}, format <b>PNG</b>, nazwa np. <b>znak800.png</b> › ${k("Eksportuj")}. Wgraj plik.`],
+            spec: { fmt: ["png"], w: 800 },
+            h: ["Eksport to Shift + Ctrl + E.", "Wybierz zakres Rysunek i wpisz szerokość 800 px.", "Format musi być PNG."],
+            why: "Z grafiki wektorowej możemy wyeksportować raster o dowolnym rozmiarze – tracimy wtedy informację o ścieżkach." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "{pomocnik} chce zobaczyć, czemu logo wektorowe ma się nie rozmywać.",
+            q: "Ćwiczenie 5. Wyeksportuj ten sam znak do dwóch plików PNG: małego (200 px) i dużego (2000 px szerokości). Porównaj je po powiększeniu.",
+            czesci: [{ etyk: "a) mały PNG (200 px)", spec: { fmt: ["png"], w: 200 } }, { etyk: "b) duży PNG (2000 px)", spec: { fmt: ["png"], w: 2000 } }],
+            kroki: [`Znów otwórz <b>znak.svg</b> i użyj ${M("Plik", "Eksportuj…")}, zakres <b>Rysunek</b>.`,
+              `Pierwszy plik: szerokość <b>200</b> px, nazwa <b>maly.png</b>. Drugi: szerokość <b>2000</b> px, nazwa <b>duzy.png</b>. Wgraj oba w odpowiednie pola.`,
+              `Porównaj oba pliki po powiększeniu na ekranie. Każdy powstał z tego samego SVG – ale <b>SVG</b> możesz powiększać w nieskończoność, a PNG tylko do swojego rozmiaru.`],
+            pyt: [{ q: "Ile razy szerszy jest plik b) od pliku a)?", licz: (i, s, wsz) => (wsz.length > 1 ? Math.max(...wsz.map((x) => x.w)) / Math.min(...wsz.map((x) => x.w)) : NaN), tol: 0.1, ph: "liczba" }],
+            h: ["Eksportuj dwa razy z różną szerokością.", "Małe: 200 px, duże: 2000 px.", "2000 : 200 = 10."],
+            why: "Plik wektorowy skaluje się bez strat, a każdy wyeksportowany PNG ma już stały rozmiar w pikselach." }
         ]
       }
     }),
@@ -206,10 +238,58 @@
     /* ---------- 4.3–4.4 wektoryzacja ---------- */
     Object.assign(PRACOWNIA({
       n: "Pracownia dowodów. Tym razem rysujemy przybory kreślarskie.",
-      s: "Dwa ćwiczenia z podręcznika: narzędzie kreślarskie i zestaw kredek. Wszystko w grafice wektorowej.",
+      s: "Obrysujesz zdjęcie, powielisz kształty, złożysz ikony z prostych figur i na koniec narysujesz zestaw 12 kredek. Wszystko w grafice wektorowej.",
       k: "Rysunki wektorowe gotowe. Można je powiększać bez utraty jakości."
     }), {
       id: "r2-m5c", lekcja: "Ćwiczenia praktyczne · wektoryzacja", tytul: { det: "Pracownia wektorów II" }, rodzic: "r2-m5",
+      zadania: {
+        wszystkie: [
+          { typ: "praktyka", plik: "monitor.jpg", prog: "Inkscape", fab: "Fałszerz zostawił tylko zdjęcie monitora. Zamień je w czysty rysunek wektorowy.",
+            q: "Ćwiczenie 1. Wczytaj zdjęcie monitora do Inkscape i obrysuj jego kontur oraz ekran Piórem (ręczna wektoryzacja).",
+            kroki: [`Pobierz <b>monitor.jpg</b> i zaimportuj do Inkscape: ${M("Plik", "Importuj…")} (zostaw osadzenie obrazu).`,
+              `Narzędziem ${k("Pióro")} (${k("B")}) obrysuj <b>obudowę monitora</b>, potem <b>ekran</b> i <b>podstawę</b> – klikaj kolejne węzły i zamykaj ścieżkę kliknięciem w pierwszy węzeł. Zrób co najmniej 3 ścieżki.`,
+              `Każdą ścieżkę pokoloruj innym kolorem (okno <b>Wypełnienie i kontur</b>, ${k("Ctrl")}+${k("Shift")}+${k("F")}).`,
+              `<b>Usuń zdjęcie-podkład:</b> zaznacz je kliknięciem i naciśnij ${k("Delete")}. Zapisz jako <b>Inkscape SVG</b> i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minPath: 3, minNodes: 10, minKolory: 2 } },
+            h: ["Pióro to B; kliknij w pierwszy węzeł, żeby zamknąć ścieżkę.", "Zdjęcie w tle możesz zablokować w oknie Warstwy albo usunąć na końcu (Delete).", "Potrzebujesz co najmniej 3 ścieżek i 2 kolorów."],
+            why: "Wektoryzacja ręczna to obrysowanie obrazu rastrowego ścieżkami. Po usunięciu zdjęcia zostaje czysty rysunek, który można dowolnie skalować." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Plansza do gry w agencji potrzebuje równych pól. Zrób je z jednego kwadratu.",
+            q: "Ćwiczenie 2. Narysuj szachownicę 4 × 4 pola: jedno pole narysuj Piórem, pozostałe uzyskaj duplikowaniem (Ctrl + D) z przyciąganiem do siatki.",
+            kroki: [`Włącz siatkę: ${M("Widok", "Siatka strony")} (klawisz ${k("#")}) oraz przyciąganie (klawisz ${k("%")}). Siatka pomoże ustawić pola dokładnie obok siebie.`,
+              `Narysuj Piórem (${k("B")}) <b>jeden kwadrat</b>, klikając w cztery punkty siatki i zamykając ścieżkę.`,
+              `Zaznacz kwadrat i naciśnij ${k("Ctrl")}+${k("D")} (duplikat), przesuń kopię o jedno pole (strzałki lub przeciągnięcie z przyciąganiem). Powiel cały rząd i cały zestaw tak, aby było <b>16 pól</b>.`,
+              `Pola ułóż na przemian w <b>dwóch kolorach</b>. Zapisz jako <b>Inkscape SVG</b> i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minElem: 16, minKolory: 2 } },
+            h: ["Ctrl + D duplikuje zaznaczony obiekt – możesz zaznaczyć cały rząd i zduplikować go naraz.", "Przyciąganie do siatki włączysz klawiszem %.", "Potrzebujesz 16 obiektów i dwóch kolorów wypełnienia."],
+            why: "Powtarzające się elementy najłatwiej wykonać przez duplikowanie jednego obiektu, a siatka z przyciąganiem zapewnia dokładne ułożenie." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Ikony w aktach trzeba złożyć z prostych kształtów, tak jak w podręczniku.",
+            q: "Ćwiczenie 3. Zrób dwie ikony z prostych kształtów za pomocą operacji na ścieżkach: a) księżyc (operacja Różnica), b) chmurkę (operacja Suma).",
+            czesci: [{ etyk: "a) księżyc – operacja Różnica", spec: { fmt: ["svg"], svg: { minPath: 1, bezKsztaltow: true } } }, { etyk: "b) chmurka – operacja Suma", spec: { fmt: ["svg"], svg: { minPath: 1, bezKsztaltow: true } } }],
+            kroki: [`<b>a) Księżyc:</b> narysuj duże koło (${k("E")}) i trochę mniejsze koło częściowo na nim. Zaznacz oba (${k("Shift")} + klik) i wybierz ${M("Ścieżka", "Różnica")} (${k("Ctrl")}+${k("–")}). Pokoloruj na żółto. Zapisz jako <b>ksiezyc.svg</b>.`,
+              `<b>b) Chmurka:</b> narysuj 3–4 nakładające się koła i prostokąt na dole. Zaznacz wszystkie i wybierz ${M("Ścieżka", "Suma")} (${k("Ctrl")}+${k("+")}). Pokoloruj na niebiesko. Zapisz jako <b>chmurka.svg</b>.`,
+              `Wgraj oba pliki w odpowiednie pola. W plikach nie mogą zostać osobne koła ani prostokąty – tylko ścieżki powstałe z operacji.`],
+            h: ["Różnica odejmuje wyższy obiekt od niższego – kolejność ma znaczenie.", "Suma łączy wszystkie zaznaczone kształty w jeden.", "Po operacji kształt jest już ścieżką – sprawdź to Narzędziem węzłów (N)."],
+            why: "Operacje na ścieżkach (suma, różnica, przecięcie, wykluczenie) pozwalają składać skomplikowane kształty z prostych figur." },
+{ typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Do sprawy potrzebny jest zestaw kredek w różnych kolorach.",
+            q: "Ćwiczenie 4. Narysuj zestaw 12 kredek w różnych kolorach.",
+            kroki: [`Narysuj jedną kredkę: kształt kredki z trójkąta (grot) i prostokąta (korpus). Użyj ${k("Pióra")} (${k("B")}) i narzędzi kształtów (${k("R")} – prostokąt). Zaokrąglij rogi ${k("Narzędziem węzłów")} (${k("N")}).`,
+              `<b>Sklonuj kredkę 11 razy</b>: ${k("Ctrl")}+${k("D")} i przesuń kopię, albo ${M("Edycja", "Klonuj", "Utwórz układ klonów…")} (wiersze 1, kolumny 12). Jeśli używasz klonów, na końcu zaznacz je i rozłącz skrótem ${k("Shift")}+${k("Alt")}+${k("D")}, żeby każdą kredkę pokolorować osobno.`,
+              `Każdą kredkę pokoloruj <b>innym kolorem</b> (okno <b>Wypełnienie i kontur</b>, ${k("Ctrl")}+${k("Shift")}+${k("F")}). Usuń kontur.`,
+              `${M("Plik", "Zapisz jako…")} › <b>Inkscape SVG</b>. Wgraj plik .svg poniżej.`],
+            spec: { fmt: ["svg"], svg: { minElem: 12, minKolory: 12 } },
+            h: ["Narysuj jedną kredkę i skopiuj ją Ctrl + D.", "Klony odłączysz od oryginału skrótem Shift + Alt + D.", "Każda kredka potrzebuje innego koloru wypełnienia."],
+            why: "Powtarzające się elementy najłatwiej przygotować przez klonowanie jednego obiektu i zmianę wypełnienia każdej kopii." }
+        ]
+      }
+    }),
+
+    /* ---------- dla chętnych: wektoryzacja ---------- */
+    Object.assign(PRACOWNIA({
+      n: "Dodatkowa pracownia – dla szybkich. Fałszerz używał precyzyjnych narzędzi. Odtwórz jedno z nich.",
+      s: "To ćwiczenie jest nieobowiązkowe. Kto zrobi je dobrze, może dostać ocenę celującą.",
+      k: "Narzędzie kreślarskie odtworzone. Mistrzowska robota."
+    }), {
+      id: "r2-m5e", opcja: true, lekcja: "Dla chętnych · narzędzie kreślarskie", tytul: { det: "Dla chętnych – przybory" }, rodzic: "r2-m5c",
       zadania: {
         wszystkie: [
           { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Fałszerz używał precyzyjnych narzędzi. Odtwórzmy jedno z nich.",
@@ -220,16 +300,7 @@
               `${M("Plik", "Zapisz jako…")} › <b>Inkscape SVG</b>. Wgraj plik .svg poniżej.`],
             spec: { fmt: ["svg"], svg: { minPath: 4, minKolory: 2, minElem: 6 } },
             h: ["Pióro to B; Ctrl+D klonuje zaznaczony obiekt.", "Kolory ustawisz w oknie Wypełnienie i kontur (Ctrl + Shift + F).", "Do ćwiczenia wystarczy kilka ścieżek: kontur i podziałka."],
-            why: "Wektoryzacja polega na obrysowaniu zdjęcia ścieżkami. Dzięki klonowaniu powtarzające się elementy (np. kreski podziałki) rysujemy tylko raz." },
-          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Do sprawy potrzebny jest zestaw kredek w różnych kolorach.",
-            q: "Ćwiczenie 2. Narysuj zestaw 12 kredek w różnych kolorach.",
-            kroki: [`Narysuj jedną kredkę: kształt kredki z trójkąta (grot) i prostokąta (korpus). Użyj ${k("Pióra")} (${k("B")}) i narzędzi kształtów (${k("R")} – prostokąt). Zaokrąglij rogi ${k("Narzędziem węzłów")} (${k("N")}).`,
-              `<b>Sklonuj kredkę 11 razy</b>: ${k("Ctrl")}+${k("D")} i przesuń kopię, albo ${M("Edycja", "Klonuj", "Utwórz układ klonów…")} (wiersze 1, kolumny 12). Jeśli używasz klonów, na końcu zaznacz je i rozłącz skrótem ${k("Shift")}+${k("Alt")}+${k("D")}, żeby każdą kredkę pokolorować osobno.`,
-              `Każdą kredkę pokoloruj <b>innym kolorem</b> (okno <b>Wypełnienie i kontur</b>, ${k("Ctrl")}+${k("Shift")}+${k("F")}). Usuń kontur.`,
-              `${M("Plik", "Zapisz jako…")} › <b>Inkscape SVG</b>. Wgraj plik .svg poniżej.`],
-            spec: { fmt: ["svg"], svg: { minElem: 12, minKolory: 12 } },
-            h: ["Narysuj jedną kredkę i skopiuj ją Ctrl + D.", "Klony odłączysz od oryginału skrótem Shift + Alt + D.", "Każda kredka potrzebuje innego koloru wypełnienia."],
-            why: "Powtarzające się elementy najłatwiej przygotować przez klonowanie jednego obiektu i zmianę wypełnienia każdej kopii." }
+            why: "Wektoryzacja polega na obrysowaniu zdjęcia ścieżkami. Dzięki klonowaniu powtarzające się elementy (np. kreski podziałki) rysujemy tylko raz." }
         ]
       }
     }),
@@ -243,7 +314,24 @@
       id: "r2-m6c", lekcja: "Ćwiczenia praktyczne · wizytówka do druku", tytul: { det: "Drukarnia dowodów" }, rodzic: "r2-m6",
       zadania: {
         wszystkie: [
-          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Zamówienie: wizytówki dla pracowników szkoły.",
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Najpierw logo, które trafi na wizytówkę.",
+            q: "Ćwiczenie 1. Zaprojektuj logo szkoły (prosty znak) Piórem: co najmniej 4 ścieżki w co najmniej 3 kolorach.",
+            kroki: [`Wymyśl prosty znak, np. otwarta książka, tarcza albo litera szkoły. Narysuj go Piórem (${k("B")}), każdą część jako osobną ścieżkę.`,
+              `Pokoloruj części co najmniej <b>trzema różnymi kolorami</b> (okno <b>Wypełnienie i kontur</b>, ${k("Ctrl")}+${k("Shift")}+${k("F")}).`,
+              `Zapisz jako <b>Inkscape SVG</b> (np. <b>logo.svg</b>) i wgraj plik. Logo wykorzystasz w wizytówce.`],
+            spec: { fmt: ["svg"], svg: { minPath: 4, minKolory: 3 } },
+            h: ["Każda część logo to osobna ścieżka.", "Kolory zmienisz w oknie Wypełnienie i kontur (Ctrl + Shift + F).", "Potrzebujesz co najmniej 4 ścieżek i 3 kolorów."],
+            why: "Logo w grafice wektorowej można bez utraty jakości wydrukować i na wizytówce, i na billboardzie." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Drukarnia wymaga arkusza w dokładnym rozmiarze. Przygotuj pusty projekt ze spadem.",
+            q: "Ćwiczenie 2. Ustaw dokument na 96 × 61 mm (wizytówka 90 × 55 mm ze spadem 3 mm), wypełnij całe tło kolorem i wyeksportuj do PDF.",
+            kroki: [`${M("Plik", "Właściwości dokumentu")}: jednostki <b>mm</b>, szerokość <b>96</b>, wysokość <b>61</b>.`,
+              `Narysuj prostokąt (${k("R")}) na <b>całej powierzchni</b> strony – to tło sięga aż do spadu. Wypełnij je wybranym kolorem.`,
+              `Wyznacz <b>pole bezpieczne</b>: wyciągnij prowadnice z linijek i ustaw je 3 mm od krawędzi dokumentu (dwuklik na prowadnicy – wpisz położenie). Tekst będzie później tylko wewnątrz prowadnic.`,
+              `${M("Plik", "Zapisz kopię…")} › typ <b>PDF</b> (albo ${M("Plik", "Eksportuj…")} › PDF). Wgraj plik PDF.`],
+            spec: { fmt: ["pdf"], pdf: { wmm: 96, hmm: [61, 56], strony: 1 } },
+            h: ["Właściwości dokumentu: Shift + Ctrl + D.", "Szerokość 96 mm, wysokość 61 mm.", "Prowadnicę wyciągniesz z linijki przy krawędzi okna."],
+            why: "Spad to dodatkowe pola poza gotowym wymiarem, które drukarnia odcina. Tło musi sięgać do spadu, żeby po cięciu nie było białych krawędzi." },
+{ typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Zamówienie: wizytówki dla pracowników szkoły.",
             q: "Ćwiczenie 3. Wykonaj projekt wizytówki dla pracowników twojej szkoły (wymiary 90 × 55 mm, spad 3 mm, eksport do PDF, 300 DPI).",
             czesci: [{ etyk: "a) projekt wizytówki (SVG)", spec: { fmt: ["svg"], svg: { minText: 3, minElem: 6 } } }, { etyk: "b) wizytówka wyeksportowana do PDF", spec: { fmt: ["pdf"], pdf: { wmm: 96, hmm: [61, 56], strony: 1 } } }],
             kroki: [`Po uruchomieniu Inkscape utwórz pusty dokument i ustaw wymiary wizytówki: ${M("Plik", "Właściwości dokumentu")}. Wymiary netto to <b>90 × 55 mm</b>; dodaj <b>spad 3 mm z każdej strony</b>, czyli ustaw rozmiar <b>96 × 61 mm</b> (jednostki: mm).`,
@@ -252,7 +340,14 @@
               `Zapisz projekt jako <b>Inkscape SVG</b>: ${M("Plik", "Zapisz jako…")}.`,
               `<b>Eksport do PDF:</b> ${M("Plik", "Eksportuj…")}, DPI ustaw na <b>300</b>, typ pliku <b>PDF</b> › ${k("Eksportuj")} (albo ${M("Plik", "Zapisz kopię…")} › PDF). Wgraj oba pliki w odpowiednie pola.`],
             h: ["Plik › Właściwości dokumentu – tam wpisujesz wymiary strony.", "Spad 3 mm z każdej strony: 90 + 2·3 = 96 mm, 55 + 2·3 = 61 mm.", "PDF: Plik › Eksportuj… i wybierz PDF (DPI 300)."],
-            why: "Projekty do druku przygotowujemy w grafice wektorowej. Rozmiar brutto to rozmiar netto powiększony o spady drukarskie, które drukarnia odcina." }
+            why: "Projekty do druku przygotowujemy w grafice wektorowej. Rozmiar brutto to rozmiar netto powiększony o spady drukarskie, które drukarnia odcina." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Klient chce zobaczyć podgląd wizytówki na ekranie, zanim pójdzie do druku.",
+            q: "Ćwiczenie 4. Wyeksportuj swoją wizytówkę do pliku PNG o rozdzielczości 300 DPI.",
+            kroki: [`Otwórz projekt wizytówki z ćwiczenia 3 (plik SVG).`,
+              `${M("Plik", "Eksportuj…")} (${k("Shift")}+${k("Ctrl")}+${k("E")}), zakres <b>Strona</b>, w polu <b>DPI</b> wpisz <b>300</b>, format PNG › ${k("Eksportuj")}. Wgraj plik.`],
+            spec: { fmt: ["png"], dpi: 300, minW: 800 },
+            h: ["DPI wpisujesz w oknie eksportu (Shift + Ctrl + E).", "Zakres: Strona.", "Format musi być PNG."],
+            why: "300 DPI to rozdzielczość zalecana do druku. Ten sam projekt wektorowy możemy wyeksportować do PNG o dowolnej rozdzielczości." }
         ]
       }
     }),
@@ -266,8 +361,52 @@
       id: "r2-m7c", lekcja: "Ćwiczenia praktyczne · grafiki informacyjne", tytul: { det: "Pracownia infografik" }, rodzic: "r2-m7",
       zadania: {
         wszystkie: [
+          { typ: "praktyka", pliki: [], prog: "edytor tekstu", fab: "Sprawa zaczyna się od porządku w aktach. Uporządkuj przedmioty na dwa sposoby.",
+            q: "Ćwiczenie 1. Pomyśl o 10 przedmiotach codziennego użytku, z których korzystasz. Uporządkuj je na dwa wybrane przez siebie sposoby.",
+            czesci: [{ etyk: "a) pierwszy sposób porządkowania", spec: { fmt: ["txt", "docx"], slowa: [10, 120] } }, { etyk: "b) drugi sposób porządkowania", spec: { fmt: ["txt", "docx"], slowa: [10, 120] } }],
+            kroki: [`Wypisz 10 przedmiotów, z których korzystasz na co dzień (np. telefon, plecak, klucze).`,
+              `W pierwszym pliku ułóż je <b>jednym sposobem</b> (np. alfabetycznie albo według kategorii) i napisz na początku, jaki to sposób.`,
+              `W drugim pliku ułóż te same przedmioty <b>innym sposobem</b> (np. według częstości używania albo według miejsca, w którym leżą) – znów napisz, jaki to sposób. Zapisz oba pliki jako DOCX lub TXT i wgraj.`],
+            h: ["Sposoby porządkowania: alfabet, czas, hierarchia, kategorie, przestrzeń.", "W obu plikach muszą być te same przedmioty w innej kolejności.", "Napisz na początku nazwę sposobu."],
+            why: "Te same informacje można porządkować na różne sposoby – wybór zależy od tego, co chcemy pokazać." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Znak, który zrozumie każdy, bez słów.",
+            q: "Ćwiczenie 2. Zaprojektuj trzy piktogramy (np. bufet, szatnia, biblioteka) w jednej spójnej konwencji – prosty rysunek bez napisów.",
+            kroki: [`Wybierz trzy miejsca w szkole i zaprojektuj dla każdego <b>prosty znak</b> zrozumiały bez opisu.`,
+              `Narysuj je Piórem (${k("B")}) i kształtami, bez napisów (nie używaj narzędzia Tekst). Użyj jednego koloru i podobnego stylu (grubość linii, zaokrąglenia).`,
+              `Ułóż trzy piktogramy obok siebie w jednym pliku. Zapisz jako <b>Inkscape SVG</b> i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minPath: 3, minElem: 6, noText: true } },
+            h: ["Dobry piktogram jest prosty, uniwersalny i niezależny od kultury.", "Bez napisów – znak ma być zrozumiały sam.", "Trzy znaki obok siebie, w tym samym stylu."],
+            why: "Piktogram to prosty znak graficzny zrozumiały bez opisu słownego. Kilka piktogramów w jednym zestawie powinno mieć wspólny styl." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Schemat, który porządkuje chaos w aktach.",
+            q: "Ćwiczenie 3. Opracuj schemat przedstawiający: a) wycinek systematyki ssaków w Polsce, b) hierarchię w polskiej marynarce wojennej.",
+            czesci: [{ etyk: "a) schemat: systematyka ssaków", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 4, minElem: 8 }, minW: 500, minH: 300 } }, { etyk: "b) schemat: hierarchia w marynarce wojennej", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 4, minElem: 8 }, minW: 500, minH: 300 } }],
+            kroki: [`Znajdź w Internecie potrzebne informacje (np. rzędy ssaków występujące w Polsce; stopnie w marynarce wojennej od najwyższego).`,
+              `W Inkscape narysuj <b>schemat drzewa</b>: prostokąty (${k("R")}) z <b>napisami</b> (${k("T")}) połączone liniami (${k("Pióro")}, ${k("B")}). Najwyższy poziom hierarchii u góry, niższe poziomy pod nim.`,
+              `Zapisz schemat jako <b>Inkscape SVG</b> (albo wyeksportuj do PNG lub PDF). Zrób oba schematy i wgraj je w odpowiednie pola.`],
+            h: ["Prostokąt: R, tekst: T, linie: Pióro (B).", "Hierarchia: najwyższy poziom u góry, niższe pod nim.", "Co najmniej 4 napisy i 8 obiektów na schemat."],
+            why: "Schemat porządkuje informacje według hierarchii: elementy ułożone są na poziomach i połączone liniami." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "{wrog} pokazał te dane na krzywym wykresie. Narysuj uczciwy.",
+            q: "Ćwiczenie 4. Narysuj uczciwy wykres słupkowy (5 słupków) dla dowolnych danych: oś zaczyna się od zera, wykres ma tytuł i opisy słupków.",
+            kroki: [`Wymyśl 5 liczb (np. liczba godzin spędzonych na pięciu zajęciach w tygodniu).`,
+              `Narysuj osie Piórem (${k("B")}), a słupki prostokątami (${k("R")}). <b>Wysokość słupków musi być proporcjonalna</b> do liczb, a oś zaczyna się od zera (nie ucinaj jej).`,
+              `Dodaj narzędziem ${k("Tekst")} (${k("T")}) tytuł wykresu i opisy słupków (co najmniej 3 napisy). Zapisz jako <b>Inkscape SVG</b> i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minElem: 7, minText: 3, minKolory: 1 } },
+            h: ["Oś zaczyna się od zera – inaczej wykres kłamie.", "Słupki mają wysokości proporcjonalne do danych.", "Potrzebujesz tytułu i opisów (min. 3 napisy)."],
+            why: "Uczciwy wykres ma opisane osie, nieuciętą skalę i proporcjonalne słupki. Ucięta oś zwiększa współczynnik kłamstwa." }
+        ]
+      }
+    }),
+    /* ---------- dla chętnych: infografiki 1 ---------- */
+    Object.assign(PRACOWNIA({
+      n: "Dodatkowa pracownia – dla szybkich. Dwa większe zlecenia z podręcznika.",
+      s: "Te ćwiczenia są nieobowiązkowe. Kto zrobi je dobrze, może dostać ocenę celującą.",
+      k: "Dodatkowe infografiki w aktach. Mistrzowska robota."
+    }), {
+      id: "r2-m7e", opcja: true, lekcja: "Dla chętnych · infografiki", tytul: { det: "Dla chętnych – infografiki" }, rodzic: "r2-m7c",
+      zadania: {
+        wszystkie: [
           { typ: "praktyka", pliki: [], prog: "edytor tekstu / Inkscape", fab: "Ta sama sprawa, trzy sposoby opowiedzenia o Twoich pasjach.",
-            q: "Ćwiczenie 1. Przedstaw swoje pasje i zainteresowania, używając wyłącznie: a) edytora tekstu i 150–200 słów, b) edytora grafiki i narzędzia Pióro, c) edytora grafiki i dwóch narzędzi: Pióro oraz Tekst.",
+            q: "Dla chętnych 1. Przedstaw swoje pasje i zainteresowania, używając wyłącznie: a) edytora tekstu i 150–200 słów, b) edytora grafiki i narzędzia Pióro, c) edytora grafiki i dwóch narzędzi: Pióro oraz Tekst.",
             czesci: [{ etyk: "a) tekst 150–200 słów", spec: { fmt: ["txt", "docx"], slowa: [150, 200] } },
               { etyk: "b) rysunek: tylko Pióro (SVG)", spec: { fmt: ["svg"], svg: { minPath: 4, noText: true, bezKsztaltow: true } } },
               { etyk: "c) rysunek: Pióro i Tekst (SVG)", spec: { fmt: ["svg"], svg: { minPath: 3, minText: 1, bezKsztaltow: true } } }],
@@ -277,27 +416,51 @@
               `Wgraj trzy pliki w odpowiednie pola.`],
             h: ["Pióro to klawisz B, Tekst to T. Kształtów (R – prostokąt, E – elipsa) w ćwiczeniu b i c nie używaj.", "Tekst policzysz w programie (Word: pasek stanu).", "Zapisz rysunki jako Inkscape SVG."],
             why: "Tę samą treść można przedstawić tekstem, samym rysunkiem albo rysunkiem z podpisami – każda forma ma inne zalety." },
-          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Schemat, który porządkuje chaos w aktach.",
-            q: "Ćwiczenie 5. Opracuj schemat przedstawiający: a) wycinek systematyki ssaków w Polsce, b) hierarchię w polskiej marynarce wojennej.",
-            czesci: [{ etyk: "a) schemat: systematyka ssaków", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 4, minElem: 8 }, minW: 500, minH: 300 } }, { etyk: "b) schemat: hierarchia w marynarce wojennej", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 4, minElem: 8 }, minW: 500, minH: 300 } }],
-            kroki: [`Znajdź w Internecie potrzebne informacje (np. rzędy ssaków występujące w Polsce; stopnie w marynarce wojennej od najwyższego).`,
-              `W Inkscape narysuj <b>schemat drzewa</b>: prostokąty (${k("R")}) z <b>napisami</b> (${k("T")}) połączone liniami (${k("Pióro")}, ${k("B")}). Najwyższy poziom hierarchii u góry, niższe poziomy pod nim.`,
-              `Zapisz schemat jako <b>Inkscape SVG</b> (albo wyeksportuj do PNG lub PDF). Zrób oba schematy i wgraj je w odpowiednie pola.`],
-            h: ["Prostokąt: R, tekst: T, linie: Pióro (B).", "Hierarchia: najwyższy poziom u góry, niższe pod nim.", "Co najmniej 4 napisy i 8 obiektów na schemat."],
-            why: "Schemat porządkuje informacje według hierarchii: elementy ułożone są na poziomach i połączone liniami." }
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Liczby o jabłkach trzeba pokazać tak, żeby było je widać na pierwszy rzut oka.",
+            q: "Dla chętnych 2. Przedstaw na infografice liczbę ton jabłek zebranych przez sadowników w Polsce oraz w innych krajach świata (łącznie) w 2000 oraz w 2020 r.",
+            kroki: [`Znajdź dane (np. na stronie FAO lub GUS): zbiory jabłek w Polsce i w pozostałych krajach świata w latach 2000 i 2020.`,
+              `Wybierz sposób przedstawienia (słupki, piktogramy-jabłka, kółka o odpowiednich polach) tak, aby <b>proporcje były wierne</b>. Użyj co najmniej 3 napisów (tytuł, opisy, źródło).`,
+              `Zapisz infografikę jako <b>Inkscape SVG</b> (albo PNG min. 600 × 400 px lub PDF) i wgraj plik.`],
+            spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 3, minElem: 6 }, minW: 600, minH: 400 },
+            h: ["Pamiętaj o źródle danych na infografice.", "Proporcje muszą być wierne – bez ucinania osi.", "Co najmniej 3 napisy i 6 obiektów."],
+            why: "Infografika zamienia dane w obraz, ale nie może zniekształcać proporcji." }
         ]
       }
     }),
+
     Object.assign(PRACOWNIA({
       n: "Pracownia dowodów. Ostatnia pracownia rozdziału: projekt infografiki.",
-      s: "Przygotujesz szkic infografiki według polecenia z podręcznika. Sprawdzę, czy plik spełnia wymagania, a resztę oceni nauczyciel.",
+      s: "Opiszesz akcentowanie na cudzych infografikach, wyróżnisz kolorem jeden słupek, a na koniec przygotujesz szkic własnej infografiki. Sprawdzę, czy pliki spełniają wymagania.",
       k: "Szkice infografik gotowe – to dobry początek własnego projektu."
     }), {
       id: "r2-m8c", lekcja: "Ćwiczenia praktyczne · szkic infografiki", tytul: { det: "Pracownia infografik II" }, rodzic: "r2-m8",
       zadania: {
         wszystkie: [
-          { typ: "praktyka", pliki: [], prog: "Inkscape / GIMP", fab: "Czas na własny projekt: infografika, która wyjaśnia zjawisko bez zbędnych słów.",
-            q: "Ćwiczenie 10. Stwórz szkic infografiki, która omówi: a) zmiany oświetlenia Ziemi wynikające z ruchu obrotowego, b) obieg wody w przyrodzie, c) pojęcie łańcucha pokarmowego na dwóch różnych przykładach.",
+          { typ: "praktyka", plik: "akcentowanie.pdf", prog: "edytor tekstu", fab: "Zanim sam zaprojektujesz infografikę, sprawdź, jak akcentują ją inni.",
+            q: "Ćwiczenie 1. W pliku akcentowanie.pdf są odnośniki do kilku infografik. Wybierz dwie i opisz, jakie sposoby akcentowania informacji na nich zastosowano.",
+            kroki: [`Pobierz <b>akcentowanie.pdf</b> i otwórz odnośniki do infografik.`,
+              `Wybierz <b>dwie</b> infografiki. Dla każdej wypisz, jak akcentowano informacje (wielkość, kształt, orientacja, światło, kolor).`,
+              `Zapisz opis (30–200 słów) jako <b>DOCX</b> lub <b>TXT</b> i wgraj plik.`],
+            spec: { fmt: ["txt", "docx"], slowa: [30, 200] },
+            h: ["Sposoby akcentowania: wielkość, kształt, orientacja, światło (odstęp), kolor.", "Opisz dwie infografiki, nie jedną.", "Napisz od 30 do 200 słów."],
+            why: "Akcentowanie wyróżnia najważniejszą informację. Na infografikach robi się to m.in. wielkością, kształtem, orientacją, światłem i kolorem." },
+          { typ: "praktyka", pliki: [], prog: "edytor tekstu", fab: "Kolory też coś znaczą – i każda kultura znaczy je inaczej.",
+            q: "Ćwiczenie 2. Zastanów się, jakie skojarzenia kulturowe są związane z kolorami żółtym i zielonym. Zapisz je krótko.",
+            kroki: [`Napisz, z czym kojarzy się kolor <b>żółty</b> i kolor <b>zielony</b> (np. w Polsce, w Europie, w znakach drogowych, w przyrodzie).`,
+              `Dopisz, jak możesz wykorzystać taki kolor na infografice. Napisz 20–150 słów i zapisz jako <b>DOCX</b> lub <b>TXT</b>, a potem wgraj plik.`],
+            spec: { fmt: ["txt", "docx"], slowa: [20, 150] },
+            h: ["Pomyśl o znakach ostrzegawczych i o przyrodzie.", "Napisz osobno o żółtym i o zielonym.", "20–150 słów."],
+            why: "Kolory mają znaczenie zależne od kultury, dlatego warto wybierać je świadomie." },
+          { typ: "praktyka", pliki: [], prog: "Inkscape", fab: "Najważniejsza liczba musi rzucać się w oczy.",
+            q: "Ćwiczenie 3. Narysuj wykres słupkowy z 5 słupków, w którym jeden słupek (najważniejszy) wyróżnisz kolorem, a pozostałe będą w stonowanym kolorze. Dodaj tytuł i opis wyróżnionego słupka.",
+            kroki: [`Narysuj 5 słupków prostokątami (${k("R")}) o różnych wysokościach, ułożonych w jednej linii.`,
+              `Cztery słupki pokoloruj <b>stonowanym</b> kolorem (np. szarym). Jeden – najważniejszy – <b>wyraźnym</b> (np. pomarańczowym). To jest akcent kolorem.`,
+              `Narzędziem ${k("Tekst")} (${k("T")}) dodaj tytuł wykresu i krótki opis wyróżnionego słupka (co najmniej 2 napisy). Zapisz jako <b>Inkscape SVG</b> i wgraj plik.`],
+            spec: { fmt: ["svg"], svg: { minElem: 7, minText: 2, minKolory: 2 } },
+            h: ["Akcent kolorem: jeden wyraźny, reszta stonowana.", "Potrzebujesz co najmniej 2 różnych kolorów wypełnienia.", "Dodaj tytuł i opis wyróżnionego słupka."],
+            why: "Akcent kolorem działa, gdy tylko jedna informacja różni się od reszty. Zbyt wiele mocnych kolorów niszczy hierarchię informacji." },
+                    { typ: "praktyka", pliki: [], prog: "Inkscape / GIMP", fab: "Czas na własny projekt: infografika, która wyjaśnia zjawisko bez zbędnych słów.",
+            q: "Ćwiczenie 4. Stwórz szkic infografiki, która omówi: a) zmiany oświetlenia Ziemi wynikające z ruchu obrotowego, b) obieg wody w przyrodzie, c) pojęcie łańcucha pokarmowego na dwóch różnych przykładach.",
             czesci: [{ etyk: "a) oświetlenie Ziemi", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 3, minElem: 8 }, minW: 600, minH: 400 } },
               { etyk: "b) obieg wody", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 3, minElem: 8 }, minW: 600, minH: 400 } },
               { etyk: "c) łańcuch pokarmowy", spec: { fmt: ["svg", "png", "pdf"], svg: { minText: 3, minElem: 8 }, minW: 600, minH: 400 } }],
@@ -352,7 +515,7 @@
   /* Polecenia z podręcznika (klucz „lekcja:grupa:nr”), które mają teraz własne ćwiczenie z automatyczną kontrolą –
      znikają ze starej listy „Zadania z podręcznika” (gra, Prowadzenie), żeby się nie dublowały. */
   window.CWICZENIA_POKRYTE = new Set(["k17:0:0", "k17:0:1", "k18:0:0", "k18:0:1", "k19:0:0", "k19:0:1", "k20:0:0", "k21:0:0", "k21:0:1",
-    "k22:0:0", "k22:0:1", "k22:0:2", "k22:0:3", "k22:0:4", "k22:0:5", "k22:0:6", "k22:0:7", "k22:0:9", "k22:0:10", "k22:0:11", "k22:0:12", "k24:0:0", "k24:0:1", "k25:0:0", "k25:0:1", "k26:0:0", "k28:0:0", "k29:0:1", "k31:0:0"]);
+    "k22:0:0", "k22:0:1", "k22:0:2", "k22:0:3", "k22:0:4", "k22:0:5", "k22:0:6", "k22:0:7", "k22:0:9", "k22:0:10", "k22:0:11", "k22:0:12", "k24:0:0", "k24:0:1", "k25:0:0", "k25:0:1", "k26:0:0", "k28:0:0", "k29:0:1", "k31:0:0", "k28:0:0", "k29:0:1", "k29:0:3", "k30:0:0", "k30:0:1"]);
 
   /* Jedna lekcja = jeden etap: misja-rodzic i jej ćwiczenia praktyczne łączą się w etap z id rodzica.
      teoria = kilka zadań z puli misji ([poziom, nr]) na początku, potem ćwiczenia z podręcznika (stała kolejność, bez poziomów). */

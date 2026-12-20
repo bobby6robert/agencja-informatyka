@@ -68,6 +68,10 @@
     else if (/\.svg$/i.test(file.name) || /^\s*(<\?xml|<svg)/i.test(await file.slice(0, 300).text())) info.fmt = "svg";
     else info.fmt = "inny";
     if (info.fmt === "png") info.alfa = b[25] === 4 || b[25] === 6;
+    if (info.fmt === "png") {   // rozdzielczość z fragmentu pHYs (piksele na metr)
+      const u = new Uint8Array(await file.slice(0, 4000).arrayBuffer());
+      for (let i = 8; i < u.length - 21; i++) if (u[i] === 0x70 && u[i + 1] === 0x48 && u[i + 2] === 0x59 && u[i + 3] === 0x73) { const v = new DataView(u.buffer); if (u[i + 12] === 1) info.dpi = Math.round(v.getUint32(i + 4) * 0.0254); break; }
+    }
     if (info.fmt === "jpeg") { const a = new Uint8Array(await file.slice(0, 40).arrayBuffer()); if (tekst(a, 6, 4) === "JFIF" && a[13] === 1) info.dpi = (a[14] << 8) | a[15]; }
     if (["jpeg", "png", "gif", "bmp", "webp"].includes(info.fmt)) {
       try { const bmp = await createImageBitmap(file); info.w = bmp.width; info.h = bmp.height; info.bmp = bmp; } catch (e) { info.blad = "Nie mogę otworzyć tego obrazu."; }
@@ -247,7 +251,7 @@
     }
     if (spec.slowa && info.slowa != null) dod(info.slowa >= spec.slowa[0] && info.slowa <= spec.slowa[1], `Liczba słów ${spec.slowa[0]}–${spec.slowa[1]}`, `Masz ${info.slowa} słów.`);
     if (spec.maxKB) dod(info.kb <= spec.maxKB, `Rozmiar pliku do ${spec.maxKB} KB`, `Plik waży ${info.kb} KB. Zmniejsz jakość eksportu.`);
-    if (spec.dpi && info.dpi) dod(info.dpi === spec.dpi, `Rozdzielczość ${spec.dpi} DPI`, `Masz ${info.dpi} DPI.`);
+    if (spec.dpi && info.dpi) dod(Math.abs(info.dpi - spec.dpi) <= 1, `Rozdzielczość ${spec.dpi} DPI`, `Masz ${info.dpi} DPI.`);
     return L;
   }
   /* Ocena częściowa 0–1 (bramka: gdy zdjęcie nie pasuje do źródła, część = 0) */
