@@ -880,7 +880,7 @@
      Ocena częściowa: punkty = pkt × (średnia z ocen części i pytań); ocena części = odsetek spełnionych punktów listy kontrolnej. */
   const praktykaCzesci = (z) => z.czesci || [{ etyk: "", spec: z.spec }];
   const praktykaPyt = (z) => [].concat(z.pyt || []);
-  const PRAKT_ACCEPT = { jpeg: ".jpg,.jpeg", png: ".png", bmp: ".bmp", svg: ".svg", pdf: ".pdf", txt: ".txt", docx: ".docx", xlsx: ".xlsx", pptx: ".pptx,.ppsx", csv: ".csv" };
+  const PRAKT_ACCEPT = { jpeg: ".jpg,.jpeg", png: ".png", bmp: ".bmp", svg: ".svg", pdf: ".pdf", txt: ".txt", docx: ".docx", xlsx: ".xlsx", pptx: ".pptx,.ppsx", csv: ".csv", html: ".html,.htm" };
   function praktykaHTML(z) {
     const P = window.PRAKTYKA, baza = String(F.lekcje).replace(/[^/]*$/, "") + "pliki-do-cwiczen/", cz = praktykaCzesci(z), pyt = praktykaPyt(z);
     const pliki = [].concat(z.pliki || z.plik || []);
@@ -944,7 +944,7 @@
   }
   function chmuraPrzycisk(w, stan, z, meta) {
     if (!wolnoWyslac(meta)) return;
-    const czesci = (stan.pl || []).map((p, i) => (p && p.plik ? { p, i } : null)).filter(Boolean);
+    const czesci = (stan.pl || []).map((p, i) => (p && p.plik && !/\.html?$/i.test(p.plik.name) ? { p, i } : null)).filter(Boolean);
     let box = $(".prakt-chmura", w);
     if (!box) { box = document.createElement("div"); box.className = "prakt-chmura"; $(".prakt-ocena", w).before(box); }
     if (!czesci.length) { box.hidden = true; return; }
@@ -999,7 +999,7 @@
         const info = await P.analiza(plik);
         stan.pl[i] = { plik, info, lista: P.kontrola(zTrescia(c.spec, z), info, refs()), src: (window.PRAKTYKA_ZRODLA || {})[(c.spec && (c.spec.zrodlo || (c.spec.zmiana && c.spec.zmiana.zrodlo) || (c.spec.montaz && c.spec.montaz.tlo))) || ""] };
         pokaz(i);
-        cz.forEach((c2, j) => { if (j !== i && stan.pl[j] && c2.spec.takSamo != null) { stan.pl[j].lista = P.kontrola(zTrescia(c2.spec, z), stan.pl[j].info, refs()); pokaz(j); } });   // porównania między plikami
+        cz.forEach((c2, j) => { if (j !== i && stan.pl[j] && (c2.spec.takSamo != null || c2.spec.html)) { stan.pl[j].lista = P.kontrola(zTrescia(c2.spec, z), stan.pl[j].info, refs()); pokaz(j); } });   // porównania między plikami
         odswiez();
         if (pyt && i === 0 && stan.pl[0].ok) $(".prakt-in", pyt).focus();
       }
@@ -1029,9 +1029,9 @@
   function zadanie(e, z, nr, ile, pkt, suma, bonus, nav) {
     const zRaw = z;
     if (z && z.waga != null) pkt = pkt * z.waga;   // waga zadania w misji (np. pytania z teorii w lekcjach grafiki liczą się mniej niż ćwiczenia)
-    z = wariantZadania(z, [(S.gracz && S.gracz.n) || "", e.id, z.id || z.q, nr].join("|"));
+    z = wariantZadania(z, [(S.gracz && S.gracz.n) || "", e ? e.id : "wyzwanie", z.id || z.q, nr].join("|"));
     if (z.cele && window.KONSOLA) {   // zadanie z konsolą: każdy uczeń dostaje swój cel (np. inną domenę), ten sam przy każdym otwarciu
-      const cel = window.KONSOLA.wybierz(z.cele, ((S.gracz && S.gracz.n) || "") + "|" + e.id + "|" + nr), pod = (t) => String(t).split("{cel}").join(cel);
+      const cel = window.KONSOLA.wybierz(z.cele, ((S.gracz && S.gracz.n) || "") + "|" + (e ? e.id : "wyzwanie") + "|" + nr), pod = (t) => String(t).split("{cel}").join(cel);
       const real = z.real && typeof z.real === "object" ? Object.fromEntries(Object.entries(z.real).map(([k, v]) => [k, pod(v)])) : z.real;
       z = Object.assign({}, z, { q: pod(z.q), fab: pod(z.fab || ""), why: pod(z.why || ""), h: (z.h || []).map(pod), real });
     }
@@ -1043,7 +1043,7 @@
       const koszt = (n) => Math.round((1 - kary[n]) * 100);
       const sz = (nav && nav.szkic) || {};   // po „Pomiń” / wyjściu: ten sam układ i te same zaznaczenia
       const uklad = (k, el) => (sz[k] && sz[k].length === el.length ? sz[k] : null);
-      const stan = { wyb: sz.wyb ?? null, wiele: new Set(sz.wiele || []), kol: null, para: Object.assign({}, sz.para) };
+      const stan = { ed: sz.ed ? Object.assign({}, sz.ed) : null, wyb: sz.wyb ?? null, wiele: new Set(sz.wiele || []), kol: null, para: Object.assign({}, sz.para) };
       if (z.typ === "kolej") { let k = uklad("kol", z.el); if (!k) do { k = tasuj(z.el.map((_, i) => i)); } while (k.every((v, i) => v === i) && z.el.length > 1); stan.kol = k.slice(); }
       const kolO = z.o ? uklad("kolO", z.o) || tasuj(z.o.map((_, i) => i)) : null;
       const kolR = z.r ? uklad("kolR", z.r) || tasuj(z.r.map((_, i) => i)) : null;
@@ -1055,7 +1055,7 @@
         }).join("") : Array.from({ length: ile }, (_, i) => `<i class="${i < nr ? "b" : i === nr ? "a" : ""}"></i>`).join("")}</span>
         <span class="pkt">${bonus ? "" : `${Math.round(suma)} pkt`}</span></div>
         <p class="fab">${portret("s", S.motyw, 40)}<span>${esc(tok(z.fab))}</span></p>
-        ${z.typ === "klucz" ? `<p class="praktyczne">🖥️ Zadanie praktyczne – wykonaj je na komputerze</p>` : z.typ === "praktyka" ? `<p class="praktyczne">🖥️ Ćwiczenie praktyczne · ${esc(z.prog || "GIMP")}</p>` : ""}
+        ${z.typ === "klucz" ? `<p class="praktyczne">🖥️ Zadanie praktyczne – wykonaj je na komputerze</p>` : z.typ === "praktyka" ? `<p class="praktyczne">🖥️ Ćwiczenie praktyczne · ${esc(z.prog || "GIMP")}</p>` : z.typ === "kod" ? `<p class="praktyczne">⌨️ Piszesz kod – sam(a), bez wklejania</p>` : ""}
         <h2>${esc(tok(z.q))}</h2>
         ${z.wynik ? `<pre class="wynik-cmd">${esc(z.wynik)}</pre>` : ""}
         <div class="odp">${widget()}</div>
@@ -1077,6 +1077,7 @@
         if (z.typ === "praktyka") return praktykaHTML(z);
         if (z.typ === "labhaslo") return window.LABHASLO.html(z, stan);
         if (z.typ === "phish") return window.PHISH.html(z, stan);
+        if (z.typ === "kod") return window.EDYTOR.html(z, stan, z.dalej && S.kod && S.kod[z.dalej] && S.kod[z.dalej].tx);
         if (z.typ === "sym") return window.SYMSIECI.html(z, stan);
         if (z.typ === "projekt") return `<div class="projekt"><p class="mala">Wybierz jedno zadanie z listy, wykonaj je i pokaż nauczycielowi. Ocenę wystawia nauczyciel.</p>
           <select class="proj-wyb"><option value="">— wybierz zadanie —</option>${z.lista.map((t, i) => `<option value="${i}">${"★".repeat(t.g || 1)} ${esc(t.t)}</option>`).join("")}</select>
@@ -1129,13 +1130,14 @@
       if (z.typ === "praktyka") praktykaZdarzenia(w, z, stan, () => sprawdzone, wynik, { e, nr });
       if (z.typ === "labhaslo") window.LABHASLO.zdarzenia(w, z, stan, () => sprawdzone);
       if (z.typ === "phish") window.PHISH.zdarzenia(w, z, stan, () => sprawdzone);
+      if (z.typ === "kod") window.EDYTOR.zdarzenia(w, z, stan, () => sprawdzone, () => zapiszSzkic());
       if (z.typ === "sym") window.SYMSIECI.zdarzenia(w, z, stan, () => sprawdzone);
       const wp = $(".wpis", w); if (wp) { wp.focus(); wp.onkeydown = (ev) => { if (ev.key === "Enter") $("[data-spr]", w).click(); }; }
       if (stan.wyb != null) $$("[data-o]", w).forEach((x) => x.setAttribute("aria-pressed", +x.dataset.o === stan.wyb));
       $$("[data-w]", w).forEach((b) => { const i = +b.dataset.w; if (stan.wiele.has(i)) { b.setAttribute("aria-pressed", true); b.textContent = "☑ " + z.o[i]; } });
       $$("select[data-p]", w).forEach((s) => { if (stan.para[s.dataset.p] != null) s.value = stan.para[s.dataset.p]; });
       if (wp && sz.wpis) wp.value = sz.wpis;
-      const zapiszSzkic = () => { if (nav && nav.zapiszSzkic && !sprawdzone) nav.zapiszSzkic({ kolO, kolR, kol: stan.kol, wyb: stan.wyb, wiele: [...stan.wiele], para: stan.para, wpis: wp ? wp.value : "", odh: [...odh] }); };
+      const zapiszSzkic = () => { if (nav && nav.zapiszSzkic && !sprawdzone) nav.zapiszSzkic({ ed: stan.ed, kolO, kolR, kol: stan.kol, wyb: stan.wyb, wiele: [...stan.wiele], para: stan.para, wpis: wp ? wp.value : "", odh: [...odh] }); };
       const odh = new Set(sz.odh || []), kroki = $$(".prakt-kroki li", w);   // odhaczanie kroków ćwiczenia; pierwszy niezrobiony jest wyróżniony
       const rysujKroki = () => { const teraz = kroki.findIndex((_, i) => !odh.has(i)); kroki.forEach((li, i) => { li.classList.toggle("zrob", odh.has(i)); li.classList.toggle("teraz", i === teraz); li.setAttribute("aria-checked", odh.has(i)); }); };
       kroki.forEach((li, i) => {
@@ -1159,7 +1161,7 @@
           const t = $("textarea", box).value.trim(), st = $("[data-zg-st]", box); if (t.length < 5) return (st.textContent = "Napisz jednym zdaniem, co się dzieje.");
           ev.target.disabled = true; st.textContent = "Wysyłam…";
           try {
-            const r = await api("zglos", { n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, e: e.id, et: tytul(e), z: zadId(zRaw), q: String(z.q || "").replace(/<[^>]+>/g, " ").slice(0, 200), t });
+            const r = await api("zglos", { n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, e: e ? e.id : "wyzwanie", et: e ? tytul(e) : "Wyzwanie tygodnia", z: zadId(zRaw), q: String(z.q || "").replace(/<[^>]+>/g, " ").slice(0, 200), t });
             st.textContent = r && r.ok ? "✔ Wysłane. Dziękujemy!" : r && r.e === "limit" ? "Wysłano już dużo zgłoszeń – powiedz nauczycielowi na lekcji." : "✘ Nie udało się – powiedz nauczycielowi.";
           } catch (er) { st.textContent = "✘ Brak połączenia."; ev.target.disabled = false; }
         };
@@ -1207,6 +1209,12 @@
           $(".proj-wyb", w).disabled = true; $(".proj-txt", w).disabled = true;
         }
         else if (z.typ === "phish") { const r = window.PHISH.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.PHISH.pokaz(w, z, stan); }
+        else if (z.typ === "kod") {
+          const r = window.EDYTOR.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga");
+          if (r.f < 0.999 && !stan.potw) { stan.potw = true; return wynik(`Spełnione wymagania: <b>${Math.round(r.f * 100)}%</b>. Popraw kod (lista pod edytorem) albo kliknij <b>Sprawdź</b> jeszcze raz, żeby zatwierdzić ten wynik.`, "uwaga"); }
+          frakcja = r.f; dobrze = r.f >= 0.999; window.EDYTOR.pokaz(w);
+          S.kod = S.kod || {}; S.kod[e.id + ":" + nr] = window.EDYTOR.zapis(stan, z);
+        }
         else if (z.typ === "labhaslo") { const r = window.LABHASLO.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.LABHASLO.pokaz(w, stan); $$(".lh-in,[data-lhok]", w).forEach((x) => (x.disabled = true)); }
         else if (z.typ === "praktyka") {
           if (!stan.pl || !stan.pl.some(Boolean)) return wynik("Najpierw wgraj plik z wynikiem swojej pracy.", "uwaga");

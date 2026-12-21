@@ -702,6 +702,7 @@ function teoria(){
   const e=E(),w=$("#ekran");let i=0;
   const T0=window.TECZKI&&e.teczka&&window.TECZKI[e.teczka];
   if(T0&&!teoriaPelna)return teoriaKarty(e,T0);
+  if(!e.lekcje||!e.lekcje.length){krok="podglad";return rysuj();}   // etap bez teorii (samo ćwiczenie) – od razu podgląd misji
   const url=id=>`../${F.baza}${F.lekcje}#${id}`;
   w.innerHTML=`<div class="ramkaT"><div class="nawT"><button class="drugi" id="pop">◂ Poprzednia część</button><b id="tytT"></b>
     <button class="drugi" id="zoomM" title="Mniejszy tekst">A−</button><button class="drugi" id="zoomP" title="Większy tekst">A+</button>

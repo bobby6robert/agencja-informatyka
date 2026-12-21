@@ -185,7 +185,8 @@ function sprawdz(t){
 
 function ocenaTestu(sk,mx){const p=Math.round((+sk||0)/(+mx||1)*100);for(const [g,o] of F.skalaTestow)if(p>=g-1e-9)return o;return "1"}
 function poza(e,s){const al=(s.alarmy||[]).filter(a=>a.id===e.id),n=al.length,dom=s.misje&&s.misje[e.id]&&s.misje[e.id].dom,wkl=al.filter(a=>a.w).length,wyj=n-wkl;
-  return (dom?` <span title="Misja zrobiona w domu (poza lekcją) – trudniejsza pula zadań">🏠</span>`:"")+(n?` <span class="blad" title="${dom?"W domu: ":"Na lekcji: "}wyjścia z okna gry: ${wyj}${wkl?"; wklejenia odpowiedzi: "+wkl:""}">⚠${n}${wkl?` (wklejeń ${wkl})`:""}</span>`:"")}
+  const kw=Object.entries(s.kod||{}).filter(([k])=>k.startsWith(e.id+":")).reduce((a,[,v])=>a+(v.w||0),0);
+  return (kw?` <span class="blad" title="Zablokowane próby wklejenia kodu">📋${kw}</span>`:"")+(dom?` <span title="Misja zrobiona w domu (poza lekcją) – trudniejsza pula zadań">🏠</span>`:"")+(n?` <span class="blad" title="${dom?"W domu: ":"Na lekcji: "}wyjścia z okna gry: ${wyj}${wkl?"; wklejenia odpowiedzi: "+wkl:""}">⚠${n}${wkl?` (wklejeń ${wkl})`:""}</span>`:"")}
 function ocenaMisji(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p&&p.ocena!=null?`${p.ocena} (${r.ocena})`:String(r.ocena)}   // po poprawie: pierwsza (najlepsza), np. 4 (5)
 function ocenaT(r){const p=r.proby&&r.proby.length>1?r.proby[0]:null;return p?`${ocenaTestu(p.s,p.m)} (${ocenaTestu(r.s,r.m)})`:ocenaTestu(r.s,r.m)}   // kartkówka po poprawie: pierwsza (liczona)
 function nazwaHtml(g){if(!g.nz)return `<b>${esc(g.n)}</b><br><span class="blad" style="font-size:.85em">brak imienia i nazwiska</span>`;
@@ -204,7 +205,7 @@ function komorka(e,s,g){
 function komorka0(e,s){
   if(e.typ==="test"){const r=(s.testy||{})[e.id];return r?`<span class="oc">${ocenaT(r)}</span> <span class="mute">${r.s}/${r.m} · ${r.proc}%${r.proby&&r.proby.length>1?" · popr.":""}</span>${r.doOceny?` <span title="Zadania otwarte czekają na sprawdzenie (zakładka Do sprawdzenia)">📝</span>`:""}${r.kara?` <span class="blad" title="${esc(r.kara)} – ocena 1. Bez kary: ${r.sPrzedKara}/${r.m}">⛔</span> <button data-kara="${esc(e.id)}" title="Cofnij karę (np. awaria komputera)">cofnij</button>`:""}${poza(e,s)}`:"–"}
   const r=(s.misje||{})[e.id];if(!r)return "–";
-  if(e.bezPoziomu)return e.cwiczenia?(r.doOceny?`<span class="mute">⏳ do oceny (${r.doOceny})</span>`:`<span class="oc">${r.ocena||ocenaTestu(r.proc,100)}</span> <span class="mute">${r.proc}%</span>`):`${r.proc}%`;
+  if(e.bezPoziomu)return (e.cwiczenia?(r.doOceny?`<span class="mute">⏳ do oceny (${r.doOceny})</span>`:`<span class="oc">${r.ocena||ocenaTestu(r.proc,100)}</span> <span class="mute">${r.proc}%</span>`):`${r.proc}%`)+poza(e,s);
   const pop=r.proby&&r.proby.length>1?` · popr. ×${r.proby.length-1}`:"";
   return `<span class="oc" ${pop?'title="Pierwsza ocena (po poprawie)"':""}>${ocenaMisji(r)}</span> <span class="mute">${esc(F.poziomy[r.poziom].n)} · ${r.proc}%${r.podp?` · 💡${r.podp}`:""}${pop}</span>${poza(e,s)}`;
 }
@@ -449,7 +450,8 @@ function szczegoly(g){
   <div class="szczeg"><div><b>Klimat:</b> ${esc(M.nazwa)}<br><b>XP:</b> ${+g.xp||0} (${esc(stopien(+g.xp||0))})<br><b>Karty:</b> ${(s.karty||[]).length}/${Object.keys(F.karty).length}<br><b>Zagadki dodatkowe:</b> ${F.etapy.filter(e=>e.zagadka&&(s.zagadki||{})[e.id]).length}/${F.etapy.filter(e=>e.zagadka).length}<br><b>Wyzwania tygodnia:</b> ${Object.keys(s.wyzwania||{}).length}<br><b>Ostatnio:</b> ${data(g.ost)}
     <p style="margin-top:1em"><button data-pin>🔑 Resetuj PIN</button> <button data-usun style="color:var(--zle)">🗑 Usuń ucznia</button></p><p class="mute" data-st></p></div>
   <div>${F.etapy.map(e=>{const r=e.typ==="test"?(s.testy||{})[e.id]:(s.misje||{})[e.id];
-    return `<div style="margin-bottom:.5em"><b>${esc(e.tytul.det)}:</b> ${r?(e.typ==="test"?`${r.s}/${r.m} (${r.proc}%), ocena ${ocenaT(r)}, ${esc(r.test||"")}, ${data(r.data)}${r.proby&&r.proby.length>1?`<br><span class="mute">Podejścia: ${r.proby.map(p=>`${p.s}/${p.m} → ${ocenaTestu(p.s,p.m)}${p.gr?" (gr. "+esc(p.gr)+")":""}`).join("; ")}</span>`:""}`:`${e.bezPoziomu?"":esc(F.poziomy[r.poziom].n)+", "}${r.pkt}/${r.max} pkt (${r.proc}%)${r.ocena?`, ocena ${ocenaMisji(r)}`:""}, podpowiedzi: ${r.podp||0}${r.trening?`, treningi: ${r.trening}`:""}, ${data(r.data)}${proby(r)}`)
+    const kody=Object.entries(s.kod||{}).filter(([k])=>k.startsWith(e.id+":"));
+    return `<div style="margin-bottom:.5em">${kody.length?`<details><summary>⌨ Kod ucznia – ${esc(e.tytul.det)}</summary>${kody.map(([k,v])=>`<p class="mute">zadanie ${+k.split(":")[1]+1}: ${+v.k||0} klawiszy, ${Math.round((+v.s||0)/60)} min, próby wklejenia: ${+v.w||0}</p><pre style="white-space:pre-wrap;text-align:left">${esc(v.tx)}</pre>${v.css!=null?`<p class="mute">style.css</p><pre style="white-space:pre-wrap;text-align:left">${esc(v.css)}</pre>`:""}`).join("")}</details>`:""}<b>${esc(e.tytul.det)}:</b> ${r?(e.typ==="test"?`${r.s}/${r.m} (${r.proc}%), ocena ${ocenaT(r)}, ${esc(r.test||"")}, ${data(r.data)}${r.proby&&r.proby.length>1?`<br><span class="mute">Podejścia: ${r.proby.map(p=>`${p.s}/${p.m} → ${ocenaTestu(p.s,p.m)}${p.gr?" (gr. "+esc(p.gr)+")":""}`).join("; ")}</span>`:""}`:`${e.bezPoziomu?"":esc(F.poziomy[r.poziom].n)+", "}${r.pkt}/${r.max} pkt (${r.proc}%)${r.ocena?`, ocena ${ocenaMisji(r)}`:""}, podpowiedzi: ${r.podp||0}${r.trening?`, treningi: ${r.trening}`:""}, ${data(r.data)}${proby(r)}`)
       +` <button data-reset="${e.id}" title="Usuń wynik – uczeń zrobi etap od nowa">✕ usuń wynik</button>`:"<span class='mute'>nie rozpoczęto</span>"}</div>`}).join("")}</div></div></div>`;
   const st=$("[data-st]",b);
   $("[data-pin]",b).onclick=async()=>{if(!confirm(`Zresetować PIN ucznia ${g.n}? Przy następnym logowaniu ustawi nowy PIN, postęp zostaje.`))return;

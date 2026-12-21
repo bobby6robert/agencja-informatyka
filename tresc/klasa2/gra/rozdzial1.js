@@ -18,6 +18,243 @@
       f: "W kodzie podróbki jest komentarz <!-- ... -->, którego nie widać na stronie: „Następny cel: baza danych {agencja}”." }
   });
 
+  /* Zadania z pisaniem kodu (edytor.js). Każdy uczeń dostaje inne dane (gen), więc kod kolegi nie przejdzie testów. */
+  const SKLEPY = ["Bursztyn", "Kometa", "Wiewiórka", "Latarnik", "Pingwin", "Jarzębina", "Orbita", "Kaktus", "Bocian", "Malina", "Sowa", "Żagiel", "Rakieta", "Paproć", "Borsuk", "Meteor", "Konwalia", "Ryś", "Fregata", "Dynamit"];
+  const TOWARY = ["rowery", "słuchawki", "plecaki", "gry planszowe", "deskorolki", "zegarki", "namioty", "aparaty", "gitary", "lampki"];
+  const MIASTA = ["Lublinie", "Gdańsku", "Toruniu", "Opolu", "Rzeszowie", "Kielcach", "Olsztynie", "Szczecinie", "Zamościu", "Płocku"];
+  const dane = (r) => ({ s: "Sklep " + SKLEPY[r.int(0, SKLEPY.length - 1)], t: TOWARY[r.int(0, TOWARY.length - 1)], m: MIASTA[r.int(0, MIASTA.length - 1)], n: r.int(11, 98) });
+  const czysty = (x) => String(x || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/[.!]+$/, "");
+  const jest = (re) => (d, k) => re.test(k);
+  const tytulTo = (x) => (d, k) => /<title>[\s\S]*<\/title>/i.test(k) && czysty(d.title) === czysty(x);
+  const akapit = (x) => (d, k) => /<\/p>/i.test(k) && [...d.querySelectorAll("p")].some((p) => czysty(p.textContent) === czysty(x));
+  const meta = (nazwa, ok) => (d) => { const m = d.querySelector(`meta[name="${nazwa}" i]`); return !!m && ok(czysty(m.content)); };
+  const SZKIELET = [
+    ["Na początku jest <!DOCTYPE html>", jest(/^\s*<!doctype html>/i)],
+    ["Całość obejmuje <html lang=\"pl\"> … </html>", jest(/<html[^>]*\blang\s*=\s*["']pl["'][\s\S]*<\/html>/i)],
+    ["Jest część <head> … </head>", jest(/<head[\s>][\s\S]*<\/head>/i)],
+    ["Po niej część <body> … </body>", jest(/<\/head>[\s\S]*<body[\s>][\s\S]*<\/body>/i)],
+    ["W head jest <meta charset=\"UTF-8\">", jest(/<head[\s\S]*<meta\s+charset\s*=\s*["']?utf-8[\s\S]*<\/head>/i)]
+  ];
+  const strona = (tytul, tresc, wHead) => `<!DOCTYPE html>\n<html lang="pl">\n<head>\n  <meta charset="UTF-8">\n  <title>${tytul}</title>\n${wHead || ""}</head>\n<body>\n${tresc}\n</body>\n</html>`;
+  const SCIAGA = [
+    ["<p>tekst</p>", "Znacznik: otwarcie, treść, zamknięcie z ukośnikiem /. <p> to akapit."],
+    ["<!DOCTYPE html>", "Pierwsza linia: to jest strona w HTML5."],
+    ["<html lang=\"pl\"> … </html>", "Cała strona. lang=\"pl\" to atrybut: język polski."],
+    ["<head> … </head>", "Informacje o stronie – nie widać ich w oknie."],
+    ["<body> … </body>", "To, co widać na stronie. Idzie po head."],
+    ["<meta charset=\"UTF-8\">", "Kodowanie – dzięki temu działają polskie znaki. W head, bez zamykania."],
+    ["<title>Nazwa</title>", "Tytuł na karcie przeglądarki. W head."],
+    ["<meta name=\"author\" content=\"Kto\">", "Autor strony. W head."],
+    ["<meta name=\"description\" content=\"Opis\">", "Krótki opis dla wyszukiwarek. W head."],
+    ["<b>tekst</b>", "Pogrubienie."],
+    ["<!-- notatka -->", "Komentarz – nie widać go na stronie."]
+  ];
+  const K = (o) => Object.assign({ typ: "kod", zawsze: true, x: "", gen: null, sciaga: SCIAGA }, o);
+
+  const ZADANIA_KODU = [
+    K({ id: "kod-przepisz", nowe: {"t": "Znacznik i szkielet strony", "p": ["Strona to zwykły tekst. Znacznik mówi przeglądarce, czym jest dany kawałek: <p> otwiera akapit, </p> (z ukośnikiem) go zamyka.", "Każda strona ma dwie części: <head> – informacje, których nie widać (np. tytuł karty), i <body> – to, co widać."], "kod": "<html>\n<head>\n  <title>Mój klub</title>\n</head>\n<body>\n  <p>Cześć!</p>\n</body>\n</html>"}, sciagaOtwarta: true, q: "Przepisz szkielet strony", gen: (r) => { const x = dane(r), a = `Witamy! Sprzedajemy ${x.t} w ${x.m}.`; return {
+        fab: `{pomocnik}: „Zacznij od szkieletu. Tak wygląda prawdziwa strona, którą podrobiono: ${x.s}.”`, wzor: strona(x.s, `  <p>${a}</p>`),
+        testy: SZKIELET.concat([[`Tytuł karty to: ${x.s}`, tytulTo(x.s)], ["W body jest akapit <p> z tekstem ze wzoru", akapit(a)]]) }; },
+      h: ["Przepisuj linia po linii. Tab robi wcięcie.", "Każdy znacznik zamykający ma ukośnik: </title>.", "Sprawdzaj listę pod edytorem – pokazuje, czego brakuje."],
+      why: "DOCTYPE, html, head (informacje o stronie) i body (to, co widać) – ten szkielet ma każda strona." }),
+    K({ id: "kod-uzupelnij", nowe: {"t": "Pierwsze linie strony", "p": ["<!DOCTYPE html> mówi: to jest nowoczesna strona. <html lang=\"pl\"> – strona jest po polsku. lang=\"pl\" to atrybut, czyli dodatkowa informacja w znaczniku.", "<meta charset=\"UTF-8\"> włącza polskie znaki. Ten znacznik nie ma zamknięcia."], "kod": "<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Żółw</title>\n</head>\n<body>\n  <p>Zażółć gęślą jaźń.</p>\n</body>\n</html>"}, q: "Uzupełnij luki ___ w kodzie", gen: (r) => { const x = dane(r), a = `Nowa dostawa: ${x.t}, liczba sztuk: ${x.n}.`; return {
+        fab: `W odzyskanej stronie (${x.s}) brakuje fragmentów. Tytuł ma brzmieć „${x.s}”, strona jest po polsku, a tekst akapitu to: „${a}”`,
+        start: `<!DOCTYPE ___>\n<html lang="___">\n<head>\n  <meta charset="___">\n  <___>___</title>\n</head>\n<___>\n  <p>___</___>\n</body>\n</html>`,
+        testy: SZKIELET.concat([[`Tytuł karty to: ${x.s}`, tytulTo(x.s)], [`Akapit: ${a}`, akapit(a)], ["Nie została żadna luka ___", (d, k) => !k.includes("___")]]) }; },
+      h: ["Polski język to skrót pl.", "Polskie znaki zapewnia kodowanie UTF-8.", "To, co widać na stronie, jest w body."],
+      why: "Znaczniki chodzą parami: otwierający <p> i zamykający </p>." }),
+    K({ id: "kod-napraw", nowe: {"t": "Typowe błędy", "p": ["Zamknięcie bez ukośnika nie zamyka: <title>Sklep<title> to błąd, poprawnie <title>Sklep</title>.", "Przeglądarka nie zgłasza błędów – zgaduje. Dlatego każdy otwarty znacznik zamknij sam(a), także </p> i </body>."], "kod": "<body>\n  <p>Pierwszy akapit.</p>\n  <p>Drugi akapit.</p>\n</body>"}, q: "Podróbka się sypie – napraw błędy", gen: (r) => { const x = dane(r), a = `Promocja tylko dziś: ${x.t} -${x.n}%.`, b = `Odwiedź nas w ${x.m}.`; return {
+        fab: `{wrog} spieszył się i zepsuł kod. Tytuł karty ma brzmieć „${x.s}”, a autorem strony ma być „${x.s}”, nie B0. Na stronie mają być dwa osobne akapity.`,
+        start: `<!DOCTYPE htm>\n<html lang="pl">\n<head>\n  <meta charset="UTF-8">\n  <meta name="author" content="B0">\n  <title>${x.s}<title>\n</head>\n<body>\n  <p>${a}\n  <p>${b}<p>\n</html>`,
+        testy: SZKIELET.concat([[`Tytuł karty to: ${x.s}`, tytulTo(x.s)], [`Autor (meta author) to: ${x.s}`, meta("author", (v) => v === czysty(x.s))],
+          ["Dwa akapity, każdy zamknięty </p>", (d, k) => (k.match(/<p[\s>]/gi) || []).length === 2 && (k.match(/<\/p>/gi) || []).length === 2 && akapit(a)(d, k) && akapit(b)(d, k)]]) }; },
+      h: ["Porównaj pierwszą linię ze wzorem z zadania 1.", "Znacznik zamykający bez ukośnika otwiera nowy element.", "Brakuje też całego znacznika zamykającego pod koniec."],
+      why: "Jeden brakujący ukośnik potrafi zepsuć całą stronę – przeglądarka nie zgłasza błędu, tylko zgaduje." }),
+    K({ id: "kod-opis", nowe: {"t": "Metadane – informacje o stronie", "p": ["Metadane piszemy w <head>. Nie widać ich na stronie, ale czytają je przeglądarki i wyszukiwarki.", "Autor strony: <meta name=\"author\" content=\"…\">. name mówi, co to za informacja, content – jej treść."], "kod": "<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"author\" content=\"Ola\">\n  <title>Koło szachowe</title>\n</head>\n<body>\n  <p>Autora nie widać.</p>\n</body>"}, q: "Napisz stronę od zera według opisu", gen: (r) => { const x = dane(r), a = `To jest prawdziwa strona. Działamy w ${x.m}.`, b = `Uwaga na podróbki! Zgłoś je pod numerem ${x.n}.`; return {
+        fab: `{szef}: „${x.s} potrzebuje strony ostrzegawczej. Tytuł: „${x.s} – ostrzeżenie”. Autor: ${x.s}. Dwa akapity: „${a}” oraz „${b}””`,
+        testy: SZKIELET.concat([[`Tytuł: ${x.s} – ostrzeżenie`, (d, k) => tytulTo(x.s + " – ostrzeżenie")(d, k) || tytulTo(x.s + " - ostrzeżenie")(d, k)],
+          [`meta name="author" o treści ${x.s}`, meta("author", (v) => v === czysty(x.s))], [`Akapit: ${a}`, akapit(a)], [`Akapit: ${b}`, akapit(b)]]) }; },
+      h: ["Najpierw sam szkielet, potem treść.", "Autor: <meta name=\"author\" content=\"…\"> w head.", "Każdy akapit to osobna para <p> … </p>."],
+      why: "Metadane (meta) nie są widoczne na stronie, ale czytają je przeglądarki i wyszukiwarki." }),
+    K({ id: "kod-zrzut", nowe: {"t": "Pogrubienie i znacznik w znaczniku", "p": ["<b> … </b> pogrubia tekst. Znaczniki można wkładać jeden w drugi.", "Zamykaj w odwrotnej kolejności: <p><b>tekst</b></p>."], "kod": "<p><b>Uwaga!</b></p>\n<p>Trening w <b>piątek</b>.</p>"}, q: "Odtwórz stronę, którą widzisz", gen: (r) => { const x = dane(r), a = `Godziny otwarcia: od 9 do ${10 + (x.n % 9)}.`, b = `Specjalność: ${x.t}.`; return {
+        fab: "Świadek zrobił zdjęcie oryginalnej strony. Kodu nie ma – odtwórz go. Liczy się tytuł karty i tekst.",
+        cel: strona(x.s + " w " + x.m, `<p><b>${a}</b></p>\n<p>${b}</p>`),
+        testy: SZKIELET.concat([["Tytuł karty taki jak na obrazku", tytulTo(x.s + " w " + x.m)], ["Pierwszy akapit taki jak na obrazku", akapit(a)], ["Drugi akapit taki jak na obrazku", akapit(b)],
+          ["Pogrubienie tam, gdzie na obrazku (<b> albo <strong>)", (d) => [...d.querySelectorAll("b,strong")].some((e) => czysty(e.textContent) === czysty(a))]]) }; },
+      h: ["Tytuł karty widać na szarym pasku nad stroną.", "Pogrubienie to <b> … </b>.", "Znacznik pogrubienia wstaw do środka akapitu."],
+      why: "Po wyglądzie strony da się odgadnąć, jakich znaczników użyto." }),
+    K({ id: "kod-moja", maks: 4000, nowe: {"t": "Opis strony i komentarz", "p": ["<meta name=\"description\" content=\"…\"> to krótki opis strony – wyszukiwarka pokazuje go pod linkiem.", "Komentarz <!-- … --> to notatka dla Ciebie. Na stronie jej nie widać, ale każdy może ją przeczytać w kodzie."], "kod": "<head>\n  <meta name=\"description\" content=\"Strona o rowerowych wycieczkach\">\n</head>\n<body>\n  <!-- tu dodam zdjęcie -->\n  <p>Jeżdżę co sobotę.</p>\n</body>"}, q: "Zacznij własną stronę", fab: "{szef}: „Teraz Twoja strona – o czym chcesz: hobby, zespół, gra, sport. Będziemy ją rozbudowywać na kolejnych lekcjach.”",
+      testy: SZKIELET.concat([["Własny tytuł (co najmniej 3 znaki)", (d, k) => /<\/title>/i.test(k) && d.title.trim().length >= 3],
+        ["meta author z Twoim imieniem", meta("author", (v) => v.length >= 3 && v !== "b0")],
+        ["meta description – opis strony (co najmniej 20 znaków)", meta("description", (v) => v.length >= 20)],
+        ["Co najmniej dwa akapity po 30 znaków", (d, k) => (k.match(/<\/p>/gi) || []).length >= 2 && [...d.querySelectorAll("p")].filter((p) => czysty(p.textContent).length >= 30).length >= 2],
+        ["Komentarz <!-- … --> z notatką dla siebie", (d, k, pelny) => /<!--[\s\S]{3,}?-->/.test(pelny)]]),
+      h: ["Opis strony: <meta name=\"description\" content=\"…\">.", "Komentarza nie widać na stronie: <!-- notatka -->.", "Pisz własnymi słowami – to Twoja strona."],
+      why: "To początek Twojej strony. Na kolejnych lekcjach dodasz nagłówki, obrazki, linki i style." })
+  ];
+
+  /* Lekcja 2: nagłówki, grafika, odnośniki, listy, tabele. Uczeń dokłada do własnej strony z lekcji 1. */
+  const svg = (x) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" ' + x + "</svg>");
+  const PLIKI = {
+    "logo.png": svg('width="200" height="200"><circle cx="100" cy="100" r="96" fill="#1d4ed8"/><path d="M100 40l52 22v36c0 33-22 52-52 64-30-12-52-31-52-64V62z" fill="#fbbf24"/><path d="M76 100l18 18 32-36" fill="none" stroke="#1d4ed8" stroke-width="12"/>'),
+    "foto.jpg": svg('width="320" height="200"><rect width="320" height="200" fill="#7dd3fc"/><circle cx="250" cy="55" r="28" fill="#fde047"/><path d="M0 200L90 80l60 75 55-55 115 100z" fill="#166534"/>')
+  };
+  const txt = (sel, x) => (d) => [...d.querySelectorAll(sel)].some((e) => czysty(e.textContent) === czysty(x));
+  const para = (tag, ile) => (d, k) => { const o = (k.match(new RegExp(`<${tag}[\\s>]`, "gi")) || []).length, z = (k.match(new RegExp(`</${tag}>`, "gi")) || []).length; return o >= (ile || 1) && o === z; };
+  const i = (...f) => (d, k, p) => f.every((t) => t(d, k, p));
+  const ile = (sel, n) => (d) => d.querySelectorAll(sel).length >= n;
+  const obraz = (plik) => (d) => [...d.querySelectorAll("img")].some((e) => e.getAttribute("src") === plik && czysty(e.getAttribute("alt")).length >= 3);
+  const link = (href, x) => (d, k) => /<\/a>/i.test(k) && [...d.querySelectorAll("a[href]")].some((e) => e.getAttribute("href").replace(/\/$/, "") === href && (!x || czysty(e.textContent) === czysty(x)));
+  const SCIAGA2 = [
+    ["<h1> … <h6>", "Nagłówki. h1 – największy i najważniejszy, h6 – najmniejszy."],
+    ["<br>", "Nowa linia. Bez zamykania."],
+    ["<hr>", "Pozioma linia. Bez zamykania."],
+    ["<img src=\"logo.png\" alt=\"opis\" width=\"120\">", "Obrazek: src – plik, alt – opis zamiast obrazka, width – szerokość. Bez zamykania."],
+    ["<a href=\"https://adres\">napis</a>", "Odnośnik (link). href – dokąd prowadzi."],
+    ["target=\"_blank\"", "Atrybut linku: otwórz w nowej karcie."],
+    ["<a href=\"mailto:ktos@example.com\">", "Link, który otwiera pocztę."],
+    ["<h2 id=\"cennik\">  +  <a href=\"#cennik\">", "Link do miejsca na tej samej stronie."],
+    ["<ul> <li>…</li> </ul>", "Lista z kropkami."],
+    ["<ol> <li>…</li> </ol>", "Lista numerowana."],
+    ["<table border=\"1\"> … </table>", "Tabela z ramką."],
+    ["<tr> … </tr>", "Wiersz tabeli."],
+    ["<th> … </th>", "Komórka nagłówka (pogrubiona)."],
+    ["<td> … </td>", "Zwykła komórka."],
+    ["colspan=\"2\"", "Komórka na szerokość dwóch kolumn."]
+  ].concat(SCIAGA);
+  const K2 = (o) => K(Object.assign({ sciaga: SCIAGA2, pliki: PLIKI }, o));
+
+  const ZADANIA_KODU2 = [
+    K2({ id: "kod2-przepisz", nowe: {"t": "Nagłówki, akapity i linie", "p": ["<h1> to główny nagłówek strony – jeden na stronę. <h2> to nagłówek rozdziału, i tak dalej aż do <h6>.", "Enter w kodzie nie robi nowej linii na stronie. Od tego jest <br>. A <hr> rysuje poziomą kreskę. Oba nie mają zamknięcia."], "kod": "<h1>Koło szachowe</h1>\n<h2>Spotkania</h2>\n<p>Wtorek<br>Czwartek</p>\n<hr>\n<p>Zapraszamy!</p>"}, sciagaOtwarta: true, q: "Przepisz stronę z nagłówkami", gen: (r) => { const x = dane(r), h = `${x.s} w ${x.m}`, a = `Sprzedajemy ${x.t}.`; return {
+        fab: `{pomocnik}: „Podróbka krzyczy wielkimi napisami. Zobacz, jak się je robi.”`, wzor: strona(x.s, `  <h1>${h}</h1>\n  <h2>Godziny otwarcia</h2>\n  <p>Od poniedziałku do piątku<br>od 9 do 17</p>\n  <hr>\n  <p>${a}</p>`),
+        testy: SZKIELET.concat([[`Tytuł karty to: ${x.s}`, tytulTo(x.s)], [`Nagłówek h1: ${h}`, i(txt("h1", h), para("h1"))], ["Nagłówek h2: Godziny otwarcia", i(txt("h2", "Godziny otwarcia"), para("h2"))],
+          ["Przejście do nowej linii <br> w akapicie", (d) => !!d.querySelector("p br")], ["Pozioma linia <hr>", ile("hr", 1)], [`Akapit: ${a}`, akapit(a)]]) }; },
+      h: ["Nagłówek otwierasz <h1> i zamykasz </h1>.", "<br> wstaw w środku akapitu, między dniami a godzinami.", "Lista pod edytorem pokazuje, czego brakuje."],
+      why: "Nagłówki h1–h6 porządkują stronę; <br> łamie linię, <hr> oddziela części." }),
+    K2({ id: "kod2-obraz", nowe: {"t": "Obrazek na stronie", "p": ["<img> wstawia obrazek. Atrybut src mówi, który plik pokazać. Plik leży w tym samym folderze co strona, więc wystarczy sama nazwa.", "alt to opis obrazka: widać go, gdy plik się nie wczyta, i czyta go program dla osób niewidomych. width ustawia szerokość w pikselach. <img> nie ma zamknięcia.", "🎮 W grze pliki logo.png i foto.jpg są już wgrane – niczego nie pobierasz.", "💻 Na swoim komputerze: 1) zrób folder i zapisz w nim index.html, 2) do tego samego folderu zapisz obrazek (własne zdjęcie albo z Internetu na wolnej licencji: prawy przycisk → Zapisz obraz jako…), 3) w src wpisz dokładnie jego nazwę z końcówką, np. foto.jpg."], "kod": "<h2>Nasze logo</h2>\n<img src=\"logo.png\" alt=\"Logo klubu\" width=\"100\">"}, q: "Uzupełnij luki ___ w kodzie", gen: (r) => { const x = dane(r), w = 100 + (x.n % 6) * 20, h = `Poznaj ${x.s}`, al = `Logo firmy ${x.s}`; return {
+        fab: `Na odzyskanej stronie brakuje logo. Plik nazywa się logo.png, opis: „${al}”, szerokość: ${w}. Nagłówek największego stopnia: „${h}”. Pod spodem pozioma linia.`,
+        start: strona(x.s, `  <___>${h}</___>\n  <img ___="logo.png" ___="___" ___="${w}">\n  <___>\n  <p>Prawdziwa strona ma swoje logo.</p>`),
+        testy: [[`Nagłówek h1: ${h}`, i(txt("h1", h), para("h1"))], ["Obrazek pokazuje plik logo.png", (d) => !!d.querySelector('img[src="logo.png"]')], [`Opis obrazka (alt): ${al}`, (d) => [...d.querySelectorAll("img")].some((e) => czysty(e.getAttribute("alt")) === czysty(al))],
+          [`Szerokość (width): ${w}`, (d) => !!d.querySelector(`img[width="${w}"]`)], ["Pozioma linia pod logo", ile("img ~ hr", 1)], ["Nie została żadna luka ___", (d, k) => !k.includes("___")]] }; },
+      h: ["Największy nagłówek to h1.", "Plik to src, opis to alt, szerokość to width.", "Pozioma linia to <hr>."],
+      why: "src wskazuje plik, alt opisuje obrazek, width ustala szerokość." }),
+    K2({ id: "kod2-napraw", nowe: {"t": "Odnośniki (linki)", "p": ["Link to <a href=\"adres\">napis</a>. Napis widać, a adres z href jest ukryty – dlatego przed kliknięciem warto go sprawdzić!", "target=\"_blank\" otwiera link w nowej karcie. href=\"mailto:adres\" otwiera pocztę."], "kod": "<p><a href=\"https://www.wikipedia.org\" target=\"_blank\">Encyklopedia</a></p>\n<p><a href=\"mailto:klub@example.com\">Napisz do nas</a></p>"}, q: "Podróbka się sypie – napraw błędy", gen: (r) => { const x = dane(r), h = `Uwaga, ${x.t}!`, adr = "https://www.gov.pl/web/baza-wiedzy"; return {
+        fab: `Popraw: nagłówek h1 „${h}”, obrazek foto.jpg z opisem, link „Poradnik bezpieczeństwa” do ${adr} i listę z dwoma punktami.`,
+        start: strona(x.s, `  <h1>${h}</h2>\n  <img scr="foto.jpg">\n  <p><a herf="${adr}">Poradnik bezpieczeństwa</p>\n  <ul>\n    <li>Sprawdź adres\n    <li>Nie podawaj haseł\n  </ol>`),
+        testy: [[`Nagłówek h1 poprawnie zamknięty`, i(txt("h1", h), para("h1"), (d, k) => !/<\/h2>/i.test(k))], ["Obrazek foto.jpg się wyświetla i ma opis (alt)", obraz("foto.jpg")], ["Link prowadzi pod właściwy adres i jest zamknięty", link(adr, "Poradnik bezpieczeństwa")],
+          ["Lista: dwa punkty, każdy zamknięty </li>", i(para("li", 2), ile("ul > li", 2))], ["Lista kończy się takim znacznikiem, jakim się zaczęła", (d, k) => para("ul")(d, k) && !/<\/ol>/i.test(k)]] }; },
+      h: ["Porównaj znaczniki otwierające z zamykającymi.", "Literówki w atrybutach: src i href.", "Obrazek potrzebuje jeszcze alt=\"…\"."],
+      why: "Literówka w nazwie atrybutu nie daje błędu – przeglądarka po prostu go ignoruje." }),
+    K2({ id: "kod2-listy", nowe: {"t": "Listy", "p": ["<ul> to lista z kropkami, <ol> – numerowana (gdy liczy się kolejność). Każdy punkt to <li> … </li>.", "Najpierw otwierasz listę, w środku punkty, na końcu zamykasz listę."], "kod": "<h2>Plecak</h2>\n<ul>\n  <li>zeszyt</li>\n  <li>piórnik</li>\n</ul>\n<h2>Plan</h2>\n<ol>\n  <li>Wstań</li>\n  <li>Zjedz śniadanie</li>\n</ol>"}, q: "Napisz treść strony według opisu", gen: (r) => { const x = dane(r), tel = `Zadzwoń pod numer ${x.n}`, mail = "mailto:pomoc@example.com"; return {
+        fab: `{szef}: „Ostrzeżmy klientów (${x.s}). Nagłówek h1 „Uwaga na podróbki”. Lista numerowana: „Sprawdź adres strony”, „Nie podawaj haseł”, „${tel}”. Lista z kropkami: „${x.t}” i „gwarancja”. Na dole link „Napisz do nas” na adres pomoc@example.com.”`,
+        start: strona(x.s, "  "),
+        testy: [["Nagłówek h1: Uwaga na podróbki", i(txt("h1", "Uwaga na podróbki"), para("h1"))], ["Lista numerowana z trzema punktami", i(ile("ol > li", 3), para("ol"))],
+          ["Punkty: adres strony i hasła", i(txt("ol li", "Sprawdź adres strony"), txt("ol li", "Nie podawaj haseł"))], [`Punkt: ${tel}`, txt("ol li", tel)],
+          [`Lista z kropkami: ${x.t} i gwarancja`, i(txt("ul li", x.t), txt("ul li", "gwarancja"), para("ul"))], ["Wszystkie punkty zamknięte </li>", para("li", 5)], ["Link „Napisz do nas” otwiera pocztę", link(mail, "Napisz do nas")]] }; },
+      h: ["Numerowana to <ol>, z kropkami <ul>.", "Każdy punkt: <li>tekst</li>.", "Adres poczty zaczyna się od mailto:"],
+      why: "ol – gdy ważna kolejność, ul – gdy nie; punkty to li." }),
+    K2({ id: "kod2-tabela", wysCel: 260, nowe: {"t": "Tabele", "p": ["<table> to tabela. W niej wiersze <tr>, a w wierszu komórki: <th> (nagłówek, pogrubiony) albo <td> (zwykła). border=\"1\" rysuje ramkę.", "colspan=\"2\" rozciąga komórkę na dwie kolumny – wtedy w tym wierszu jest o jedną komórkę mniej."], "kod": "<table border=\"1\">\n  <tr><th colspan=\"2\">Turniej</th></tr>\n  <tr><th>Gracz</th><th>Punkty</th></tr>\n  <tr><td>Ola</td><td>5</td></tr>\n</table>"}, q: "Odtwórz stronę, którą widzisz", gen: (r) => { const x = dane(r), a = `${x.n} zł`, t = x.t, pr = `Promocja w ${x.m}`; return {
+        fab: "Świadek zrobił zdjęcie prawdziwego cennika. Odtwórz go: nagłówek h2 i tabelę z ramką.",
+        start: strona("Cennik", "  "),
+        cel: strona("Cennik", `<h2>Cennik firmy ${x.s}</h2>\n<table border="1">\n<tr><th colspan="2">${pr}</th></tr>\n<tr><th>Towar</th><th>Cena</th></tr>\n<tr><td>${t}</td><td>${a}</td></tr>\n<tr><td>dostawa</td><td>9 zł</td></tr>\n</table>`),
+        testy: [["Nagłówek h2 taki jak na obrazku", i(txt("h2", `Cennik firmy ${x.s}`), para("h2"))], ["Tabela z ramką (border=\"1\")", i((d) => !!d.querySelector('table[border="1"]'), para("table"))], ["Cztery wiersze <tr>", i(ile("tr", 4), para("tr", 4))],
+          [`Pierwszy wiersz: „${pr}” na dwie kolumny`, (d) => [...d.querySelectorAll('th[colspan="2"]')].some((e) => czysty(e.textContent) === czysty(pr))], ["Nagłówki Towar i Cena w komórkach <th>", i(txt("th", "Towar"), txt("th", "Cena"))],
+          ["Dwa wiersze z danymi w komórkach <td>", i(txt("td", t), txt("td", a), txt("td", "dostawa"), txt("td", "9 zł"), para("td", 4))]] }; },
+      h: ["Zacznij od <table border=\"1\"> i jednego wiersza <tr>.", "Szeroka komórka: <th colspan=\"2\">.", "Każdy wiersz: <tr> komórki </tr>."],
+      why: "tr to wiersz, th i td to komórki, colspan łączy je w poziomie." }),
+    K2({ id: "kod2-moja", dalej: "m1:5", maks: 4000, nowe: {"t": "Spis treści na stronie", "p": ["Nagłówkowi można nadać nazwę: <h2 id=\"zdjecia\">. Nazwa id nie może się powtarzać.", "Link <a href=\"#zdjecia\">Zdjęcia</a> przewija stronę do tego miejsca. Tak powstaje spis treści. (W podglądzie linki są wyłączone.)"], "kod": "<a href=\"#mecze\">Mecze</a>\n<h2 id=\"mecze\">Mecze</h2>\n<p>Gramy w soboty.</p>"}, q: "Rozbuduj własną stronę", fab: "{szef}: „Wracamy do Twojej strony. Dodaj nagłówki, obrazek, listę, tabelę i linki.” Gotowe obrazki: logo.png i foto.jpg.", start: strona("Moja strona", "  "),
+      testy: SZKIELET.concat([["Własny tytuł (co najmniej 3 znaki)", (d, k) => /<\/title>/i.test(k) && d.title.trim().length >= 3 && d.title.trim() !== "Moja strona"],
+        ["Główny nagłówek h1 (jeden)", i((d) => d.querySelectorAll("h1").length === 1, para("h1"))], ["Co najmniej dwa nagłówki h2", i(ile("h2", 2), para("h2", 2))],
+        ["Obrazek logo.png albo foto.jpg z Twoim opisem (alt)", (d) => obraz("logo.png")(d) || obraz("foto.jpg")(d)], ["Lista z co najmniej trzema punktami", i(ile("ul > li, ol > li", 3), para("li", 3))],
+        ["Tabela: nagłówki <th> i co najmniej dwa wiersze", i(ile("table th", 1), ile("table tr", 2), ile("table td", 1), para("table"))],
+        ["Link do innej strony (https://…)", (d, k) => /<\/a>/i.test(k) && [...d.querySelectorAll('a[href^="https://"]')].some((e) => e.textContent.trim().length >= 3)],
+        ["Spis treści: link #nazwa prowadzący do nagłówka z id", (d) => [...d.querySelectorAll('a[href^="#"]')].some((e) => { const n = e.getAttribute("href").slice(1); return !!n && !!d.getElementById(n); })]]),
+      h: ["Dopisuj po kawałku i patrz na podgląd.", "Link w spisie: href=\"#nazwa\", a nagłówek: id=\"nazwa\" (bez #).", "Tabela: <table border=\"1\">, wiersze <tr>, komórki <th> i <td>."],
+      why: "Masz stronę z nagłówkami, grafiką, listą, tabelą i linkami. Na następnej lekcji nadasz jej wygląd w CSS." })
+  ];
+
+  /* Lekcja 3: CSS, kolory, SEO, telefon. Testy czytają style ucznia przez CSSOM (bez wyświetlania strony). */
+  const reguly = (d) => { const s = new CSSStyleSheet(); s.replaceSync([...d.querySelectorAll("style")].map((e) => e.textContent).join("\n")); return [...s.cssRules]; };
+  const waga = (x) => (x.match(/#/g) || []).length * 100 + (x.match(/[.:\[]/g) || []).length * 10 + (/^[a-z]/i.test(x) ? 1 : 0);
+  const styl = (d, sel, co, lista) => {
+    const el = d.querySelector(sel); if (!el) return "";
+    const p = (lista || reguly(d)).filter((r) => r.selectorText).map((r) => { const m = r.selectorText.split(",").map((x) => x.trim()).filter((x) => { try { return el.matches(x); } catch (e) { return false; } }); return m.length ? { w: Math.max(...m.map(waga)), v: r.style.getPropertyValue(co) } : null; })
+      .filter((x) => x && x.v).sort((a, b) => a.w - b.w);
+    return (!lista && el.style.getPropertyValue(co)) || (p.length ? p[p.length - 1].v : "");
+  };
+  const barwa = (v) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = "#010203"; c.fillStyle = v || "#010203"; return c.fillStyle; };
+  const goly = (v) => String(v).replace(/["'\s]/g, "").toLowerCase();
+  const kolorTo = (sel, co, v) => (d) => barwa(styl(d, sel, co)) === barwa(v);
+  const cssTo = (sel, co, v) => (d) => goly(styl(d, sel, co)).split(",")[0] === goly(v);
+  const telefon = (d) => reguly(d).filter((r) => r.media && /max-width:\s*600px/.test(r.media.mediaText)).flatMap((r) => [...r.cssRules]);
+  const viewport = meta("viewport", (v) => v.includes("width=device-width"));
+  const maLink = (d, k, pelny, html) => /<head[\s\S]*<link\b(?=[^>]*\brel\s*=\s*["']stylesheet["'])(?=[^>]*\bhref\s*=\s*["']style\.css["'])[^>]*>[\s\S]*<\/head>/i.test(html);
+  const LINKCSS = '  <link rel="stylesheet" type="text/css" href="style.css">\n';
+  const TLA = ["#fff8e1", "#e8f5e9", "#e3f2fd", "#fce4ec", "#f3e5f5"], NAPISY = ["#99680a", "#1b5e20", "#0d47a1", "#880e4f", "#4a148c"];
+  const SCIAGA3 = [
+    ["<link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\">", "W head index.html – dołącza plik ze stylami."],
+    ["selektor { właściwość: wartość; }", "Reguła CSS. Dwukropek między, średnik na końcu."],
+    ["color: #0d47a1;", "Kolor tekstu."],
+    ["background-color: #e3f2fd;", "Kolor tła."],
+    ["#RRGGBB", "Kolor szesnastkowo: czerwony, zielony, niebieski (00 – brak, ff – najwięcej)."],
+    ["font-family: Verdana;", "Czcionka."],
+    ["font-size: 20px;", "Wielkość liter."],
+    ["text-align: center;", "Wyśrodkowanie tekstu."],
+    [".uwaga { }  +  class=\"uwaga\"", "Klasa – może być na wielu elementach."],
+    ["#stopka { }  +  id=\"stopka\"", "Identyfikator – tylko jeden element."],
+    ["max-width: 100%; height: auto;", "Obrazek nie wystaje poza ekran."],
+    ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "Telefon pokazuje stronę w swojej szerokości."],
+    ["@media (max-width: 600px) { … }", "Style tylko dla wąskich ekranów."]
+  ].concat(SCIAGA2);
+  const K3 = (o) => K(Object.assign({ sciaga: SCIAGA3, pliki: PLIKI }, o));
+
+  const ZADANIA_KODU3 = [
+    K3({ id: "kod3-przepisz", nowe: {"t": "Style CSS – wygląd strony", "p": ["HTML mówi, co jest na stronie, a CSS – jak to wygląda. Style piszemy w osobnym pliku style.css, a w head pliku index.html dołączamy go znacznikiem <link>.", "Reguła: selektor { właściwość: wartość; }. Selektor wskazuje, kogo malujemy, np. h1. Między plikami przełączasz się zakładkami nad kodem."], "kod": "<head>\n  <link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\">\n</head>\n<body>\n  <h1>Koło szachowe</h1>\n  <p>Gramy w piątki.</p>\n</body>", "css": "body { background-color: lightyellow; }\nh1 { color: darkgreen; }"}, sciagaOtwarta: true, q: "Przepisz stronę i jej arkusz stylów", css: "", gen: (r) => { const x = dane(r), t = TLA[x.n % 5], c = NAPISY[x.n % 5]; return {
+        fab: "{pomocnik}: „Style to przebranie strony. Podróbka przebrała się za nas.”",
+        wzor: strona(x.s, `  <h1>${x.s}</h1>\n  <p>Sprzedajemy ${x.t}.</p>`, LINKCSS), wzorCss: `body {\n  background-color: ${t};\n  font-family: Arial;\n}\nh1 {\n  color: ${c};\n}`,
+        testy: SZKIELET.concat([["index.html dołącza style.css (<link> w head)", maLink], [`Tło strony: ${t}`, kolorTo("body", "background-color", t)], ["Czcionka Arial", cssTo("body", "font-family", "Arial")], [`Kolor nagłówka h1: ${c}`, kolorTo("h1", "color", c)]]) }; },
+      h: ["Klamra { otwiera regułę, } ją zamyka.", "Po każdej wartości średnik.", "<link> wpisz w index.html przed </head>, reguły w style.css."],
+      why: "selektor { właściwość: wartość; } – tak zbudowana jest każda reguła CSS." }),
+    K3({ id: "kod3-kolory", nowe: {"t": "Kolory i czcionki", "p": ["Kolor podasz nazwą (red, navy) albo szesnastkowo #RRGGBB: #ff0000 to czerwony, #000000 czarny, #ffffff biały.", "color – kolor liter, background-color – tło, font-family – czcionka, font-size – wielkość, text-align – wyrównanie."], "kod": "<link rel=\"stylesheet\" href=\"style.css\">\n<h2>Ogłoszenie</h2>\n<p>Trening odwołany.</p>", "css": "h2 { color: #0000ff; text-align: center; }\np { font-family: Georgia; font-size: 22px; }"}, q: "Uzupełnij luki ___ w obu plikach", gen: (r) => { const x = dane(r), t = TLA[x.n % 5], px = 18 + (x.n % 4) * 2; return {
+        fab: `Oryginał: tło ${t}, czcionka Tahoma, nagłówek h1 w kolorze #99680a i wyśrodkowany, litery w akapicie ${px}px.`,
+        start: strona(x.s, `  <h1>${x.s}</h1>\n  <p>Sprzedajemy ${x.t} w ${x.m}.</p>`, `  <link rel="___" type="text/css" href="___">\n`), css: `body { ___: ${t}; ___: Tahoma; }\nh1 { ___: #99680a; text-align: ___; }\np { font-___: ${px}px; }`,
+        testy: [["index.html dołącza style.css", maLink], [`Tło strony: ${t}`, kolorTo("body", "background-color", t)], ["Czcionka Tahoma", cssTo("body", "font-family", "Tahoma")], ["Kolor nagłówka #99680a", kolorTo("h1", "color", "#99680a")],
+          ["Nagłówek wyśrodkowany", cssTo("h1", "text-align", "center")], [`Akapit: litery ${px}px`, cssTo("p", "font-size", px + "px")], ["Nie została żadna luka ___", (d, k) => !k.includes("___")]] }; },
+      h: ["Tło to background-color, czcionka to font-family.", "Kolor liter to color, środek to center.", "Wielkość liter: font-size."],
+      why: "color maluje litery, background-color – tło; rozmiar to font-size." }),
+    K3({ id: "kod3-klasy", nowe: {"t": "Klasy i identyfikatory", "p": ["Gdy chcesz pomalować tylko wybrane elementy, nadaj im klasę: class=\"wazne\", a w CSS napisz .wazne (z kropką).", "id=\"stopka\" to nazwa jednego elementu; w CSS #stopka (z krzyżykiem). Uwaga: brak średnika psuje dwie linie naraz."], "kod": "<link rel=\"stylesheet\" href=\"style.css\">\n<p class=\"wazne\">Zapisy do piątku!</p>\n<p id=\"stopka\">Autor: Ola</p>", "css": ".wazne { color: red; }\n#stopka { font-size: 12px; }"}, q: "Style nie działają – napraw oba pliki", gen: (r) => { const x = dane(r), t = TLA[x.n % 5], c = NAPISY[x.n % 5]; return {
+        fab: `Ma być: tło ${t}, czcionka Verdana, nagłówek w kolorze ${c}, ramka „uwaga” na żółtym tle (yellow), stopka 12px.`,
+        start: strona(x.s, `  <h1>${x.s}</h1>\n  <p class="uwaga">Uwaga na podróbki!</p>\n  <p id="stopka">${x.s}, ${x.n}</p>`, `  <link rel="stylesheet" type="text/css" href="styl.css">\n`),
+        css: `body {\n  background-color: ${t}\n  font-family: Verdana;\n}\nh1 {\n  colour: ${c};\n}\nuwaga {\n  background-color: yellow;\n}\n#stopka {\n  font-size = 12px;\n}`,
+        testy: [["index.html dołącza style.css (sprawdź nazwę pliku)", maLink], [`Tło ${t} i czcionka Verdana`, (d) => kolorTo("body", "background-color", t)(d) && cssTo("body", "font-family", "Verdana")(d)], [`Nagłówek w kolorze ${c}`, kolorTo("h1", "color", c)],
+          ["Akapit z klasą uwaga ma żółte tło", kolorTo(".uwaga", "background-color", "yellow")], ["Stopka ma litery 12px", cssTo("#stopka", "font-size", "12px")]] }; },
+      h: ["Każda linia w regule kończy się średnikiem.", "Po angielsku „kolor” w CSS to color.", "Klasa ma w CSS kropkę, a po właściwości stoi dwukropek."],
+      why: "Przeglądarka po cichu pomija błędne linie – dlatego style „nie działają” bez komunikatu." }),
+    K3({ id: "kod3-seo", nowe: {"t": "SEO – żeby wyszukiwarka znalazła", "p": ["SEO to pozycjonowanie. Wyszukiwarka czyta: tytuł karty <title>, opis <meta name=\"description\">, nagłówek h1 i opisy obrazków alt.", "Pisz w nich słowa, których ludzie naprawdę szukają. Jeden h1 na stronie. Dobry alt pomaga też osobom niewidomym."], "kod": "<head>\n  <title>Rowery w Lublinie – sklep Kometa</title>\n  <meta name=\"description\" content=\"Sklep Kometa: rowery miejskie i górskie w Lublinie, serwis i porady.\">\n</head>\n<body>\n  <h1>Rowery w Lublinie</h1>\n  <img src=\"logo.png\" alt=\"Logo sklepu rowerowego Kometa\" width=\"120\">\n</body>"}, q: "Napisz stronę przyjazną wyszukiwarce", gen: (r) => { const x = dane(r), ma = (v) => czysty(v).includes(czysty(x.t)); return {
+        fab: `{szef}: „Podróbka jest w wyszukiwarce wyżej niż ${x.s}. Napisz: tytuł (20–60 znaków) z nazwą „${x.s}” i słowem „${x.t}”, opis (50–160 znaków) ze słowem „${x.t}”, jeden h1 z tym słowem i obrazek logo.png z opisem alt (co najmniej 10 znaków).”`,
+        start: strona("", "  "),
+        testy: [[`Tytuł 20–60 znaków z „${x.s}” i „${x.t}”`, (d, k) => { const v = d.title.trim(); return /<\/title>/i.test(k) && v.length >= 20 && v.length <= 60 && ma(v) && czysty(v).includes(czysty(x.s)); }],
+          [`Opis (description) 50–160 znaków ze słowem „${x.t}”`, meta("description", (v) => v.length >= 50 && v.length <= 160 && ma(v))], [`Jeden nagłówek h1 ze słowem „${x.t}”`, (d, k) => para("h1")(d, k) && d.querySelectorAll("h1").length === 1 && ma(d.querySelector("h1").textContent)],
+          ["Obrazek logo.png z opisem alt (co najmniej 10 znaków)", (d) => [...d.querySelectorAll('img[src="logo.png"]')].some((e) => czysty(e.getAttribute("alt")).length >= 10)]] }; },
+      h: ["Tytuł np.: towar, miasto, nazwa sklepu.", "Opis: <meta name=\"description\" content=\"…\"> w head.", "alt opisuje, co jest na obrazku."],
+      why: "Tytuł, opis, h1 i alt to miejsca, w których wyszukiwarka szuka słów." }),
+    K3({ id: "kod3-telefon", telefon: true, nowe: {"t": "Strona na telefonie", "p": ["Dodaj <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">, a obrazkom max-width: 100%, żeby nie wystawały.", "@media (max-width: 600px) { … } to style tylko dla wąskich ekranów. W środku piszesz zwykłe reguły – uważaj na dwie klamry zamykające."], "kod": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"stylesheet\" href=\"style.css\">\n<h1>Wąsko? Czerwono!</h1>\n<img src=\"foto.jpg\" alt=\"Widok na góry\" width=\"600\">", "css": "h1 { color: navy; }\nimg { max-width: 100%; height: auto; }\n@media (max-width: 600px) {\n  h1 { color: red; }\n}"}, q: "Dopasuj stronę do telefonu", gen: (r) => { const x = dane(r), t = TLA[x.n % 5]; return {
+        fab: "Na telefonie zdjęcie wystaje, a napis jest za duży. Dodaj: meta viewport, obrazkom max-width: 100% i height: auto, a dla ekranów do 600px: h1 ma mieć 24px, a tło strony ma być białe (white). Sprawdź przyciskiem „Telefon”.",
+        start: strona(x.s, `  <h1>Nowość: ${x.t}</h1>\n  <img src="foto.jpg" alt="Widok na góry" width="700">\n  <p>${x.s} zaprasza.</p>`, LINKCSS), css: `body { background-color: ${t}; }\nh1 { font-size: 48px; }`,
+        testy: [["meta viewport z width=device-width", viewport], ["Obrazki mają max-width: 100%", cssTo("img", "max-width", "100%")], ["W @media (max-width: 600px) nagłówek h1 ma 24px", (d) => goly(styl(d, "h1", "font-size", telefon(d))) === "24px"],
+          ["W @media (max-width: 600px) tło jest białe", (d) => barwa(styl(d, "body", "background-color", telefon(d))) === barwa("white")], ["Na dużym ekranie h1 nadal ma 48px", (d) => goly(styl(d, "h1", "font-size")) === "48px" && telefon(d).length > 0]] }; },
+      h: ["viewport dopisz w head.", "Reguła dla obrazków: img { max-width: 100%; height: auto; }", "@media (max-width: 600px) { h1 { … } body { … } }"],
+      why: "Jedna strona, dwa wyglądy: @media zmienia style zależnie od szerokości ekranu." }),
+    K3({ id: "kod3-moja", dalej: "m2:5", maks: 6000, telefon: true, nowe: {"t": "Czytelność i dostępność", "p": ["Ciemny tekst na jasnym tle (albo odwrotnie) – słaby kontrast męczy, a niektórzy nic nie przeczytają. Jedna, dwie czcionki wystarczą.", "Każdy obrazek ma alt, strona ma lang=\"pl\" i nagłówki po kolei. To jest dostępność cyfrowa."], "kod": "<link rel=\"stylesheet\" href=\"style.css\">\n<p class=\"wazne\">Czytelne!</p>\n<p>Też czytelne.</p>", "css": "body { background-color: #111111; color: #ffffff; }\n.wazne { color: #ffd54f; }"}, q: "Ubierz własną stronę", fab: "{szef}: „Twoja strona ma treść. Teraz nadaj jej własny wygląd – czytelny też na telefonie.”", start: strona("Moja strona", "  "), css: "",
+      testy: SZKIELET.concat([["Własny tytuł (co najmniej 3 znaki)", (d, k) => /<\/title>/i.test(k) && d.title.trim().length >= 3 && d.title.trim() !== "Moja strona"], ["meta description (co najmniej 20 znaków)", meta("description", (v) => v.length >= 20)], ["index.html dołącza style.css (<link> w head)", maLink],
+        ["Własny kolor tła i tekstu (body), różne od siebie", (d) => { const t = styl(d, "body", "background-color"), c = styl(d, "body", "color"); return !!t && !!c && barwa(t) !== barwa(c); }], ["Kolor nagłówka h1", (d) => !!styl(d, "h1", "color")],
+        ["Klasa w CSS (.nazwa) użyta na stronie", (d) => reguly(d).some((r) => (r.selectorText || "").split(",").some((s) => { s = s.trim(); if (s[0] !== ".") return false; try { return !!d.querySelector(s); } catch (e) { return false; } }))],
+        ["meta viewport", viewport], ["Styl dla telefonu: @media (max-width: 600px)", (d) => telefon(d).some((r) => r.style && r.style.length)],
+        ["Każdy obrazek ma alt i mieści się na ekranie (max-width: 100%)", (d) => [...d.querySelectorAll("img")].every((e) => czysty(e.getAttribute("alt")).length >= 3) && (!d.querySelector("img") || goly(styl(d, "img", "max-width")) === "100%")]]),
+      h: ["Najpierw <link> w index.html, potem w style.css: body { background-color: …; color: …; }", "Klasa: .wazne { … } w style.css i class=\"wazne\" w znaczniku.", "Na końcu arkusza: @media (max-width: 600px) { … }"],
+      why: "Masz własną stronę z treścią i wyglądem – taką opublikujesz w kolejnym temacie." })
+  ];
+
   F.etapy.push(
     {
       id: "prolog", typ: "misja", lekcja: "Wprowadzenie do rozdziału 1", tytul: { det: "Lustrzana strona" },
@@ -55,664 +292,89 @@
     },
 
     {
-      id: "m1", typ: "misja", losuj: 6, lekcja: "Strony WWW (1/3) · HTML, struktura strony", tytul: { det: "Kod podróbki" },
+      id: "m1", typ: "misja", bezPoziomu: true, cwiczenia: true, zPodrecznika: true, lekcja: "Strony WWW (1/3) · HTML, struktura strony", tytul: { det: "Kod podróbki" },
       lekcje: [["l1", "1.1 Jak stworzyć stronę WWW?"], ["l2", "1.2 Poznajemy język HTML"]],
       karta: "c1",
       wstep: W([
         ["n", "Poprzednio: {wrog} postawił w sieci kopię strony {agencja}."],
         ["p", "Mam kod źródłowy podróbki. Są tam znaczniki, atrybuty i dwie wielkie części: HEAD i BODY."],
-        ["s", "Musisz czytać ten kod jak list. Każdy znacznik coś zdradza."],
-        ["s", "Wybierz poziom."]
+        ["s", "Czytać to za mało. Żeby złapać {wrog}, musisz sam(a) pisać taki kod."],
+        ["s", "Po lewej piszesz, po prawej od razu widzisz stronę. Niczego nie wkleisz z zewnątrz."]
       ]),
       koniec: W([
-        ["p", "W części HEAD, w metadanych, jest pole autora…"],
+        ["p", "W części HEAD podróbki, w metadanych, jest pole autora…"],
         ["n", "<meta name=\"author\" content=\"B0\">"],
-        ["s", "B0. Znowu ten podpis. Tytuł strony na karcie przeglądarki też skopiował od nas co do litery."],
+        ["s", "B0. Znowu ten podpis. A Ty masz już pierwszą własną stronę."],
         ["s", "Sprawdźmy, co pokazuje część BODY."]
       ]),
-      zadania: {
-        rekrut: [
-          { typ: "wybor", fab: "{pomocnik} znalazł znacznik zamykający.",
-            q: "Który zapis jest znacznikiem zamykającym?",
-            o: ["</p>", "<p>", "<p/>", "[p]"], a: 0,
-            h: ["Zamykający ma dodatkowy znak.", "To ukośnik.", "Ukośnik stoi przed nazwą."],
-            why: "Znacznik zamykający ma ukośnik przed nazwą, np. </p>." },
-          { typ: "wybor", fab: "Podróbka ma rozszerzenie pliku, które warto znać.",
-            q: "Jakie rozszerzenia mają pliki stron WWW?",
-            o: ["html lub htm", "txt lub doc", "exe lub bat", "png lub jpg"], a: 0,
-            h: ["htm to wersja z czasów DOS.", "Od nazwy języka.", "html…"],
-            why: "Pliki stron mają rozszerzenie html lub htm." },
-          { typ: "wiele", fab: "Strona dzieli się na dwie części. Co widzi użytkownik?",
-            q: "Zaznacz WSZYSTKIE elementy, które umieszczamy w części BODY.",
-            o: ["Akapit z tekstem", "Zdjęcie", "Tabela", "Tytuł strony <title>", "Kodowanie znaków <meta charset>"], a: [0, 1, 2],
-            h: ["HEAD to informacje dla przeglądarki.", "BODY to to, co widzi użytkownik.", "Tytuł jest w HEAD, choć widać go na karcie."],
-            why: "Tytuł i metadane są w HEAD, a teksty i zdjęcia – w BODY." },
-          { typ: "wybor", fab: "{szef} pyta, gdzie w znaczniku stoi atrybut href.",
-            q: "Gdzie zapisujemy atrybuty znacznika?",
-            o: ["W znaczniku otwierającym", "W znaczniku zamykającym", "W osobnym pliku", "Za znacznikiem zamykającym"], a: 0,
-            h: ["Atrybut rozszerza działanie znacznika od początku.", "Oddzielamy go spacją od nazwy.", "W otwierającym."],
-            why: "Atrybuty trafiają do znacznika otwierającego, a ich wartości – do cudzysłowu." },
-          { typ: "wybor", fab: "Pierwsza linia kodu podróbki to <!DOCTYPE html>.",
-            q: "Co oznacza ta linia?",
-            o: ["Informuje przeglądarkę, że dokument to plik HTML", "Wstawia nagłówek", "Zamyka stronę", "Dodaje obraz"], a: 0,
-            h: ["Jest na samym początku pliku.", "Mówi, jaki to typ dokumentu.", "DOCTYPE = typ dokumentu."],
-            why: "<!DOCTYPE html> informuje przeglądarkę, że dokument jest plikiem HTML." },
-          { typ: "wybor", fab: "{pomocnik} zapisał kopię podróbki w Notatniku i powstał plik .txt.",
-            q: "Jak w Notatniku zapisać plik z rozszerzeniem html?",
-            o: ["Wybrać typ „Wszystkie pliki” i dopisać rozszerzenie", "Nic nie zmieniać", "Zapisać jako dokument Word", "Zmienić ikonę pliku"], a: 0,
-            h: ["Notatnik sam dopisuje .txt.", "Zmień typ pliku.", "„Wszystkie pliki”."],
-            why: "Bez zmiany typu na „Wszystkie pliki” Notatnik doda rozszerzenie .txt." },
-          { typ: "wybor", fab: "{pomocnik} czyta kod podróbki i sprawdza znaczniki.",
-            q: "x",
-            wz: [
-              { q: "Którym znacznikiem tworzymy akapit tekstu?", o: ["<p>", "<a>", "<img>", "<table>"], a: 0 },
-              { q: "Którym znacznikiem tworzymy najważniejszy nagłówek na stronie?", o: ["<h1>", "<p>", "<head>", "<li>"], a: 0 },
-              { q: "Którym znacznikiem tworzymy odnośnik (link)?", o: ["<a>", "<img>", "<br>", "<title>"], a: 0 },
-              { q: "Którym znacznikiem wstawiamy obraz?", o: ["<img>", "<a>", "<p>", "<ul>"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["Zapamiętaj pierwsze litery: p, h, a, img.", "Nazwy pochodzą od angielskich słów.", "Znacznik ma nawiasy < >."],
-            why: "<p> – akapit, <h1> – nagłówek, <a> – odnośnik, <img> – obraz." },
-          { typ: "kat", fab: "{szef} sprawdza, co gdzie trafia w kodzie strony.",
-            q: "Czy element należy do HEAD, czy do BODY?",
-            wz: [
-              { el: ["<title>", "Akapit tekstu <p>", "<meta charset>", "Obraz <img>"], kat: ["HEAD", "BODY"], a: [0, 1, 0, 1] },
-              { el: ["Kodowanie znaków (meta)", "Tabela <table>", "Tytuł na karcie przeglądarki", "Lista <ul>"], kat: ["HEAD", "BODY"], a: [0, 1, 0, 1] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["HEAD to informacje dla przeglądarki.", "BODY to to, co widzi użytkownik w oknie.", "Tytuł strony jest w HEAD."],
-            why: "W HEAD są metadane i tytuł, a w BODY – treść widoczna na stronie." },
-          { typ: "luka", fab: "{pomocnik} dyktuje szkielet strony.",
-            q: "Uzupełnij zdanie.",
-            wz: [
-              { tx: "Dokument HTML zaczyna się od {0}, a jego widoczna treść znajduje się w części {1}.", luki: [["<!DOCTYPE html>", "<br>", "<img>"], ["BODY", "HEAD", "TITLE"]], a: [0, 0] },
-              { tx: "Znacznik otwierający zapisujemy jako <p>, a zamykający jako {0}. Atrybuty wpisujemy w znaczniku {1}.", luki: [["</p>", "<p/>", "[p]"], ["otwierającym", "zamykającym", "w komentarzu"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["DOCTYPE jest na samym początku.", "Zamykający ma ukośnik.", "Atrybuty – w otwierającym."],
-            why: "HTML zaczyna się od DOCTYPE, treść jest w BODY, a znacznik zamykający ma ukośnik." },
-          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy znaczniki w kodzie podróbki.",
-            gen: (r) => { const n = r.int(3, 12); return { q: `Liczba akapitów w kodzie strony: ${n}, każdy zapisany jako <p>…</p>. Ile znaczników (otwierających i zamykających razem) tworzy te akapity?`, ok: [String(2 * n)], why: `Każdy akapit to dwa znaczniki (<p> i </p>), więc ${n} × 2 = ${2 * n}.` }; },
-            h: ["Każdy akapit ma znacznik otwierający i zamykający.", "To dwa znaczniki na akapit.", "Pomnóż liczbę akapitów przez 2."] }
-        ],
-        agent: [
-          { typ: "kolej", fab: "Odtwórz szkielet podróbki w dobrej kolejności.",
-            q: "Ułóż linie podstawowej struktury strony.",
-            el: ["<!DOCTYPE html>", "<html lang=\"pl\">", "<head>", "<title>Tytuł</title>", "</head>", "<body>", "</body>", "</html>"],
-            h: ["DOCTYPE jest pierwszy.", "HEAD jest przed BODY.", "</html> zamyka wszystko na końcu."],
-            why: "DOCTYPE → html → head z tytułem → body → zamknięcie html." },
-          { typ: "wybor", fab: "W HEAD podróbki jest kilka znaczników <meta> i jeden <title>.",
-            q: "Ile razy w części HEAD może wystąpić znacznik <title>?",
-            o: ["Dokładnie raz", "Dowolnie wiele razy", "Wcale", "Tyle razy, ile jest akapitów"], a: 0,
-            h: ["Strona ma jeden tytuł na karcie.", "<meta> może się powtarzać.", "Jeden."],
-            why: "<title> występuje raz, a <meta> może się powtarzać." },
-          { typ: "para", fab: "Rozszyfruj znacznik linku z podróbki: <a href=\"…\">Odbierz nagrodę</a>.",
-            q: "Połącz fragment z jego rolą.",
-            l: ["<a …>", "href", "\"https://…\"", "Odbierz nagrodę", "</a>"],
-            r: ["Znacznik otwierający", "Atrybut", "Wartość atrybutu", "Tekst widoczny w przeglądarce", "Znacznik zamykający"],
-            h: ["Wartość jest w cudzysłowie.", "Atrybut stoi po spacji w znaczniku otwierającym.", "Tekst jest między znacznikami."],
-            why: "<a> otwiera, href to atrybut, adres to jego wartość, tekst jest widoczny, </a> zamyka." },
-          { typ: "wybor", fab: "W kodzie jest zapis: <html lang=\"pl\">.",
-            q: "Co określa atrybut lang?",
-            o: ["Język strony", "Kodowanie znaków", "Tytuł strony", "Kolor tła"], a: 0,
-            h: ["lang od language.", "pl to Polska.", "Język."],
-            why: "lang=\"pl\" określa język strony, a charset – kodowanie znaków." },
-          { typ: "wpisz", fab: "{szef} chce wiedzieć, jak nazywa się metadana z opisem strony.",
-            q: "Uzupełnij: <meta name=\"…\" content=\"Strona o podróżach\"> – jaka wartość atrybutu name oznacza opis strony?",
-            ok: ["description"], ph: "jedno słowo po angielsku",
-            h: ["Inne wartości to author i keywords.", "Opis po angielsku.", "d…"],
-            why: "<meta name=\"description\"> zawiera opis strony." },
-          { typ: "blad", fab: "Świadek opisał kod podróbki. Jedno zdanie jest fałszywe.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
-            el: ["Znaczniki można zagnieżdżać.", "Wartości atrybutów zapisujemy w cudzysłowie.", "Zawartość BODY jest niewidoczna dla użytkownika.", "Poprawność kodu sprawdzisz w walidatorze W3C."], a: 2,
-            h: ["Jedna część strony jest widoczna.", "Co widzi użytkownik?", "BODY jest widoczne."],
-            why: "BODY zawiera wszystko, co widać na stronie. Niewidoczne są informacje z HEAD." },
-          { typ: "kat", fab: "{pomocnik} rozbiera znacznik na części.",
-            q: "Czym jest każda część zapisu <a href=\"strona.html\">Kliknij</a>?",
-            wz: [
-              { el: ["a", "href", "strona.html"], kat: ["Nazwa znacznika", "Atrybut", "Wartość atrybutu"], a: [0, 1, 2] },
-              { el: ["img", "src", "logo.png"], kat: ["Nazwa znacznika", "Atrybut", "Wartość atrybutu"], a: [0, 1, 2] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["Nazwa znacznika stoi zaraz po <.", "Atrybut to nazwa przed znakiem =.", "Wartość jest w cudzysłowie."],
-            why: "W <a href=\"…\"> a to znacznik, href – atrybut, a tekst w cudzysłowie – jego wartość." },
-          { typ: "kolej", fab: "{szef} sprawdza, czy znasz podstawową strukturę dokumentu.",
-            q: "Ułóż linie w prawidłowej kolejności.",
-            wz: [
-              { el: ["<!DOCTYPE html>", "<html>", "<head> z tytułem strony </head>", "<body> z treścią strony </body>"] },
-              { el: ["<html>", "<head>", "<title>Nazwa strony</title>", "</head>"] }
-            ],
-            el: ["a", "b"],
-            h: ["Na początku jest typ dokumentu lub znacznik html.", "HEAD jest przed BODY.", "Tytuł leży wewnątrz HEAD."],
-            why: "Kolejność: DOCTYPE, html, head z tytułem, body z treścią." },
-          { typ: "wiele", fab: "{pomocnik} sprawdza kod podróbki.",
-            q: "x",
-            wz: [
-              { q: "Zaznacz WSZYSTKIE elementy, które umieszcza się w części HEAD.", o: ["Tytuł strony <title>", "Kodowanie znaków <meta charset>", "Opis strony <meta name=\"description\">", "Akapit tekstu <p>", "Obraz <img>"], a: [0, 1, 2] },
-              { q: "Zaznacz WSZYSTKIE elementy widoczne w oknie strony (w części BODY).", o: ["Nagłówek <h1>", "Akapit <p>", "Lista <ul>", "Kodowanie <meta charset>", "Tytuł karty <title>"], a: [0, 1, 2] }
-            ],
-            o: ["a", "b"], a: [0],
-            h: ["HEAD – dla przeglądarki i wyszukiwarek.", "BODY – dla czytelnika.", "Metadane są w HEAD."],
-            why: "W HEAD są tytuł i metadane, a w BODY wszystko, co użytkownik widzi na stronie." },
-          { typ: "blad", fab: "{wrog} podrzucił fałszywe porady o HTML.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
-            wz: [
-              { el: ["Plik strony ma rozszerzenie html lub htm.", "Znacznik zamykający nie ma ukośnika.", "Atrybut zapisujemy w znaczniku otwierającym.", "Przeglądarka odczytuje kod i wyświetla stronę."], a: 1 },
-              { el: ["HTML to język znaczników.", "Część HEAD zawiera metadane.", "Tytuł strony widać na karcie przeglądarki.", "Atrybuty piszemy w znaczniku zamykającym."], a: 3 }
-            ],
-            h: ["Trzy zdania są prawdziwe.", "Zamykający ma ukośnik.", "Atrybuty są w otwierającym."],
-            why: "Znacznik zamykający ma ukośnik, a atrybuty zapisujemy w znaczniku otwierającym." }
-        ],
-        elita: [
-          { typ: "kolej", fab: "Zbuduj własną stronę do porównania z podróbką.",
-            q: "Ułóż kroki tworzenia strony internetowej.",
-            el: ["Otwórz edytor tekstowy", "Opisz znacznikami strukturę i treść strony", "Zapisz plik z rozszerzeniem html", "Otwórz plik w przeglądarce"],
-            h: ["Najpierw narzędzie.", "Zapis przed podglądem.", "Przeglądarka na końcu."],
-            why: "Edytor → kod → zapis jako html → podgląd w przeglądarce." },
-          { typ: "wiele", fab: "{pomocnik} sprawdza, co mogło trafić do HEAD podróbki.",
-            q: "Zaznacz WSZYSTKIE elementy, które umieszcza się w części HEAD.",
-            o: ["Tytuł strony", "Kodowanie znaków", "Słowa kluczowe i opis", "Linki do arkuszy stylów", "Tabele z danymi", "Zdjęcia"], a: [0, 1, 2, 3],
-            h: ["Tabele i zdjęcia widać na stronie.", "HEAD to informacje dla przeglądarek.", "Cztery odpowiedzi są poprawne."],
-            why: "HEAD: tytuł, kodowanie, słowa kluczowe, opis, style i skrypty. BODY: teksty, zdjęcia, tabele." },
-          { typ: "blad", fab: "{wrog} zostawił w kodzie błąd. Który zapis jest niepoprawny?",
-            q: "Kliknij NIEPOPRAWNIE zagnieżdżone znaczniki.",
-            el: ["<a href=\"x.html\"><b>tekst</b></a>", "<p><i>tekst</i></p>", "<b><i>tekst</b></i>", "<h1><a href=\"#\">tytuł</a></h1>"], a: 2,
-            h: ["Znaczniki działają jak nawiasy.", "Ostatni otwarty zamykamy pierwszy.", "Sprawdź kolejność zamykania <b> i <i>."],
-            why: "<b><i>…</b></i> zamyka znaczniki w złej kolejności – poprawnie: <b><i>…</i></b>." },
-          { typ: "wpisz", fab: "Uzupełnij kodowanie znaków tak, jak w podręczniku.",
-            q: "<meta charset=\"…\"> – wpisz nazwę kodowania.",
-            ok: ["utf-8", "utf8"], ph: "np. ABC-1",
-            h: ["Obsługuje polskie znaki.", "Unicode Transformation Format.", "UTF-…"],
-            why: "<meta charset=\"UTF-8\"> ustawia kodowanie znaków UTF-8." },
-          { typ: "wybor", fab: "Rozszerzenie .htm wygląda staro.",
-            q: "Dlaczego istnieje rozszerzenie htm?",
-            o: ["Bo system DOS obsługiwał tylko trzyliterowe rozszerzenia", "Bo to inny język", "Bo działa tylko w telefonach", "Bo jest szybsze"], a: 0,
-            h: ["To historia.", "Dawny system operacyjny.", "DOS."],
-            why: "Rozszerzenie htm powstało w czasach DOS, który ograniczał rozszerzenia do trzech liter." },
-          { typ: "klucz", fab: "Sprawdź na komputerze, jak przeglądarka pokazuje tytuł strony.",
-            q: "Zadanie praktyczne. Utwórz plik index.html z podstawową strukturą i tytułem <title>Agencja</title>. Otwórz go w przeglądarce. Jaki tekst widać na karcie przeglądarki?",
-            ok: ["agencja"], ph: "tekst z karty",
-            h: ["Tytuł z HEAD jest widoczny na karcie.", "Spójrz na górę okna przeglądarki.", "To słowo wpisane w <title>."],
-            why: "Zawartość <title> wyświetla się na karcie przeglądarki." },
-          { typ: "blad", fab: "{pomocnik} sprawdza poprawność zagnieżdżania znaczników.",
-            q: "Kliknij NIEPOPRAWNIE zagnieżdżone znaczniki.", el: ["a", "b"], a: 0,
-            wz: [
-              { el: ["<p>Tekst <b>pogrubiony</b></p>", "<p>Tekst <b>pogrubiony</p></b>", "<ul><li>Punkt</li></ul>", "<a href=\"x.html\"><b>Link</b></a>"], a: 1 },
-              { el: ["<h1><i>Tytuł</i></h1>", "<table><tr><td>A</td></tr></table>", "<p>Akapit z <a href=\"x.html\">linkiem</a></p>", "<a href=\"x.html\"><i>Link</a></i>"], a: 3 }
-            ],
-            h: ["Znacznik otwarty później zamykamy wcześniej.", "Znaczniki nie mogą się krzyżować.", "Szukaj zamknięcia w złej kolejności."],
-            why: "Znaczniki zagnieżdżamy jak nawiasy: ten, który otwarto później, zamykamy wcześniej." },
-          { typ: "luka", fab: "{szef} dopisuje brakujące elementy kodu.",
-            q: "Uzupełnij fragmenty kodu.",
-            wz: [
-              { tx: "Odnośnik zapisujemy jako <a {0}=\"strona.html\">Dalej</a>, a obraz jako <img {1}=\"logo.png\">.", luki: [["href", "src", "alt"], ["src", "href", "title"]], a: [0, 0] },
-              { tx: "Kodowanie znaków podajemy w znaczniku <meta {0}=\"UTF-8\"> umieszczonym w części {1}.", luki: [["charset", "name", "lang"], ["HEAD", "BODY", "TITLE"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["href wskazuje cel linku.", "src wskazuje plik obrazu.", "charset = kodowanie."],
-            why: "href wskazuje adres linku, src – plik obrazu, a charset – kodowanie; meta leży w HEAD." },
-          { typ: "wybor", fab: "{pomocnik} diagnozuje problemy z podróbką.",
-            q: "x",
-            wz: [
-              { q: "Na stronie zamiast polskich liter widać „krzaczki”. Czego prawdopodobnie brakuje?", o: ["Znacznika <meta charset=\"UTF-8\"> w HEAD", "Obrazu <img>", "Znacznika <br>", "Nagłówka <h1>"], a: 0 },
-              { q: "Edytujesz plik strony w Notatniku, ale po zapisie nie widzisz zmian. Co zrobisz?", o: ["Odświeżysz stronę w przeglądarce (F5)", "Zmienisz rozszerzenie na .txt", "Usuniesz HEAD", "Zamkniesz komputer"], a: 0 },
-              { q: "Po dwukliku plik otwiera się w Notatniku zamiast w przeglądarce. Co mogło się stać?", o: ["Plik zapisano z rozszerzeniem .txt zamiast .html", "Brakuje znacznika <p>", "Zbyt dużo nagłówków", "Zapomniano <br>"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["Polskie litery wymagają odpowiedniego kodowania.", "Przeglądarka pokazuje zapisaną wersję pliku.", "Rozszerzenie decyduje, czym plik się otworzy."],
-            why: "UTF-8 poprawia polskie litery, po zmianach odświeżamy stronę, a rozszerzenie musi być .html." },
-          { typ: "wiele", fab: "{szef} układa listę kontrolną dobrego kodu.",
-            q: "x",
-            wz: [
-              { q: "Zaznacz WSZYSTKIE zasady poprawnego kodu HTML.", o: ["Zamykamy znaczniki, które tego wymagają", "Atrybuty wpisujemy w cudzysłowie", "Zagnieżdżamy znaczniki bez krzyżowania", "Atrybuty wpisujemy w znaczniku zamykającym", "Tytuł strony umieszczamy w BODY"], a: [0, 1, 2] },
-              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o pliku strony.", o: ["Może mieć rozszerzenie html lub htm", "Można go napisać w Notatniku", "Otwieramy go w przeglądarce", "Wymaga programu Word", "Musi mieć rozszerzenie .txt"], a: [0, 1, 2] }
-            ],
-            o: ["a", "b"], a: [0],
-            h: ["Porządek w kodzie to czytelność i poprawność.", "Atrybuty są w znaczniku otwierającym.", "HTML to zwykły tekst."],
-            why: "Poprawny kod ma zamknięte znaczniki, atrybuty w cudzysłowie i prawidłowo zagnieżdżone elementy." }
-        ]
-      },
+      zadania: { wszystkie: ZADANIA_KODU },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: pierwsza dokumentacja HTML powstała dokładnie 35 lat przed rokiem 2026.",
                  q: "W którym to było roku?", ok: ["1991"], ph: "rok",
                  h: ["2026 − 35."], why: "Pierwsza dokumentacja HTML powstała w 1991 r." }
     },
 
     {
-      id: "m2", typ: "misja", losuj: 6, lekcja: "Strony WWW (2/3) · nagłówki, grafika, linki, tabele, listy", tytul: { det: "Formularz nagród" },
+      id: "m2", typ: "misja", bezPoziomu: true, cwiczenia: true, zPodrecznika: true, lekcja: "Strony WWW (2/3) · nagłówki, grafika, linki, tabele, listy", tytul: { det: "Formularz nagród" },
       lekcje: [["l3", "1.3a Nagłówki, akapity, linie, grafika"], ["l4", "1.3b Hiperłącza, tabele, listy"]],
       karta: "c2",
       wstep: W([
         ["n", "Poprzednio: w metadanych podróbki znaleziono autora B0."],
         ["p", "Część BODY podróbki ma nagłówki, zdjęcia, tabelę „nagród” i listę linków. Każdy link prowadzi gdzie indziej niż nasze."],
-        ["s", "Musisz znać znaczniki treści: nagłówki, akapity, grafikę, linki, tabele i listy."],
-        ["s", "Wybierz poziom."]
+        ["s", "Napisz to samodzielnie: nagłówki, grafikę, linki, listy i tabele."],
+        ["s", "Na koniec rozbudujesz własną stronę z poprzedniej lekcji."]
       ]),
       koniec: W([
         ["p", "Tabela „nagród” ma kolumnę „Twój PIN”. Link „Odbierz” wysyła dane na obcy serwer!"],
         ["s", "Klasyczne wyłudzenie. Ostrzegamy ludzi. A teraz – dlaczego podróbka wygląda dokładnie jak nasza strona?"],
         ["p", "Bo skopiował nasze style."]
       ]),
-      zadania: {
-        rekrut: [
-          { typ: "wybor", fab: "Największy napis na podróbce to „Wygraj nagrodę!”.",
-            q: "Który nagłówek ma największą czcionkę?",
-            o: ["<h1>", "<h3>", "<h6>", "<h9>"], a: 0,
-            h: ["Im niższy numer, tym większa czcionka.", "Są tylko h1–h6.", "h1."],
-            why: "Najważniejszy i największy jest <h1>; istnieją tylko h1–h6." },
-          { typ: "para", fab: "{pomocnik} opisuje znaczniki z BODY.",
-            q: "Połącz znacznik z działaniem.",
-            l: ["<p>", "<br>", "<hr>", "<img>"],
-            r: ["Akapit", "Przejście do nowej linii", "Linia pozioma", "Obraz"],
-            h: ["p od paragraph.", "br od break line.", "img od image."],
-            why: "<p> – akapit, <br> – nowa linia, <hr> – linia pozioma, <img> – obraz." },
-          { typ: "wybor", fab: "Linki z podróbki otwierają się w nowej karcie.",
-            q: "Który atrybut otwiera link w nowej karcie?",
-            o: ["target=\"_blank\"", "href=\"_new\"", "title=\"nowa\"", "alt=\"_blank\""], a: 0,
-            h: ["Atrybut target wskazuje cel.", "Wartość zaczyna się od podkreślnika.", "_blank."],
-            why: "target=\"_blank\" otwiera stronę w nowej karcie." },
-          { typ: "para", fab: "Tabela „nagród” ma kilka znaczników.",
-            q: "Połącz znacznik tabeli z jego rolą.",
-            l: ["<table>", "<tr>", "<td>", "<th>"],
-            r: ["Cała tabela", "Wiersz", "Komórka z danymi", "Komórka nagłówka"],
-            h: ["tr od table row.", "td od table data.", "th od table heading."],
-            why: "<table> – tabela, <tr> – wiersz, <td> – dane, <th> – nagłówek." },
-          { typ: "wybor", fab: "Lista „zwycięzców” jest punktowana.",
-            q: "Którym znacznikiem tworzymy listę punktowaną (nieuporządkowaną)?",
-            o: ["<ul>", "<ol>", "<li>", "<tr>"], a: 0,
-            h: ["ul od unordered list.", "ol to lista numerowana.", "li to element listy."],
-            why: "<ul> tworzy listę punktowaną, <ol> – numerowaną, a elementy to <li>." },
-          { typ: "wybor", fab: "Zdjęcie na podróbce nie ma opisu.",
-            q: "Po co stosujemy atrybut alt w znaczniku <img>?",
-            o: ["Daje tekst zastępczy, gdy obraz się nie wczyta, i pomaga czytnikom ekranu", "Zmienia rozmiar obrazu", "Wskazuje ścieżkę do pliku", "Dodaje ramkę"], a: 0,
-            h: ["alt od alternative.", "Pomaga osobom niewidomym.", "Tekst zastępczy."],
-            why: "alt to tekst zastępczy – widać go, gdy obraz się nie wczyta, i czytają go czytniki ekranu." },
-          { typ: "wybor", fab: "{pomocnik} sprawdza, jakie znaczniki użył {wrog}.",
-            q: "x",
-            wz: [
-              { q: "Którym znacznikiem tworzymy listę punktowaną?", o: ["<ul>", "<ol>", "<table>", "<h1>"], a: 0 },
-              { q: "Którym znacznikiem tworzymy listę numerowaną?", o: ["<ol>", "<ul>", "<li>", "<td>"], a: 0 },
-              { q: "Którym znacznikiem tworzymy wiersz tabeli?", o: ["<tr>", "<td>", "<th>", "<ul>"], a: 0 },
-              { q: "Którym znacznikiem oznaczamy pojedynczą pozycję listy?", o: ["<li>", "<ul>", "<tr>", "<h2>"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["ul – nieuporządkowana, ol – uporządkowana.", "tr = table row.", "li = list item."],
-            why: "<ul> – lista punktowana, <ol> – numerowana, <li> – pozycja, <tr> – wiersz tabeli." },
-          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} liczy komórki w tabeli z podróbki.",
-            gen: (r) => { const w = r.int(2, 8), k = r.int(2, 6); return { q: `Liczba wierszy tabeli: ${w}, liczba kolumn: ${k} (bez scalania komórek). Ile ma komórek?`, ok: [String(w * k)], why: `${w} × ${k} = ${w * k} komórek.` }; },
-            h: ["Komórki tworzą siatkę.", "Wiersze razy kolumny.", "Pomnóż obie liczby."] },
-          { typ: "kat", fab: "{pomocnik} sprawdza, kiedy użyć której listy.",
-            q: "Jaką listę wybierzesz?",
-            wz: [
-              { el: ["Składniki na pizzę", "Kroki instalacji programu", "Elementy wyposażenia pracowni", "Ranking od najlepszego do najgorszego"], kat: ["Lista punktowana <ul>", "Lista numerowana <ol>"], a: [0, 1, 0, 1] },
-              { el: ["Lista zakupów", "Instrukcja zapisywania pliku krok po kroku", "Cechy dobrej strony WWW", "Kolejność uruchamiania programów"], kat: ["Lista punktowana <ul>", "Lista numerowana <ol>"], a: [0, 1, 0, 1] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["Gdy liczy się kolejność – numeracja.", "Gdy kolejność bez znaczenia – punkty.", "Kroki mają numery."],
-            why: "Listę numerowaną stosujemy, gdy ważna jest kolejność; punktową – gdy nie ma znaczenia." },
-          { typ: "luka", fab: "{szef} dyktuje opis obrazu na stronie.",
-            q: "Uzupełnij zdanie.",
-            wz: [
-              { tx: "Aby wstawić obraz, używamy znacznika <img> z atrybutem {0}, a tekst zastępczy podajemy w atrybucie {1}.", luki: [["src", "href", "lang"], ["alt", "href", "src"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["src = source, źródło obrazu.", "alt to opis dla osób niewidzących.", "href dotyczy linków."],
-            why: "src wskazuje plik obrazu, a alt zawiera tekst zastępczy." }
-        ],
-        agent: [
-          { typ: "wybor", fab: "Obraz na podróbce ma ścieżkę src=\"..\\logo.jpg\".",
-            q: "Gdzie leży plik logo.jpg względem pliku strony?",
-            o: ["W katalogu o poziom wyżej", "W tym samym katalogu", "W podkatalogu", "Na dysku D:"], a: 0,
-            h: ["Dwie kropki to „w górę”.", "..\\ przechodzi do katalogu nadrzędnego.", "Poziom wyżej."],
-            why: "..\\ oznacza katalog położony o poziom wyżej." },
-          { typ: "wybor", fab: "W tabeli „nagród” nagłówek zajmuje dwie kolumny.",
-            q: "Jak scalić dwie komórki w poziomie?",
-            o: ["colspan=\"2\"", "rowspan=\"2\"", "border=\"2\"", "merge=\"2\""], a: 0,
-            h: ["col – kolumna.", "rowspan scala w pionie.", "colspan."],
-            why: "colspan scala komórki w poziomie, rowspan – w pionie." },
-          { typ: "para", fab: "Na podróbce są różne rodzaje linków.",
-            q: "Połącz zapis linku z działaniem.",
-            l: ["href=\"mailto:…\"", "href=\"tel:…\"", "href=\"#Kontakt\"", "href=\"https://…\""],
-            r: ["Otwiera aplikację poczty", "Uruchamia połączenie telefoniczne", "Przenosi do fragmentu strony z id=\"Kontakt\"", "Otwiera inną stronę WWW"],
-            h: ["mailto – poczta.", "tel – telefon.", "# – miejsce na tej samej stronie."],
-            why: "mailto – poczta, tel – telefon, #id – fragment strony, https – inna strona." },
-          { typ: "wybor", fab: "Ścieżki na naszej stronie nie psują się po przeniesieniu na serwer.",
-            q: "Jakie ścieżki do plików najlepiej stosować?",
-            o: ["Względne", "Bezwzględne z literą dysku", "Losowe", "Nie stosować ścieżek"], a: 0,
-            h: ["C:\\… istnieje tylko na Twoim komputerze.", "Liczą się od miejsca pliku strony.", "Względne."],
-            why: "Ścieżki względne działają po przeniesieniu strony, jeśli zachowasz strukturę katalogów." },
-          { typ: "wybor", fab: "Podróbka pokazuje różne zdjęcia na telefonie i na komputerze.",
-            q: "Który znacznik wybiera obraz zależnie od szerokości ekranu?",
-            o: ["<picture>", "<table>", "<hr>", "<meta>"], a: 0,
-            h: ["Zawiera znaczniki <source>.", "Na końcu ma zawsze <img>.", "picture."],
-            why: "<picture> z <source media=…> wybiera obraz dla danej szerokości ekranu." },
-          { typ: "blad", fab: "{wrog} zostawił w kodzie błąd. Znajdź go.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
-            el: ["<br> i <hr> to znaczniki puste – nie mają znacznika zamykającego.", "Komentarz <!-- … --> jest widoczny na stronie.", "id musi być niepowtarzalny na stronie.", "W komórkach tabeli mogą być zdjęcia i listy."], a: 1,
-            h: ["Komentarz to notatka dla twórcy.", "Przeglądarka go pomija.", "Komentarz jest niewidoczny."],
-            why: "Komentarza <!-- … --> nie widać na stronie – jest tylko w kodzie." },
-          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{pomocnik} liczy znaczniki w tabeli ze scalonymi komórkami.",
-            gen: (r) => { const c = r.int(4, 7), k = r.int(2, 3), w = r.int(2, 5); return { q: `Tabela ma ${c} kolumn. W jednym wierszu pierwszą komórkę zapisano jako <td colspan="${k}"> (zajmuje ${k} kolumny). Ile znaczników <td> ma ten wiersz, jeśli pozostałe komórki są zwykłe?`, ok: [String(c - k + 1)], why: `Scalona komórka zajmuje ${k} kolumny, więc zostaje ${c - k} zwykłych komórek plus ta jedna: ${c - k + 1}.` }; },
-            h: ["colspan scala komórki w poziomie.", "Scalona komórka zastępuje kilka zwykłych.", "Liczba <td> = kolumny − scalone + 1."] },
-          { typ: "kat", fab: "{szef} sprawdza ścieżki do plików na stronie.",
-            q: "Jaka to ścieżka?",
-            wz: [
-              { el: ["images/logo.jpg", "https://agencja.pl/logo.jpg", "../zdjecia/foto.png", "http://example.com/obraz.gif"], kat: ["Względna", "Bezwzględna (adres w Internecie)"], a: [0, 1, 0, 1] },
-              { el: ["logo.png", "https://szkola.edu.pl/index.html", "img/tlo.jpg", "https://cdn.example.org/a.png"], kat: ["Względna", "Bezwzględna (adres w Internecie)"], a: [0, 1, 0, 1] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["Pełny adres z https to ścieżka bezwzględna.", "Względna zależy od położenia pliku strony.", "../ oznacza folder wyżej."],
-            why: "Ścieżka względna zależy od położenia strony, bezwzględna zawiera pełny adres (np. z https://)." },
-          { typ: "kolej", fab: "{pomocnik} układa fragmenty kodu.",
-            q: "Ułóż kod w prawidłowej kolejności.",
-            wz: [
-              { el: ["<ul>", "<li>Pierwszy punkt</li>", "<li>Drugi punkt</li>", "</ul>"] },
-              { el: ["<table>", "<tr>", "<td>Komórka</td>", "</tr>"] }
-            ],
-            el: ["a", "b"],
-            h: ["Najpierw otwieramy całą strukturę.", "Pozycje są w środku.", "Zamykanie odbywa się od końca."],
-            why: "Struktura otwiera się znacznikiem zewnętrznym, pozycje są w środku, a zamyka się je w odwrotnej kolejności." },
-          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe wskazówki o tabelach i linkach.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
-            wz: [
-              { el: ["Atrybut alt opisuje obraz, gdy się nie wyświetli.", "Atrybut target=\"_blank\" zamyka stronę.", "Znacznik <th> to komórka nagłówkowa tabeli.", "Link zapisujemy znacznikiem <a>."], a: 1 },
-              { el: ["Lista <ol> numeruje pozycje.", "Znacznik <tr> tworzy wiersz tabeli.", "Atrybut src wskazuje plik obrazu.", "Znacznik <td> tworzy nagłówek najwyższego poziomu na stronie."], a: 3 }
-            ],
-            h: ["Trzy zdania są prawdziwe.", "target=\"_blank\" otwiera link w nowej karcie.", "<td> to zwykła komórka."],
-            why: "target=\"_blank\" otwiera link w nowej karcie, a <td> to zwykła komórka tabeli." }
-        ],
-        elita: [
-          { typ: "wpisz", fab: "Tabela ma 3 wiersze. Pierwszy ma jedną komórkę <th colspan=\"2\">, pozostałe po dwie komórki.",
-            q: "Ile kolumn ma ta tabela?",
-            ok: ["2", "dwie"], ph: "liczba",
-            h: ["colspan=\"2\" zajmuje dwie kolumny.", "Pozostałe wiersze mają po dwie komórki.", "Policz komórki w zwykłym wierszu."],
-            why: "Tabela ma 2 kolumny – nagłówek je scala." },
-          { typ: "kolej", fab: "Odtwórz kod tabeli z podróbki.",
-            q: "Ułóż kod tabeli w dobrej kolejności.",
-            el: ["<table border=\"1\">", "<tr><th>Nagroda</th><th>Wartość</th></tr>", "<tr><td>Telefon</td><td>2000 zł</td></tr>", "</table>"],
-            h: ["Tabela otwiera się na początku.", "Wiersz nagłówków jest pierwszy.", "</table> zamyka."],
-            why: "<table> → wiersz nagłówków → wiersz danych → </table>." },
-          { typ: "wybor", fab: "Obraz ma się otwierać pod adresem po kliknięciu.",
-            q: "Jak zrobić z obrazu link?",
-            o: ["Umieścić <img> wewnątrz <a href=\"…\">", "Dodać do <img> atrybut link", "Wstawić <a> wewnątrz <img>", "Nie da się"], a: 0,
-            h: ["Znaczniki można zagnieżdżać.", "<img> nie ma znacznika zamykającego.", "<a><img></a>."],
-            why: "<a href=\"…\"><img src=\"…\"></a> – obraz staje się linkiem." },
-          { typ: "wybor", fab: "Dla okna 800 px: <source media=\"(min-width: 1000px)\" srcset=\"a.jpg\">, <source media=\"(min-width: 600px)\" srcset=\"b.jpg\">, <img src=\"c.jpg\">.",
-            q: "Który obraz pokaże przeglądarka?",
-            o: ["b.jpg", "a.jpg", "c.jpg", "Żaden"], a: 0,
-            h: ["800 to za mało na 1000 px.", "Przeglądarka bierze pierwszy pasujący.", "800 ≥ 600."],
-            why: "Okno 800 px nie spełnia warunku 1000 px, ale spełnia 600 px – wybrany jest b.jpg." },
-          { typ: "wybor", fab: "Lista „kroków do nagrody” jest numerowana literami A, B, C.",
-            q: "Który atrybut zmienia sposób numerowania listy <ol>?",
-            o: ["type", "href", "alt", "colspan"], a: 0,
-            h: ["Wartości to np. I albo A.", "Dla <ul> zmienia punktor, np. square.", "type."],
-            why: "type zmienia numerację (I, A) albo punktor (square, circle)." },
-          { typ: "klucz", fab: "Sprawdź, jak przeglądarka pokazuje nagłówek tabeli.",
-            q: "Zadanie praktyczne. Utwórz tabelę z jednym wierszem <th>Agent</th> i jednym <td>Agent</td>. Otwórz w przeglądarce. Który napis jest pogrubiony: z <th> czy z <td>? Wpisz th albo td.",
-            ok: ["th"], ph: "th albo td",
-            h: ["Komórka nagłówka różni się od zwykłej.", "Jest pogrubiona i wyśrodkowana.", "To komórka nagłówka."],
-            why: "Komórka <th> jest domyślnie pogrubiona i wyśrodkowana." },
-          { typ: "wpisz", ph: "liczba", q: "x", why: "x", fab: "{szef} analizuje tabelę z podróbki.",
-            gen: (r) => { const w = r.int(3, 6), c = r.int(3, 5), k = r.int(2, 3); return { q: `Liczba wierszy tabeli: ${w}, kolumn: ${c}. Jedną komórkę scalono w poziomie (colspan="${k}"), a pozostałe są zwykłe. Ile komórek (znaczników <td>) ma cała tabela?`, ok: [String(w * c - k + 1)], why: `Bez scalania byłoby ${w} × ${c} = ${w * c} komórek. Scalenie ${k} komórek w jedną zmniejsza ich liczbę o ${k - 1}: ${w * c - k + 1}.` }; },
-            h: ["Policz komórki bez scalania.", "Scalenie k komórek zostawia jedną.", "Odejmij k − 1."] },
-          { typ: "wybor", fab: "{pomocnik} szuka przyczyn błędów na stronie.",
-            q: "x",
-            wz: [
-              { q: "Obraz nie wyświetla się, choć plik istnieje. Co najpewniej jest nie tak?", o: ["Błędna ścieżka lub nazwa pliku w atrybucie src", "Brak znacznika <br>", "Za dużo nagłówków", "Zbyt krótki akapit"], a: 0 },
-              { q: "Link ma otworzyć stronę w nowej karcie. Którego atrybutu użyjesz?", o: ["target=\"_blank\"", "alt=\"nowa\"", "src=\"_blank\"", "lang=\"pl\""], a: 0 },
-              { q: "Obraz ma być klikalny (linkiem). Co zrobisz?", o: ["Umieścisz znacznik <img> wewnątrz znacznika <a>", "Dodasz do <img> atrybut lang", "Zamienisz <img> na <p>", "Wstawisz obraz do <head>"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["Najczęstszy błąd to literówka w nazwie.", "Nowa karta – target.", "Link może zawierać obraz."],
-            why: "Błędy obrazów to zwykle zła ścieżka lub nazwa; link do nowej karty ma target=\"_blank\", a obraz można zagnieździć w <a>." },
-          { typ: "wiele", fab: "{szef} sprawdza wiedzę o tabelach i listach.",
-            q: "x",
-            wz: [
-              { q: "Zaznacz WSZYSTKIE prawdziwe zdania o tabelach.", o: ["<tr> tworzy wiersz", "<td> tworzy zwykłą komórkę", "<th> tworzy komórkę nagłówkową", "<tr> tworzy kolumnę", "colspan scala komórki w pionie"], a: [0, 1, 2] },
-              { q: "Zaznacz WSZYSTKIE poprawne ścieżki względne do obrazu w folderze images.", o: ["images/logo.png", "./images/logo.png", "../images/logo.png", "C:\\Users\\Jan\\logo.png", "https://"], a: [0, 1, 2] }
-            ],
-            o: ["a", "b"], a: [0],
-            h: ["tr = row, td = data.", "colspan – poziomo, rowspan – pionowo.", "Ścieżka z dysku C: nie zadziała u innych."],
-            why: "tr tworzy wiersz, td – zwykłą komórkę, th – nagłówkową; ścieżki względne nie zawierają dysku." },
-          { typ: "luka", fab: "{pomocnik} dopisuje brakujące części kodu.",
-            q: "Uzupełnij fragmenty.",
-            wz: [
-              { tx: "Komórkę scalamy w poziomie atrybutem {0}, a w pionie – atrybutem {1}.", luki: [["colspan", "rowspan", "href"], ["rowspan", "colspan", "src"]], a: [0, 0] },
-              { tx: "Numerację listy <ol> można zacząć od innej liczby atrybutem {0}, a odwrócić jej kolejność atrybutem {1}.", luki: [["start", "src", "alt"], ["reversed", "href", "lang"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["colspan – kolumny.", "rowspan – wiersze.", "start zmienia numer początkowy."],
-            why: "colspan scala komórki w poziomie, rowspan – w pionie; start i reversed zmieniają numerowanie listy." },
-          { typ: "kolej", fab: "{szef} chce zobaczyć kolejność kroków przy dodawaniu zdjęcia.",
-            q: "Ułóż kroki w prawidłowej kolejności.",
-            wz: [
-              { el: ["Skopiuj zdjęcie do folderu ze stroną", "Wpisz znacznik <img> w kodzie strony", "Dodaj atrybuty src i alt", "Zapisz plik i odśwież stronę w przeglądarce"] }
-            ],
-            el: ["a", "b"],
-            h: ["Najpierw plik musi być w folderze.", "Znacznik wpisujesz po przygotowaniu pliku.", "Sprawdzenie na końcu."],
-            why: "Zdjęcie wstawiamy: kopiujemy plik, wpisujemy <img>, dodajemy atrybuty, zapisujemy i odświeżamy." }
-        ]
-      },
+      zadania: { wszystkie: ZADANIA_KODU2 },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: tabela ma 4 wiersze i 3 kolumny, bez scalania.",
                  q: "Ile znaczników otwierających <td> lub <th> jest w kodzie?", ok: ["12"], ph: "liczba",
                  h: ["Każda komórka to jeden znacznik."], why: "4 × 3 = 12 komórek." }
     },
 
     {
-      id: "m3", typ: "misja", losuj: 6, lekcja: "Strony WWW (3/3) · SEO, kolory, CSS, responsywność", tytul: { det: "Skradzione style" },
+      id: "m2e", typ: "misja", bezPoziomu: true, cwiczenia: true, rodzic: "m2", lekcja: "Strony WWW · prawdziwa strona w Notepad++", tytul: { det: "Strona na dysku" },
+      wstep: W([
+        ["s", "W grze strona działa od razu. Teraz zrób ją naprawdę: w Notepad++, na dysku komputera, ze zdjęciem w folderze."]
+      ]),
+      koniec: W([
+        ["p", "Strona z własnego pliku otwiera się w przeglądarce. Tak zaczyna każdy twórca stron."]
+      ]),
+      zadania: { wszystkie: [
+        { typ: "praktyka", prog: "Notepad++", fab: "{pomocnik}: „Zdjęcie i strona muszą leżeć w jednym folderze. Inaczej zamiast obrazka zobaczysz pustą ramkę.”",
+          q: "Zrób w Notepad++ stronę ze zdjęciem i otwórz ją w przeglądarce.",
+          kroki: ["Na pulpicie utwórz folder <b>strona</b>.",
+            "Zapisz do niego zdjęcie JPG lub PNG (własne albo na wolnej licencji: prawy przycisk → <b>Zapisz obraz jako…</b>). Nadaj krótką nazwę bez spacji i polskich liter, np. <b>pies.jpg</b>.",
+            "Otwórz <b>Notepad++</b>, nowy plik i od razu zapisz go w folderze <b>strona</b>: <b>Plik → Zapisz jako…</b>, typ <b>Hyper Text Markup Language</b>, nazwa <b>index.html</b>.",
+            "Wpisz szkielet strony: <code>&lt;!DOCTYPE html&gt;</code>, <code>html</code>, <code>head</code> z <code>&lt;meta charset=\"UTF-8\"&gt;</code> i <code>title</code>, potem <code>body</code>. Sprawdź w menu <b>Kodowanie</b>, że zaznaczone jest UTF-8.",
+            "W <code>body</code> dodaj nagłówek <code>h1</code> i obrazek: <code>&lt;img src=\"nazwa-pliku.jpg\" alt=\"opis\" width=\"300\"&gt;</code>.",
+            "Zapisz (<b>Ctrl+S</b>) i kliknij dwukrotnie <b>index.html</b> w folderze. Po każdej zmianie: Ctrl+S, potem <b>F5</b> w przeglądarce.",
+            "Gdy zdjęcie się wyświetla, wgraj poniżej najpierw zdjęcie, potem <b>index.html</b>."],
+          czesci: [{ etyk: "Zdjęcie", spec: { fmt: ["jpeg", "png"] } }, { etyk: "index.html", spec: { fmt: ["html"], html: { obraz: 0 } } }],
+          h: ["Nie widać zdjęcia? Sprawdź, czy leży w tym samym folderze co index.html.", "Nazwa w src musi być identyczna z nazwą pliku, razem z .jpg lub .png.", "Krzaczki zamiast polskich liter: meta charset i kodowanie UTF-8."],
+          why: "Przeglądarka szuka pliku z src obok strony. Dlatego przy publikowaniu strony wysyła się i plik HTML, i zdjęcia." }
+      ] },
+      zagadka: null
+    },
+
+    {
+      id: "m3", typ: "misja", bezPoziomu: true, cwiczenia: true, zPodrecznika: true, lekcja: "Strony WWW (3/3) · SEO, kolory, CSS, responsywność", tytul: { det: "Skradzione style" },
       lekcje: [["l5", "1.4–1.5 Pozycjonowanie i kolory"], ["l6", "1.6–1.7 CSS, responsywność i dostępność"], ["l7", "Zadania z końca rozdziału 1"]],
       karta: "c3",
       wstep: W([
         ["n", "Poprzednio: tabela „nagród” na podróbce wyłudzała dane."],
         ["p", "Podróbka ma te same kolory i czcionki co nasza strona. {wrog} skopiował cały arkusz stylów!"],
         ["s", "I jeszcze jedno: w wyszukiwarce podróbka jest wyżej niż my. Musisz zrozumieć kolory, CSS, responsywność i pozycjonowanie."],
-        ["s", "Wybierz poziom."]
+        ["s", "Napisz style sam(a) – a potem ubierz własną stronę."]
       ]),
       koniec: W([
         ["p", "Mamy to: kolor nagłówków #99680A, czcionka Tahoma – co do znaku jak u nas. Ale podróbka nie ma tekstów alt i nie jest dostępna cyfrowo."],
         ["s", "Poprawiamy naszą stronę: opisy, alt, dostępność. Wyszukiwarki to docenią."],
         ["n", "Następnego dnia podróbka znika z sieci. Godzinę później pojawia się nowa – zbudowana z gotowych bloków."]
       ]),
-      zadania: {
-        rekrut: [
-          { typ: "wybor", fab: "Kolory z podróbki zapisano w modelu RGB.",
-            q: "Jaki zakres ma natężenie każdej barwy w modelu RGB?",
-            o: ["0–255", "0–100", "1–10", "0–360"], a: 0,
-            h: ["To jeden bajt.", "2⁸ = 256 wartości.", "0–255."],
-            why: "Każda barwa (red, green, blue) ma wartość od 0 do 255." },
-          { typ: "wybor", fab: "Arkusz stylów podróbki leży w osobnym pliku.",
-            q: "Jakie rozszerzenie ma zewnętrzny arkusz stylów?",
-            o: [".css", ".html", ".js", ".php"], a: 0,
-            h: ["Cascading Style Sheets.", "Skrót ma trzy litery.", "css."],
-            why: "Zewnętrzne style zapisujemy w pliku .css." },
-          { typ: "wybor", fab: "W HEAD podróbki jest odwołanie do style.css.",
-            q: "Którym znacznikiem łączymy arkusz stylów z dokumentem HTML?",
-            o: ["<link>", "<a>", "<style.css>", "<img>"], a: 0,
-            h: ["Ten znacznik stoi w HEAD.", "Ma atrybuty rel i href.", "link."],
-            why: "<link rel=\"stylesheet\" href=\"style.css\"> w HEAD dołącza arkusz stylów." },
-          { typ: "wybor", fab: "Podróbka źle wygląda na telefonie.",
-            q: "Co to jest strona responsywna?",
-            o: ["Strona dostosowująca zawartość do wielkości ekranu", "Strona z animacjami", "Strona bez grafiki", "Strona tylko na smartfony"], a: 0,
-            h: ["Reaguje na ekran.", "Wygląda dobrze na każdym urządzeniu.", "Dopasowanie."],
-            why: "Strona responsywna dopasowuje się do ekranu urządzenia." },
-          { typ: "wybor", fab: "{szef} pyta o wytyczne dostępności.",
-            q: "Jakie wytyczne określają dostępność cyfrową stron?",
-            o: ["WCAG 2.1", "HTML 5.1", "RGB 255", "PageRank"], a: 0,
-            h: ["Instytucje publiczne muszą je spełniać.", "Skrót zaczyna się na W.", "WCAG."],
-            why: "Dostępność cyfrową określają wytyczne WCAG 2.1." },
-          { typ: "wybor", fab: "Podróbka jest wyżej w wynikach wyszukiwania.",
-            q: "Jak nazywamy analizowanie treści stron przez roboty wyszukiwarek?",
-            o: ["Indeksowanie", "Kadrowanie", "Kompresja", "Publikowanie"], a: 0,
-            h: ["Robot tworzy „indeks” stron.", "Dzięki temu wyszukiwarka szybko odpowiada.", "Indeks…"],
-            why: "Indeksowanie to analiza treści stron przez roboty wyszukiwarek." },
-          { typ: "wpisz", ph: "liczba 0–255", q: "x", why: "x", fab: "{pomocnik} rozszyfrowuje kolor ze strony podróbki.",
-            gen: (r) => { const v = r.int(16, 255), h = v.toString(16).toUpperCase(), z = r.int(0, 2), n = ['czerwona (R)', 'zielona (G)', 'niebieska (B)'][z], kod = z === 0 ? '#' + h + '0000' : z === 1 ? '#00' + h + '00' : '#0000' + h; return { q: `Kolor ${kod} zapisano szesnastkowo (RRGGBB). Ile wynosi jego składowa ${n} w zapisie dziesiętnym?`, ok: [String(v)], why: `Dwie cyfry szesnastkowe ${h} to ${v} dziesiętnie (pierwsza cyfra × 16 + druga).` }; },
-            h: ["Szukaj pary cyfr, która nie jest 00.", "Pierwsza cyfra liczy szesnastki, druga – jedności.", "Skorzystaj z 🧮 Przelicznika."] },
-          { typ: "kat", fab: "{szef} porządkuje, za co odpowiadają HTML i CSS.",
-            q: "Za co odpowiada dany język?",
-            wz: [
-              { el: ["Struktura i treść strony", "Kolory i czcionki", "Akapity i nagłówki", "Układ i marginesy"], kat: ["HTML", "CSS"], a: [0, 1, 0, 1] },
-              { el: ["Znaczniki <p> i <h1>", "Reguły color i font-size", "Tekst i obrazy na stronie", "Wygląd elementów strony"], kat: ["HTML", "CSS"], a: [0, 1, 0, 1] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["HTML = co jest na stronie.", "CSS = jak to wygląda.", "Wygląd to kolory, czcionki, układ."],
-            why: "HTML opisuje strukturę i treść, a CSS – wygląd (kolory, czcionki, układ)." },
-          { typ: "wybor", fab: "{pomocnik} sprawdza podstawy CSS.",
-            q: "x",
-            wz: [
-              { q: "Którą właściwością CSS zmienisz kolor tekstu?", o: ["color", "font-size", "margin", "width"], a: 0 },
-              { q: "Którą właściwością CSS zmienisz rozmiar czcionki?", o: ["font-size", "color", "background", "href"], a: 0 },
-              { q: "Którą właściwością CSS ustawisz kolor tła elementu?", o: ["background-color", "color", "font-family", "src"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["color – tekst, background-color – tło.", "font-size – wielkość liter.", "Nazwy to angielskie słowa."],
-            why: "color zmienia kolor tekstu, font-size – wielkość czcionki, background-color – kolor tła." },
-          { typ: "luka", fab: "{szef} dyktuje budowę reguły CSS.",
-            q: "Uzupełnij zdanie.",
-            wz: [
-              { tx: "Reguła CSS ma postać: {0} { właściwość: {1}; }, np. p { color: red; }.", luki: [["selektor", "atrybut", "znacznik zamykający"], ["wartość", "adres", "tytuł"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["Najpierw wybieramy, do czego odnosi się reguła.", "Po dwukropku stoi wartość.", "Wszystko w nawiasach klamrowych."],
-            why: "Reguła CSS to selektor i w klamrach pary właściwość: wartość." }
-        ],
-        agent: [
-          { typ: "wybor", fab: "Kolor napisu „Wygraj!” to rgb(255, 0, 0).",
-            q: "Który zapis szesnastkowy oznacza ten sam kolor?",
-            o: ["#ff0000", "#00ff00", "#0000ff", "#f0f0f0"], a: 0,
-            h: ["255 to ff.", "Kolejność: czerwony, zielony, niebieski.", "Tylko czerwony jest maksymalny."],
-            why: "255 = ff, więc rgb(255, 0, 0) = #ff0000 (czerwony)." },
-          { typ: "para", fab: "{pomocnik} rozpisuje jednostki z arkusza podróbki.",
-            q: "Połącz jednostkę z jej znaczeniem.",
-            l: ["vw", "vh", "%", "px"],
-            r: ["Procent szerokości okna przeglądarki", "Procent wysokości okna przeglądarki", "Procent elementu nadrzędnego", "Piksele"],
-            h: ["w – width, h – height.", "px to piksele.", "Procent odnosi się do elementu, w którym jest."],
-            why: "vw – szerokość okna, vh – wysokość okna, % – element nadrzędny, px – piksele." },
-          { typ: "wiele", fab: "Co pomaga stronie być wyżej w wyszukiwarce?",
-            q: "Zaznacz WSZYSTKIE elementy, które pomagają w pozycjonowaniu.",
-            o: ["Nagłówki h1–h6", "Znacznik <title>", "<meta name=\"description\">", "Atrybut alt w obrazach", "Rozszerzenie .htm", "Kolor tła"], a: [0, 1, 2, 3],
-            h: ["Roboty czytają tekst.", "Kolor i rozszerzenie nie mają znaczenia.", "Cztery odpowiedzi są poprawne."],
-            why: "Pozycjonowaniu pomagają nagłówki, tytuł, opis meta i alt w obrazach." },
-          { typ: "wybor", fab: "W style.css jest reguła: .tytul { color: #99680A; }.",
-            q: "Jak przypisać tę regułę nagłówkowi w HTML?",
-            o: ["<h1 class=\"tytul\">", "<h1 id=\"#tytul\">", "<h1 style=\"tytul\">", "<tytul><h1>"], a: 0,
-            h: ["Kropka w CSS oznacza klasę.", "Atrybut class.", "class=\"tytul\"."],
-            why: "Regułę .tytul przypisujemy atrybutem class=\"tytul\"." },
-          { typ: "para", fab: "Nasza strona ma być dostępna. Co zastosować?",
-            q: "Połącz znacznik z opisem.",
-            l: ["<strong>", "<em>", "<b>"],
-            r: ["Pogrubienie, które czytnik ekranu rozpozna jako ważne", "Pochylenie, które czytnik ekranu rozpozna jako wyróżnienie", "Samo pogrubienie wyglądu"],
-            h: ["<strong> wygląda jak <b>, ale ma znaczenie.", "<em> wygląda jak <i>.", "<b> zmienia tylko wygląd."],
-            why: "<strong> i <em> wyglądają jak <b> i <i>, ale dodatkowo informują czytniki ekranu o ważności tekstu." },
-          { typ: "blad", fab: "{wrog} dopisał do poradnika CSS jedno kłamstwo.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.",
-            el: ["Zewnętrzny arkusz pozwala zmienić wygląd wszystkich stron w jednym pliku.", "Style można też zapisać w znaczniku <style> w HEAD.", "Każda podstrona musi mieć własny, osobny plik CSS.", "Obraz skalujemy stylem max-width:100%; height:auto;."], a: 2,
-            h: ["Po co jest zewnętrzny arkusz?", "Wszystkie podstrony mogą korzystać z jednego pliku.", "Fałszywe jest zdanie o osobnych plikach."],
-            why: "Wszystkie podstrony mogą korzystać z jednego wspólnego arkusza – każda musi tylko mieć do niego link." },
-          { typ: "wpisz", ph: "dwie cyfry szesnastkowe", q: "x", why: "x", fab: "{pomocnik} zamienia kolor z dziesiętnego na szesnastkowy.",
-            gen: (r) => { const v = r.int(32, 255), h = v.toString(16).toUpperCase(); return { q: `Składowa czerwona koloru wynosi ${v} (dziesiętnie). Zapisz ją szesnastkowo (dwie cyfry).`, ok: [h, h.toLowerCase()], why: `${v} : 16 = ${Math.floor(v / 16)} reszty ${v % 16}, czyli ${h}.` }; },
-            h: ["Podziel liczbę przez 16 – wynik to pierwsza cyfra.", "Reszta to druga cyfra.", "10–15 zapisujemy jako A–F."] },
-          { typ: "kat", fab: "{szef} sprawdza jednostki w CSS.",
-            q: "Jaka to jednostka?",
-            wz: [
-              { el: ["px", "%", "em", "cm"], kat: ["Bezwzględna", "Względna"], a: [0, 1, 1, 0] },
-              { el: ["mm", "rem", "%", "pt"], kat: ["Bezwzględna", "Względna"], a: [0, 1, 1, 0] }
-            ],
-            el: ["a"], kat: ["a"], a: [0],
-            h: ["Piksel i cm mają stałą wielkość.", "%, em i rem zależą od otoczenia.", "Względne skalują się z rozmiarem elementu."],
-            why: "Jednostki bezwzględne (px, cm, mm, pt) mają stałą wielkość, a względne (%, em, rem) zależą od rodzica." },
-          { typ: "wiele", fab: "{pomocnik} optymalizuje stronę pod wyszukiwarki.",
-            q: "x",
-            wz: [
-              { q: "Zaznacz WSZYSTKIE elementy, które pomagają w pozycjonowaniu.", o: ["Opisowy tytuł strony", "Atrybut alt przy obrazach", "Czytelne nagłówki <h1>–<h3>", "Ukryty tekst ze słowami kluczowymi", "Brak opisu strony"], a: [0, 1, 2] },
-              { q: "Zaznacz WSZYSTKIE zalety strony responsywnej.", o: ["Dobrze wygląda na telefonie", "Dopasowuje się do szerokości ekranu", "Jest wygodniejsza dla użytkowników", "Działa tylko na dużym monitorze", "Wymaga osobnej wersji na każdy telefon"], a: [0, 1, 2] }
-            ],
-            o: ["a", "b"], a: [0],
-            h: ["SEO to sztuka bycia znalezionym.", "Ukryty tekst to oszustwo.", "Responsywność – jedna strona, wiele ekranów."],
-            why: "Pozycjonują opisowe tytuły, alt i nagłówki; responsywna strona dopasowuje się do każdego ekranu." },
-          { typ: "kolej", fab: "{szef} układa elementy reguły CSS.",
-            q: "Ułóż elementy reguły w prawidłowej kolejności.",
-            wz: [
-              { el: ["h1", "{", "color: blue;", "}"] },
-              { el: ["p", "{", "font-size: 16px;", "}"] }
-            ],
-            el: ["a", "b"],
-            h: ["Najpierw selektor.", "Potem nawias klamrowy otwierający.", "Na końcu klamra zamykająca."],
-            why: "Reguła: selektor, klamra otwierająca, deklaracja, klamra zamykająca." },
-          { typ: "blad", fab: "{wrog} podrzucił nieprawdziwe zasady CSS.",
-            q: "Kliknij zdanie, które jest NIEPRAWDZIWE.", el: ["a", "b"], a: 0,
-            wz: [
-              { el: ["Arkusz stylów ma rozszerzenie .css.", "Kolor tekstu w CSS ustawia się właściwością font-size.", "Arkusz łączymy z HTML znacznikiem <link>.", "Reguła CSS składa się z selektora i deklaracji."], a: 1 },
-              { el: ["RGB to trzy składowe: czerwona, zielona, niebieska.", "Responsywna strona dopasowuje się do ekranu.", "Deklaracja zapisana jest jako właściwość: wartość;", "Każda składowa RGB ma zakres od 0 do 1000."], a: 3 }
-            ],
-            h: ["Trzy zdania są prawdziwe.", "Kolor – właściwość color.", "Składowe RGB mają zakres 0–255."],
-            why: "color ustawia kolor tekstu, a składowe RGB mają zakres 0–255." }
-        ],
-        elita: [
-          { typ: "wpisz", fab: "Kolor nagłówków podróbki to #99680A.",
-            q: "Ile wynosi składowa czerwona (R) tego koloru w zapisie dziesiętnym?",
-            ok: ["153"], ph: "liczba 0–255",
-            h: ["Pierwsza para cyfr to R: 99.", "99₁₆ = 9 × 16 + 9.", "144 + 9 = ?"],
-            why: "99₁₆ = 9 × 16 + 9 = 153." },
-          { typ: "kolej", fab: "Odtwórz regułę CSS w poprawnej składni.",
-            q: "Ułóż elementy reguły CSS w kolejności.",
-            el: ["p", "{", "text-align: justify;", "}"],
-            h: ["Najpierw selektor.", "Właściwości są w nawiasach klamrowych.", "Średnik kończy właściwość."],
-            why: "Selektor → { → właściwość: wartość; → }." },
-          { typ: "wiele", fab: "Nasza strona ma być wzorem responsywności.",
-            q: "Zaznacz WSZYSTKIE działania, które zwiększają responsywność.",
-            o: ["Skalowanie zdjęć zależnie od szerokości ekranu", "Inne zdjęcia dla różnych szerokości (<picture>)", "Rozmiar czcionki w vw", "Przyciski wygodne dla palca", "Stała szerokość strony 1920 px", "Tekst tylko jako obrazek"], a: [0, 1, 2, 3],
-            h: ["Stała szerokość nie zmieści się na telefonie.", "Tekst jako obrazek się nie skaluje.", "Cztery odpowiedzi są poprawne."],
-            why: "Responsywność to skalowanie i zamiana zdjęć, zmiana układu i czcionek oraz wygodne przyciski." },
-          { typ: "wybor", fab: "Twórcy dużych stron sprawdzają, czy technologia działa w przeglądarkach.",
-            q: "Który serwis pokazuje zgodność technologii z przeglądarkami?",
-            o: ["caniuse.com", "mobirise.com", "validator.w3.org", "canva.com"], a: 0,
-            h: ["Nazwa to pytanie „czy mogę tego użyć?”.", "Walidator sprawdza poprawność kodu.", "can i use."],
-            why: "caniuse.com pokazuje, które przeglądarki obsługują daną technologię." },
-          { typ: "wybor", fab: "Wyszukiwarka ocenia strony algorytmem.",
-            q: "Jak nazywa się algorytm Google, który nadaje stronom wartość ważności na podstawie linków?",
-            o: ["PageRank", "WCAG", "WYSIWYG", "SEO-Link"], a: 0,
-            h: ["Opracowali go Page i Brin w 1996 r.", "Page – od nazwiska twórcy.", "Page…"],
-            why: "PageRank ocenia stronę m.in. na podstawie linków z innych ważnych stron." },
-          { typ: "klucz", fab: "Sprawdź na komputerze działanie koloru.",
-            q: "Zadanie praktyczne. Utwórz akapit <p style=\"color: #0000ff;\">Agencja</p> i otwórz go w przeglądarce. Jakiego koloru jest tekst? (jedno słowo)",
-            ok: ["niebieski", "niebieskiego"], ph: "kolor",
-            h: ["Zapis #RRGGBB.", "Maksymalna jest tylko ostatnia para.", "Ostatnia para to niebieski."],
-            why: "#0000ff to maksymalna składowa niebieska – tekst jest niebieski." },
-          { typ: "wpisz", ph: "dwie cyfry szesnastkowe", q: "x", why: "x", fab: "{szef} zamienia kolor zapisany jako rgb(R, G, B) na zapis szesnastkowy.",
-            gen: (r) => { const v = r.int(16, 255), h = v.toString(16).toUpperCase(), z = r.int(0, 2), n = ['R', 'G', 'B'][z], c = [r.int(0, 255), r.int(0, 255), r.int(0, 255)]; c[z] = v; return { q: `Kolor ma zapis rgb(${c.join(', ')}). Jak zapiszesz jego składową ${n} szesnastkowo (dwie cyfry)?`, ok: [h, h.toLowerCase()], why: `${v} dziesiętnie to ${h} szesnastkowo.` }; },
-            h: ["Wybierz właściwą liczbę z rgb(...).", "Podziel ją przez 16.", "Użyj 🧮 Przelicznika."] },
-          { typ: "wpisz", ph: "liczba 0–255", q: "x", why: "x", fab: "{pomocnik} odczytuje kolor z kodu CSS.",
-            gen: (r) => { const a = r.int(16, 255), b = r.int(16, 255), c = r.int(16, 255), z = r.int(0, 2), H = (x) => x.toString(16).toUpperCase().padStart(2, '0'), v = [a, b, c][z]; return { q: `W CSS zapisano color: #${H(a)}${H(b)}${H(c)};. Ile wynosi składowa ${['czerwona (R)', 'zielona (G)', 'niebieska (B)'][z]} w zapisie dziesiętnym?`, ok: [String(v)], why: `Odpowiednią parę cyfr (${H(v)}) zamieniamy na dziesiętną: ${v}.` }; },
-            h: ["Kod #RRGGBB: pary to R, G, B.", "Wybierz właściwą parę.", "Pierwsza cyfra × 16 + druga."] },
-          { typ: "wiele", fab: "{szef} omawia responsywność i dostępność.",
-            q: "x",
-            wz: [
-              { q: "Zaznacz WSZYSTKIE działania, które zwiększają responsywność strony.", o: ["Użycie jednostek względnych (%, rem)", "Ustawienie meta viewport", "Zastosowanie zapytań o szerokość ekranu (media queries)", "Stała szerokość w pikselach dla wszystkich elementów", "Wyłączenie skalowania przez użytkownika"], a: [0, 1, 2] },
-              { q: "Zaznacz WSZYSTKIE cechy strony dostępnej dla osób z niepełnosprawnościami.", o: ["Tekst alternatywny przy obrazach", "Wystarczający kontrast tekstu z tłem", "Możliwość obsługi strony klawiaturą", "Informacje przekazane wyłącznie kolorem", "Bardzo mała czcionka"], a: [0, 1, 2] }
-            ],
-            o: ["a", "b"], a: [0],
-            h: ["Elastyczne jednostki i viewport pomagają.", "Dostępność to też kontrast i alt.", "Nie opieraj się wyłącznie na kolorze."],
-            why: "Responsywność wymaga elastycznych jednostek i viewport; dostępność – alt, kontrastu i obsługi klawiaturą." },
-          { typ: "wybor", fab: "{pomocnik} diagnozuje problemy ze stylami.",
-            q: "x",
-            wz: [
-              { q: "Strona na telefonie jest bardzo mała i trzeba ją powiększać. Co warto dodać do HEAD?", o: ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<meta charset=\"UTF-8\">", "<title>Strona</title>", "<br>"], a: 0 },
-              { q: "Szary tekst na białym tle jest ledwo widoczny. Co poprawić?", o: ["Kontrast między tekstem a tłem", "Rozszerzenie pliku", "Liczbę akapitów", "Nazwę pliku"], a: 0 },
-              { q: "Styl z pliku .css nie działa na stronie. Co jest najbardziej prawdopodobną przyczyną?", o: ["Brak lub błąd znacznika <link> łączącego arkusz z HTML", "Zbyt wiele nagłówków", "Brak tytułu", "Zbyt długi akapit"], a: 0 }
-            ],
-            o: ["a", "b"], a: 0,
-            h: ["Viewport – skalowanie na telefonach.", "Dostępność = kontrast.", "Arkusz trzeba połączyć znacznikiem <link>."],
-            why: "Viewport poprawia wygląd na telefonie, kontrast – czytelność, a <link> łączy arkusz stylów z HTML." },
-          { typ: "luka", fab: "{szef} kończy raport o stylach.",
-            q: "Uzupełnij wnioski.",
-            wz: [
-              { tx: "Arkusz stylów łączymy z dokumentem w części {0} znacznikiem {1}.", luki: [["HEAD", "BODY", "TITLE"], ["<link>", "<img>", "<br>"]], a: [0, 0] }
-            ],
-            tx: "{0}", luki: [["a"]], a: [0],
-            h: ["Połączenie stylów to metadane.", "Znacznik <link>.", "HEAD."],
-            why: "Arkusz CSS łączymy z HTML znacznikiem <link> umieszczonym w części HEAD." }
-        ]
-      },
+      zadania: { wszystkie: ZADANIA_KODU3 },
       zagadka: { typ: "wpisz", fab: "Zagadka dodatkowa: ile różnych kolorów można zapisać w modelu RGB (256 × 256 × 256)?",
                  q: "Podaj wynik bez spacji.", ok: ["16777216"], ph: "liczba",
                  h: ["256³."], why: "256 × 256 × 256 = 16 777 216 kolorów." }

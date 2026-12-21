@@ -11,7 +11,7 @@
   const Z = () => window.PRAKTYKA_ZRODLA || {};
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tekst = (b, od, dl) => String.fromCharCode.apply(null, Array.from(b.slice(od, od + dl)));
-  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", xlsx: "XLSX (Excel)", pptx: "PPTX (PowerPoint)", csv: "CSV", docxh: "DOCX zabezpieczony hasłem", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
+  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", xlsx: "XLSX (Excel)", pptx: "PPTX (PowerPoint)", csv: "CSV", html: "HTML", docxh: "DOCX zabezpieczony hasłem", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
 
   /* ---------- odczyt plików ---------- */
   function svgStat(t) {
@@ -146,6 +146,7 @@
     else if (b[0] === 0x50 && b[1] === 0x4b && /\.(pptx|ppsx)$/i.test(file.name)) info.fmt = "pptx";
     else if (/\.csv$/i.test(file.name)) info.fmt = "csv";
     else if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 && /\.(docx|doc)$/i.test(file.name)) info.fmt = "docxh";   // dokument Worda zabezpieczony hasłem (kontener OLE)
+    else if (/\.html?$/i.test(file.name)) info.fmt = "html";
     else if (/\.txt$/i.test(file.name)) info.fmt = "txt";
     else if (/\.svg$/i.test(file.name) || /^\s*(<\?xml|<svg)/i.test(await file.slice(0, 300).text())) info.fmt = "svg";
     else info.fmt = "inny";
@@ -161,6 +162,7 @@
     try {
       if (info.fmt === "svg") { const t = await file.text(); info.svg = svgStat(t); if (info.svg.blad) info.blad = info.svg.blad; info.podglad = URL.createObjectURL(file); }
       if (info.fmt === "pdf") info.pdf = await pdfStat(file);
+      if (info.fmt === "html") info.tekst = await czytajTxt(file);
       if (info.fmt === "txt") { info.tekst = await czytajTxt(file); info.slowa = liczSlowa(info.tekst); }
       if (info.fmt === "docx") { info.docx = await docxStat(file); info.slowa = info.docx.slowa; info.tekst = info.docx.tekst; }
       if (info.fmt === "xlsx") info.xlsx = await xlsxStat(file);
@@ -447,6 +449,19 @@
       L.push({ ok: s.sensowna, klucz: true, tryw: true, t: "Tekst napisany zdaniami lub punktami (nie przypadkowe wyrazy)", sz: s.sensowna ? "" : "Napisz notatkę normalnymi zdaniami po polsku." });
       L.push({ ok: s.wlasna, klucz: true, tryw: true, t: "Własne słowa (nie przepisane polecenie)", sz: s.wlasna ? "" : "Większość tekstu to treść zadania. Napisz odpowiedź własnymi słowami." });
       dod(s.naTemat, "Notatka dotyczy tematu zadania", "Nie widzę w tekście niczego z tematu. Odnieś się do tego, o co pyta polecenie.");
+    }
+    if (spec.html && info.fmt === "html") {   // strona z Notatnika++: czy pokazuje obrazek z tego samego folderu (nazwa = nazwa pliku z części spec.html.obraz)
+      const d = new DOMParser().parseFromString(info.tekst || "", "text/html"), img = refs && refs[spec.html.obraz], imgs = [...d.querySelectorAll("img")];
+      const nazwaZ = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } }, src = imgs.map((e) => e.getAttribute("src") || "");
+      dod(/<meta[^>]+charset\s*=\s*["']?utf-8/i.test(info.tekst), "W head jest <code>&lt;meta charset=\"UTF-8\"&gt;</code> (polskie znaki)", "");
+      dod(d.title.trim().length >= 3, "Strona ma tytuł <code>&lt;title&gt;</code>", "");
+      dod(!!d.querySelector("h1") && d.querySelector("h1").textContent.trim().length >= 3, "Jest nagłówek <code>&lt;h1&gt;</code> z tekstem", "");
+      if (!img) dod(false, "Obrazek w src to Twój plik ze zdjęciem", "Najpierw wgraj zdjęcie (pierwsze pole).");
+      else {
+        const ok = src.some((s) => nazwaZ(s) === img.nazwa), sciezka = src.some((s) => /^[a-z]:|^file:|[\\\/]/i.test(s));
+        dod(ok, "W <code>src</code> jest sama nazwa Twojego pliku ze zdjęciem", ok ? "" : !src.length ? "Nie ma znacznika &lt;img&gt;." : sciezka ? "W src jest ścieżka do folderu – zostaw samą nazwę pliku (zdjęcie ma leżeć obok strony)." : `W src masz „${esc(src[0])}”, a plik nazywa się „${esc(img.nazwa)}” (wielkość liter i końcówka też się liczą).`);
+      }
+      dod(imgs.some((e) => (e.getAttribute("alt") || "").trim().length >= 3), "Obrazek ma opis <code>alt</code>", "");
     }
     if (spec.maxKB) dod(info.kb <= spec.maxKB, `Rozmiar pliku do ${spec.maxKB} KB`, `Plik waży ${info.kb} KB. Zmniejsz jakość eksportu.`);
     if (spec.dpi && info.dpi) dod(Math.abs(info.dpi - spec.dpi) <= 1, `Rozdzielczość ${spec.dpi} DPI`, `Masz ${info.dpi} DPI.`);
