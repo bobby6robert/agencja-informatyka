@@ -58,6 +58,8 @@
 .bz-chipy{display:flex;flex-wrap:wrap;gap:8px}.bz-chipy span{background:var(--panel2);border-radius:999px;padding:.3em 1em}
 .duzy .bz-kol li{font-size:1.25em}
 body:has(#obec) .pasekG{padding-right:290px}
+#obec .pinR{font-size:.75em;padding:0 6px;margin-left:4px}
+#obec .obec-l{max-height:60vh;overflow:auto}
 #obec{position:fixed;right:12px;top:8px;z-index:30;background:var(--panel);border:1px solid color-mix(in srgb,var(--tekst) 20%,transparent);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:340px}
 .obec-g{display:flex;gap:4px}.obec-g button{background:none;border:0;padding:8px 10px;font-weight:700}
 .obec-l{max-height:50vh;overflow:auto;padding:0 12px 10px;display:grid;gap:3px}
@@ -551,12 +553,14 @@ function rysujObecnosc(){
   w.innerHTML=lobH+zwH+`<div class="obec-g"><button id="obecT" title="Kto jest teraz w grze – kliknij, żeby rozwinąć (nazwiska; wyłącz demonstrację Veyon)">🟢 ${ile("gra")} · 🟡 ${ile("poza")} · 🖥 ${ile("cmd")} · 🔴 ${ile("zamk")} · ⚪ ${ile("brak")}</button>
     <button id="obecC" title="${OBc.cisza?"Włącz dźwięk":"Wycisz dźwięk"}">${OBc.cisza?"🔕":"🔔"}</button></div>
     ${OBc.otw?`<div class="obec-l">${n.sort((a,b)=>["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[a])-["poza","zamk","cmd","brak","gra"].indexOf(OBc.prev[b])||(nrN(a)||999)-(nrN(b)||999)||pelne(a).localeCompare(pelne(b),"pl"))
-      .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${nrN(x)?nrN(x)+". ":""}${esc(pelne(x))} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
+      .map(x=>`<div>${OB_IK[OBc.prev[x]][0]} ${nrN(x)?nrN(x)+". ":""}${esc(pelne(x))} <span class="mala">${OB_IK[OBc.prev[x]][1]}${od(x)}</span> <button class="pinR" data-n="${esc(x)}" title="Zresetuj PIN i zdejmij blokadę – uczeń od razu loguje się z nowym PIN-em">🔑</button></div>`).join("")||`<span class="mala">Brak uczniów.</span>`}</div>`:""}`;
   const ls=$("#lobStart");if(ls)ls.onclick=async()=>{ls.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"start"})}catch(e){}rysujObecnosc()};
   $$(".lobU",w).forEach(b=>b.onclick=async()=>{b.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"startU",u:b.dataset.lu})}catch(e){}rysujObecnosc()});
   $$(".lobZ",w).forEach(b=>b.onclick=async()=>{b.disabled=true;const k=K();try{LOBc=await api("lobN",{haslo,k:k.k,g:k.g||"",op:"zal",u:b.dataset.n,e:b.dataset.e})}catch(e){}rysujObecnosc()});
   const lr=$("#lobReset");if(lr)lr.onclick=async()=>{const k=K();try{await api("lobN",{haslo,k:k.k,g:k.g||"",op:"reset"})}catch(e){}LOBc={e:""};rysujObecnosc()};
   $("#obecT").onclick=()=>{OBc.otw=!OBc.otw;rysujObecnosc()};
+  $$(".pinR",w).forEach(b=>b.onclick=async()=>{const n=b.dataset.n,k=K();if(!confirm(`Zresetować PIN: ${pelne(n)}? Uczeń od razu loguje się z nowym PIN-em, postęp zostaje.`))return;
+    try{const r=await api("resetPin",{haslo,n,k:k.k});komunikat(r.ok?`🔑 <b>${esc(pelne(n))}</b> – PIN zresetowany, można się logować`:`⚠ Nie udało się zresetować PIN-u: ${esc(n)}`)}catch(e){komunikat("⚠ Brak połączenia – spróbuj ponownie")}});
   $("#obecC").onclick=()=>{OBc.cisza=!OBc.cisza;try{localStorage.setItem("agencja-cisza",OBc.cisza?"1":"0")}catch(e){}rysujObecnosc()};
 }
 setInterval(obecnosc,10000);
