@@ -94,7 +94,7 @@ try{const z=JSON.parse(localStorage.getItem("agencja-panel-filtry")||"{}");filtr
 const zapiszFiltry=()=>{try{localStorage.setItem("agencja-panel-filtry",JSON.stringify({f:filtr,g:filtrG,k:kolej}))}catch(e){}};   // kolej: "nazwisko" (jak w dzienniku) albo "imie"   // filtrG: "" wszystkie, "-" bez grupy, inaczej numer grupy
 const wRoczniku=x=>String(x.k||"")[0]===rocz;
 let WP={};   // oceny wpisane do dziennika: klasa|konto|etap → ocena
-const filtruj=()=>Object.assign({},D0,{brak:(D0.brak||[]).filter(wRoczniku),gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
+const filtruj=()=>Object.assign({},D0,{brak:(D0.brak||[]).filter(wRoczniku),gracze:(D0.gracze||[]).filter(wRoczniku),klasy:(D0.klasy||[]).filter(wRoczniku),zgloszenia:D0.zgloszenia||[],wyniki:(D0.wyniki||[]).filter(w=>!w.k||wRoczniku(w))});
 try{haslo=(window.AGENCJA_GOOGLE&&AGENCJA_GOOGLE.tok())||sessionStorage.getItem("agencja-panel")||""}catch(e){}
 
 async function api(a,d){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},d,{a}))});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("stary")}}
@@ -127,17 +127,18 @@ async function wczytaj(){
 function rysuj(){
   const odd=[...new Set(D.gracze.map(g=>g.k))].sort();
   if(filtr&&!odd.includes(filtr)){filtr="";filtrG=""}   // zapamiętany oddział zniknął z listy
-  const ds=doSprawdzenia().length,MENU=[["uczniowie","👥","Uczniowie"],["zalegle","⏳","Zaległości"],["sprawdz","📝","Do sprawdzenia",ds],["klasy","🏫","Klasy i kody"],["wyniki","📊","Wyniki testów"],["hasla","🔑","Hasła do testów"]];
+  const ds=doSprawdzenia().length,MENU=[["uczniowie","👥","Uczniowie"],["zalegle","⏳","Zaległości"],["sprawdz","📝","Do sprawdzenia",ds],["zglosz","⚠","Zgłoszenia",(D.zgloszenia||[]).filter(wRoczniku).length],["trudne","📉","Trudne zadania"],["klasy","🏫","Klasy i kody"],["wyniki","📊","Wyniki testów"],["hasla","🔑","Hasła do testów"]];
   app.innerHTML=`<div class="uklad"><aside class="boczny">
     <div class="rocz" role="group" aria-label="Rocznik">${Object.keys(window.FABULY).map(r=>`<button data-rocz="${r}" aria-pressed="${rocz===r}">Klasa ${r}</button>`).join("")}</div>
     <nav>${MENU.map(([k,ik,n,l])=>`<button class="navB" data-z="${k}" aria-pressed="${zak===k}"><span class="ik">${ik}</span>${n}${l?`<span class="lic">${l}</span>`:""}</button>`).join("")}</nav>
     <hr><a class="navB" href="escape-podglad.html" target="_blank" rel="noopener"><span class="ik">🔐</span>Escape – podgląd od środka ↗</a>
     <a class="navB" href="../prowadzenie/${location.search}" target="_blank" rel="noopener"><span class="ik">🎓</span>Prowadzenie lekcji ↗</a>
-    <button class="navB" data-odsw><span class="ik">⟳</span>Odśwież dane</button><button class="navB" data-wyl><span class="ik">⎋</span>Wyloguj</button></aside>
+    <button class="navB" data-kopia title="Pobiera plik z kontami, postępem i ocenami – na wypadek problemów z arkuszem"><span class="ik">💾</span>Kopia wyników${kopiaStara()?` <span class="lic">!</span>`:""}</button><button class="navB" data-odsw><span class="ik">⟳</span>Odśwież dane</button><button class="navB" data-wyl><span class="ik">⎋</span>Wyloguj</button></aside>
     <section class="tresc-w"><h1 class="tytul">${esc((MENU.find(m=>m[0]===zak)||MENU[0])[2])} <span class="mute" style="font-size:.6em;font-weight:500">· klasa ${esc(rocz)}</span></h1><div id="tresc"></div></section></div>`;
   $$("[data-z]").forEach(b=>b.onclick=()=>{zak=b.dataset.z;rysuj()});
   $$("[data-rocz]").forEach(b=>b.onclick=()=>{rocz=b.dataset.rocz;try{localStorage.setItem("agencja-rocznik",rocz)}catch(e){}D=filtruj();filtr="";filtrG="";zapiszFiltry();rysuj()});
   $("[data-odsw]").onclick=wczytaj;
+  $("[data-kopia]").onclick=()=>{pobierzKopie();rysuj()};
   $("[data-wyl]").onclick=()=>{haslo="";if(window.AGENCJA_GOOGLE)AGENCJA_GOOGLE.wyczysc();try{sessionStorage.removeItem("agencja-panel")}catch(e){}D=null;logowanie()};
   const t=$("#tresc");
   if(zak==="uczniowie")uczniowie(t,odd);
@@ -146,6 +147,8 @@ function rysuj(){
   if(zak==="hasla")hasla(t);
   if(zak==="zalegle")zalegle(t);
   if(zak==="sprawdz")sprawdz(t);
+  if(zak==="zglosz")zgloszeniaW(t);
+  if(zak==="trudne")trudne(t);
 }
 
 /* ---------- zadania otwarte z kartkówek i sprawdzianów w grze (ocenia nauczyciel) ---------- */
@@ -205,6 +208,29 @@ function komorka0(e,s){
   const pop=r.proby&&r.proby.length>1?` · popr. ×${r.proby.length-1}`:"";
   return `<span class="oc" ${pop?'title="Pierwsza ocena (po poprawie)"':""}>${ocenaMisji(r)}</span> <span class="mute">${esc(F.poziomy[r.poziom].n)} · ${r.proc}%${r.podp?` · 💡${r.podp}`:""}${pop}</span>${poza(e,s)}`;
 }
+/* ---------- zgłoszenia od uczniów ---------- */
+function zgloszeniaW(t){
+  const l=(D.zgloszenia||[]).filter(wRoczniku);
+  t.innerHTML=l.length?l.map(z=>`<div class="karta"><p><b>${esc(z.n)}</b> <span class="mute">${esc(z.k)} · ${data(z.d)}</span> · <b>${esc(z.e)}</b></p><p class="mute">${esc(z.q)}</p><p style="font-size:1.1em">„${esc(z.t)}”</p><p><button data-zok="${z.w}">✔ Załatwione</button> <span class="mute" data-st></span></p></div>`).join("")
+    :`<p class="mute">Brak zgłoszeń. Uczniowie wysyłają je przyciskiem „⚠ Zgłoś problem” przy zadaniu.</p>`;
+  $$("[data-zok]",t).forEach(b=>b.onclick=async()=>{const z=l.find(x=>String(x.w)===b.dataset.zok);if(await akcja("zglosOk",{w:z.w,t:z.t},b.nextElementSibling)){D0.zgloszenia.splice(D0.zgloszenia.indexOf(z),1);D=filtruj();rysuj()}});
+}
+/* ---------- trudne zadania: odsetek błędnych odpowiedzi (liczone z misji ukończonych od tej wersji) ---------- */
+const zadId = (z) => { let x = 5381; for (const c of JSON.stringify([z.q, z.o || null, z.kroki || null, z.wz ? z.wz[0] : null, z.el || null, z.l || null])) x = (Math.imul(x, 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
+function trudne(t){
+  const opis={};F.etapy.forEach(e=>Object.values(e.zadania||{}).forEach(l=>Array.isArray(l)&&l.forEach(z=>{opis[e.id+"|"+zadId(z)]={e:e.tytul.det,q:String(z.q&&z.q!=="x"?z.q:(z.wz&&z.wz[0].q)||z.q||"").replace(/<[^>]+>/g," "),typ:z.typ}})));
+  const s={};D.gracze.forEach(g=>Object.entries(stanUcznia(g).misje||{}).forEach(([id,m])=>(m.zi||[]).forEach((h,i)=>{const k=id+"|"+h;if(!opis[k]||!m.zad[i])return;const x=s[k]=s[k]||{n:0,zle:0};x.n++;if(!m.zad[i][0])x.zle++})));
+  const l=Object.entries(s).filter(([,x])=>x.n>=3&&x.zle).map(([k,x])=>Object.assign({p:Math.round(x.zle/x.n*100)},x,opis[k])).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,40);
+  t.innerHTML=`<p class="mute">Zadania, które najczęściej kończą się błędem (co najmniej 3 odpowiedzi). Bardzo wysoki odsetek zwykle oznacza niejasne polecenie albo temat do powtórzenia.</p>`+(l.length?`<div class="przewin"><table><tr><th>Błędnych</th><th>Odpowiedzi</th><th>Misja</th><th>Zadanie</th></tr>${l.map(x=>`<tr><td><b>${x.p}%</b></td><td>${x.zle}/${x.n}</td><td>${esc(x.e)}</td><td>${x.typ==="praktyka"?"🖥️ ":""}${esc(x.q.slice(0,160))}</td></tr>`).join("")}</table></div>`:`<p>Jeszcze za mało danych – zestawienie wypełni się po lekcjach.</p>`);
+}
+/* ---------- kopia wyników na dysk nauczyciela ---------- */
+function kopiaStara(){try{return Date.now()-(+localStorage.getItem("agencja-kopia")||0)>7*864e5}catch(e){return false}}
+function pobierzKopie(){
+  const kopia={data:new Date().toISOString(),gracze:D0.gracze,wyniki:D0.wyniki,klasy:D0.klasy,plan:D0.plan,wpisane:D0.wpisane};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(kopia)],{type:"application/json"}));a.download=`agencja-kopia-${kopia.data.slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();
+  try{localStorage.setItem("agencja-kopia",String(Date.now()))}catch(e){}
+}
+
 async function akcja(a,d,st){
   if(st)st.textContent="Zapisuję…";
   try{const r=await api(a,Object.assign({haslo},d));

@@ -839,7 +839,7 @@
     await scena(e.koniec[S.motyw]);
     const przed = stopien();
     const otw = {}; zad.forEach((_, j) => { if (T.odp[j][3]) otw["z" + j] = T.odp[j][3]; });
-    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? (e.cwiczenia && !Object.keys(otw).length ? ocenaTestu(proc, 100) : null) : ocena(poziom, proc), podp, zad: wyniki, data: new Date().toISOString(), dom: T.dom ? 1 : 0 };
+    const rec = { poziom, pkt: Math.round(suma), max, proc, ocena: e.bezPoziomu ? (e.cwiczenia && !Object.keys(otw).length ? ocenaTestu(proc, 100) : null) : ocena(poziom, proc), podp, zad: wyniki, zi: zad.map(zadId), data: new Date().toISOString(), dom: T.dom ? 1 : 0 };
     if (Object.keys(otw).length) { rec.otw = otw; rec.sAuto = suma; rec.doOceny = Object.keys(otw).length; }
     let rodzaj = "pierwszy", stara = null;
     if (pierwszy) {
@@ -1024,7 +1024,9 @@
 
   /* Jedno zadanie. Zwraca {pkt, podp}, {idz: nr} / {pomin: true} (przejście do innego zadania misji) albo null (wyjście).
      nav (tylko w misji): odp – odpowiedziane zadania, h – zużyte podpowiedzi, podp(n) / wynik([dobrze, podp, pkt]) – zapis. */
+  const zadId = (z) => { let x = 5381; for (const c of JSON.stringify([z.q, z.o || null, z.kroki || null, z.wz ? z.wz[0] : null, z.el || null, z.l || null])) x = (Math.imul(x, 33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };   // znacznik zadania dla zestawienia „Trudne zadania” w panelu (ta sama funkcja w panel/index.html)
   function zadanie(e, z, nr, ile, pkt, suma, bonus, nav) {
+    const zRaw = z;
     if (z && z.waga != null) pkt = pkt * z.waga;   // waga zadania w misji (np. pytania z teorii w lekcjach grafiki liczą się mniej niż ćwiczenia)
     z = wariantZadania(z, [(S.gracz && S.gracz.n) || "", e.id, z.id || z.q, nr].join("|"));
     if (z.cele && window.KONSOLA) {   // zadanie z konsolą: każdy uczeń dostaje swój cel (np. inną domenę), ten sam przy każdym otwarciu
@@ -1059,6 +1061,7 @@
         <div class="zad-p">
           
           <button class="drugi" data-podp>💡 Podpowiedź (−${koszt(1)}% pkt)</button>
+          ${S.gracz && !S.lokalny ? `<button class="link" data-zglos title="Coś nie działa albo jest niejasne? Napisz nauczycielowi">⚠ Zgłoś problem</button>` : ""}
           ${przel ? `<button class="drugi" data-przel title="Przelicz krok po kroku – bez utraty punktów">🧮 Przelicznik</button>` : ""}
           ${(z.konsola || z.real) && window.KONSOLA ? (window.KONSOLA.dostepna() ? `<button class="drugi" data-konsola title="Wiersz polecenia z prawdziwymi danymi tego komputera">🖥️ Konsola</button>`
             : `<button class="drugi" data-cmd title="Przez 2 minuty wyjście z gry do Wiersza polecenia nie jest liczone jako ucieczka">🖥 Idę do Wiersza polecenia (2 min)</button>`) : ""}
@@ -1129,6 +1132,21 @@
       const bt = $("[data-teczka]", w); if (bt) bt.onclick = () => {   // po sprawdzeniu odpowiedzi – już bez kary
         if (!tk && !sprawdzone) { tk = true; bt.textContent = "📂 Teczka (kara naliczona)"; if (nav && nav.teczkuj) nav.teczkuj(); }
         teczka(e, z); };
+      const zg = $("[data-zglos]", w);
+      if (zg) zg.onclick = () => {   // bez okienek przeglądarki – nie mogą liczyć się jako wyjście z gry
+        let box = $(".zglos", w); if (box) return box.remove();
+        box = document.createElement("div"); box.className = "zglos";
+        box.innerHTML = `<p><b>Co jest nie tak z tym zadaniem?</b></p><textarea rows="3" maxlength="300" style="width:100%" placeholder="np. nie przyjmuje mojego pliku, nie rozumiem polecenia…"></textarea><p><button class="drugi" data-zg-ok>Wyślij</button> <small data-zg-st aria-live="polite"></small></p>`;
+        zg.closest(".zad-p").after(box); $("textarea", box).focus();
+        $("[data-zg-ok]", box).onclick = async (ev) => {
+          const t = $("textarea", box).value.trim(), st = $("[data-zg-st]", box); if (t.length < 5) return (st.textContent = "Napisz jednym zdaniem, co się dzieje.");
+          ev.target.disabled = true; st.textContent = "Wysyłam…";
+          try {
+            const r = await api("zglos", { n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, e: e.id, et: tytul(e), z: zadId(zRaw), q: String(z.q || "").replace(/<[^>]+>/g, " ").slice(0, 200), t });
+            st.textContent = r && r.ok ? "✔ Wysłane. Dziękujemy!" : r && r.e === "limit" ? "Wysłano już dużo zgłoszeń – powiedz nauczycielowi na lekcji." : "✘ Nie udało się – powiedz nauczycielowi.";
+          } catch (er) { st.textContent = "✘ Brak połączenia."; ev.target.disabled = false; }
+        };
+      };
       const bp = $("[data-podp]", w);
       const pokazPodp = (n) => {
         $(".podp-box", w).insertAdjacentHTML("beforeend", `<div class="podp">${portret("p", S.motyw, 36)}<span><b>${esc(M().pomocnik)}:</b> ${esc(tok(z.h[n - 1]))}</span></div>`);
