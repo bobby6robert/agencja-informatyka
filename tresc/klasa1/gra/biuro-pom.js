@@ -18,11 +18,23 @@
   const N = (i, fab, q, kroki, slowa, h, why) => Pr(i, fab, q, lista(kroki, i).concat([NOTE]), { fmt: ["txt", "docx"], slowa: Array.isArray(slowa[0]) ? slowa[i] : slowa }, h, why, { prog: "edytor tekstu" });
   const K = (fab, q, el, kat, a, h, why) => ({ typ: "kat", zawsze: true, fab, q, el, kat, a, h, why });
   const Q = (z) => Object.assign({ zawsze: true }, z);
-  const poziomy = ["rekrut", "agent", "elita"];
-  /* etap(...): składa misję; z(i) zwraca 6 zadań dla poziomu i */
+  /* etap(...): składa misję bez poziomów (jak grafika): z(1) to wersja dla wszystkich, ocena wg skali testów.
+     Dodatkowe kroki z z(2) trafiają do etapu „dla chętnych” (opcja), który uczeń robi na swoim pliku z misji. */
   const etap = (o) => {
-    const zad = {}; poziomy.forEach((l, i) => { zad[l] = o.z(i).map((x) => (typeof x === "function" ? x(i) : x)); });
-    return { id: o.id, r: o.r, typ: "misja", losuj: 6, teczka: o.teczka, lekcja: o.lekcja, tytul: { det: o.tytul }, lekcje: o.lekcje, karta: o.karta, wstep: W(o.wstep), koniec: W(o.koniec), zadania: zad };
+    const zrob = (i) => o.z(i).map((x) => (typeof x === "function" ? x(i) : x));
+    const baza = zrob(1), wyzej = zrob(2), zapis = (k) => k === SAVE || k === NOTE;
+    const dodatki = [];
+    baza.forEach((z, n) => {
+      const w = wyzej[n];
+      if (z.typ !== "praktyka" || (z.kroki || []).includes(NOTE)) return;
+      const nowe = w.kroki.filter((k) => !zapis(k) && !z.kroki.includes(k));
+      if (!nowe.length) return;
+      dodatki.push(Object.assign({}, w, { q: "Rozbuduj: " + w.q, kroki: ["Otwórz swój plik z zadania „" + z.q + "” z tej misji."].concat(nowe, [SAVE]) }));
+    });
+    const m = { id: o.id, r: o.r, typ: "misja", bezPoziomu: true, cwiczenia: true, zPodrecznika: true, teczka: o.teczka, lekcja: o.lekcja, tytul: { det: o.tytul }, lekcje: o.lekcje, karta: o.karta, wstep: W(o.wstep), koniec: W(o.koniec), zadania: { wszystkie: baza } };
+    if (!dodatki.length) return [m];
+    return [m, { id: o.id + "e", r: o.r, typ: "misja", opcja: true, bezPoziomu: true, cwiczenia: true, zPodrecznika: true, rodzic: o.id, lekcja: "Dla chętnych · " + o.tytul, tytul: { det: "Dla chętnych – " + o.tytul }, lekcje: o.lekcje,
+      wstep: W([["s", "To zadania nieobowiązkowe, do oceny celującej. Rozbudujcie swoje pliki z misji."]]), koniec: W([["s", "Świetna robota ponad plan."]]), zadania: { wszystkie: dodatki } }];
   };
   const prolog = (o) => ({ id: o.id, r: o.r, typ: "misja", lekcja: o.lekcja, tytul: { det: o.tytul }, bezPoziomu: true, lekcje: o.lekcje, wstep: W(o.wstep), koniec: W(o.koniec), zadania: { wszystkie: o.z } });
   window.BIURO = { Pr, N, K, Q, W, etap, prolog, SAVE, NOTE };

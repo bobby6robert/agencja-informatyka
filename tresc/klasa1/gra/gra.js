@@ -561,7 +561,7 @@
      Nie dają XP – to praca praktyczna, którą ocenia nauczyciel. */
   const ZP = () => (window.ZADANIA && String(F.lekcje).includes(window.ZADANIA.zrodlo) ? window.ZADANIA : null);
   function zadaniaE(e) {
-    const Z = ZP(), w = []; if (!Z || !e || !e.lekcje || e.cwiczenia) return w;   // etapy ćwiczeń mają własne zadania
+    const Z = ZP(), w = []; if (!Z || !e || !e.lekcje || (e.cwiczenia && !e.zPodrecznika) || e.opcja) return w;   // etapy ćwiczeń mają własne zadania
     const kryte = window.CWICZENIA_POKRYTE || new Set();   // polecenia z własnym ćwiczeniem (cwiczenia-grafika.js) – bez dubli
     e.lekcje.forEach(([id, n]) => (Z.lekcje[id] || []).forEach((g, gi) => {
       const items = g.items.map((z, j) => Object.assign({}, z, { _j: j })).filter((z) => !kryte.has(`${id}:${gi}:${z._j}`));
@@ -817,7 +817,8 @@
       const r = await zadanie(e, zad[nr], nr, zad.length, pkt, Object.values(T.odp).reduce((a, x) => a + x[2], 0), false, {
         odp: T.odp, h: T.h[nr] || 0, pomin: w.length > 1, ostatnie: w.length === 1, poziom, kalk0: !!(T.k && T.k[nr]), tk0: !!(T.tk && T.tk[nr]),
         podp: (n) => { T.h[nr] = n; zapisz(); }, kalkuj: () => { (T.k = T.k || {})[nr] = 1; zapisz(); }, teczkuj: () => { (T.tk = T.tk || {})[nr] = 1; zapisz(); },
-        wynik: (x) => { T.odp[nr] = x; T.t = S.trwa.t = Date.now(); zapisz(); } });
+        szkic: (T.sz || {})[nr], zapiszSzkic: (x) => { (T.sz = T.sz || {})[nr] = x; zapisz(); },
+        wynik: (x) => { T.odp[nr] = x; if (T.sz) delete T.sz[nr]; T.t = S.trwa.t = Date.now(); zapisz(); } });
       if (r === null) { delete S.trwa; zapisz(); return mapa(); }   // wyjście – odpowiedzi zostają w S.niedok
       const w2 = wolne();
       i = r.idz != null && w2.includes(r.idz) ? r.idz : w2.find((j) => j > nr) ?? w2[0];
@@ -898,10 +899,10 @@
           ${cz.map((c) => `<p class="prakt-cz-et">${c.etyk ? `<b>${esc(c.etyk)}</b>` : ""}</p><ul>${cele(c.spec).map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
           ${z.ilu ? `<div class="prakt-ilu">${typeof z.ilu === "function" ? z.ilu(P.SVG) : ""}</div>` : ""}</div>
       </div>
-      ${(z.kroki || []).length ? `<p class="prakt-poz">Krok po kroku:</p><ol class="prakt-kroki">${z.kroki.map((k) => `<li><span>${k}</span></li>`).join("")}</ol>` : ""}
+      ${(z.kroki || []).length ? `<p class="prakt-poz">Krok po kroku – kliknij krok, gdy go zrobisz:</p><ol class="prakt-kroki">${z.kroki.map((k) => `<li tabindex="0" role="checkbox" aria-checked="false"><span>${k}</span></li>`).join("")}</ol>` : ""}
       ${cz.map((c, i) => `<div class="prakt-cz" data-c="${i}">${c.etyk ? `<h4>${esc(c.etyk)}</h4>` : ""}
         <label class="prakt-drop" tabindex="0"><input type="file" accept="${(c.spec.fmt || []).map((f) => PRAKT_ACCEPT[f]).filter(Boolean).join(",") || "image/*,.svg,.pdf"}" hidden>
-          <span class="prakt-drop-ik">📤</span><b>Wgraj ${cz.length > 1 ? "plik: " + esc(c.etyk) : "wynik swojej pracy"}</b><span>Przeciągnij plik tutaj albo kliknij i wybierz. Plik zostaje na Twoim komputerze – nigdzie się nie wysyła.</span></label>
+          <span class="prakt-drop-ik">📤</span><b>Wgraj ${cz.length > 1 ? "plik: " + esc(c.etyk) : "wynik swojej pracy"}</b><span>Przeciągnij plik tutaj albo kliknij i wybierz. Gra sprawdza plik na tym komputerze. Kopia pracy może trafić do nauczyciela.</span></label>
         <div class="prakt-wynik" hidden></div></div>`).join("")}
       ${pyt.length ? `<div class="prakt-pyt" hidden>${pyt.map((p, k) => `<p><b>${pyt.length > 1 ? `Pytanie ${k + 1}` : "Pytanie o Twój plik"}:</b> ${esc(tok(p.q))}</p><input class="prakt-in" data-i="${k}" inputmode="decimal" placeholder="${esc(p.ph || "liczba")}" autocomplete="off">`).join("")}</div>` : ""}
       ${podgladNaucz() ? `<p class="prakt-podgl"><button class="drugi" data-podgl>👁 Podgląd nauczyciela: sprawdź bez wgrywania</button> <small>(wczytuje plik wyjściowy zamiast pracy ucznia – widać, co jest sprawdzane, i pytania dodatkowe; uczniowie tego przycisku nie mają)</small></p>` : ""}
@@ -1040,10 +1041,12 @@
       const przel = window.PRZELICZNIK && window.PRZELICZNIK.dotyczy(z), kalkOk = !(nav && nav.poziom === "elita");
       const kary = F.kary;
       const koszt = (n) => Math.round((1 - kary[n]) * 100);
-      const stan = { wyb: null, wiele: new Set(), kol: null, para: {} };
-      if (z.typ === "kolej") { let k; do { k = tasuj(z.el.map((_, i) => i)); } while (k.every((v, i) => v === i) && z.el.length > 1); stan.kol = k; }
-      const kolO = z.o ? tasuj(z.o.map((_, i) => i)) : null;
-      const kolR = z.r ? tasuj(z.r.map((_, i) => i)) : null;
+      const sz = (nav && nav.szkic) || {};   // po „Pomiń” / wyjściu: ten sam układ i te same zaznaczenia
+      const uklad = (k, el) => (sz[k] && sz[k].length === el.length ? sz[k] : null);
+      const stan = { wyb: sz.wyb ?? null, wiele: new Set(sz.wiele || []), kol: null, para: Object.assign({}, sz.para) };
+      if (z.typ === "kolej") { let k = uklad("kol", z.el); if (!k) do { k = tasuj(z.el.map((_, i) => i)); } while (k.every((v, i) => v === i) && z.el.length > 1); stan.kol = k.slice(); }
+      const kolO = z.o ? uklad("kolO", z.o) || tasuj(z.o.map((_, i) => i)) : null;
+      const kolR = z.r ? uklad("kolR", z.r) || tasuj(z.r.map((_, i) => i)) : null;
 
       w.innerHTML = `<section class="karta zadanie">
         <div class="zad-gora"><span class="kropki">${bonus ? (typeof bonus === "string" ? bonus : "🧩 Zagadka dodatkowa") : nav ? Array.from({ length: ile }, (_, i) => {
@@ -1128,6 +1131,20 @@
       if (z.typ === "phish") window.PHISH.zdarzenia(w, z, stan, () => sprawdzone);
       if (z.typ === "sym") window.SYMSIECI.zdarzenia(w, z, stan, () => sprawdzone);
       const wp = $(".wpis", w); if (wp) { wp.focus(); wp.onkeydown = (ev) => { if (ev.key === "Enter") $("[data-spr]", w).click(); }; }
+      if (stan.wyb != null) $$("[data-o]", w).forEach((x) => x.setAttribute("aria-pressed", +x.dataset.o === stan.wyb));
+      $$("[data-w]", w).forEach((b) => { const i = +b.dataset.w; if (stan.wiele.has(i)) { b.setAttribute("aria-pressed", true); b.textContent = "☑ " + z.o[i]; } });
+      $$("select[data-p]", w).forEach((s) => { if (stan.para[s.dataset.p] != null) s.value = stan.para[s.dataset.p]; });
+      if (wp && sz.wpis) wp.value = sz.wpis;
+      const zapiszSzkic = () => { if (nav && nav.zapiszSzkic && !sprawdzone) nav.zapiszSzkic({ kolO, kolR, kol: stan.kol, wyb: stan.wyb, wiele: [...stan.wiele], para: stan.para, wpis: wp ? wp.value : "", odh: [...odh] }); };
+      const odh = new Set(sz.odh || []), kroki = $$(".prakt-kroki li", w);   // odhaczanie kroków ćwiczenia; pierwszy niezrobiony jest wyróżniony
+      const rysujKroki = () => { const teraz = kroki.findIndex((_, i) => !odh.has(i)); kroki.forEach((li, i) => { li.classList.toggle("zrob", odh.has(i)); li.classList.toggle("teraz", i === teraz); li.setAttribute("aria-checked", odh.has(i)); }); };
+      kroki.forEach((li, i) => {
+        const przelacz = () => { odh.has(i) ? odh.delete(i) : odh.add(i); rysujKroki(); zapiszSzkic(); };
+        li.onclick = (ev) => { if (!ev.target.closest("a") && !String(getSelection())) przelacz(); };
+        li.onkeydown = (ev) => { if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); przelacz(); } };
+      });
+      rysujKroki();
+      zapiszSzkic();
 
       const bt = $("[data-teczka]", w); if (bt) bt.onclick = () => {   // po sprawdzeniu odpowiedzi – już bez kary
         if (!tk && !sprawdzone) { tk = true; bt.textContent = "📂 Teczka (kara naliczona)"; if (nav && nav.teczkuj) nav.teczkuj(); }
@@ -1159,16 +1176,16 @@
         uzyte++; dzwiek("klik"); pokazPodp(uzyte);
         if (nav) nav.podp(uzyte);
       };
-      $$("[data-idz]", w).forEach((b) => (b.onclick = () => gotowe({ idz: +b.dataset.idz })));
+      $$("[data-idz]", w).forEach((b) => (b.onclick = () => { zapiszSzkic(); gotowe({ idz: +b.dataset.idz }); }));
       const ks = $("[data-konsola]", w); if (ks) ks.onclick = () => window.KONSOLA.otworz({ podpowiedz: tok(z.q) });
       const kc = $("[data-cmd]", w); if (kc) kc.onclick = () => { window.AGENCJA_CMD(2);
         dymek("🖥 Masz 2 minuty: <b>Win + R</b> → wpisz <b>cmd</b> → Enter. Wykonaj polecenie, wróć do gry i wpisz wynik."); };
       const pr = $("[data-przel]", w);   // kreator bez kary; kalkulator (wynik od razu) −25% za zadanie, na poziomie Elita niedostępny
       if (pr) pr.onclick = () => window.PRZELICZNIK.otworz({ kalkulator: kalkOk && !sprawdzone, kara: kalk ? "już użyty – kara naliczona" : "−25% pkt w tym zadaniu",
         kalk: () => { if (kalk) return; kalk = true; if (nav && nav.kalkuj) nav.kalkuj(); } });
-      const pm = $("[data-pomin]", w); if (pm) pm.onclick = () => gotowe({ pomin: true });
+      const pm = $("[data-pomin]", w); if (pm) pm.onclick = () => { zapiszSzkic(); gotowe({ pomin: true }); };
       if ($("[data-x]", w)) $("[data-x]", w).onclick = async () => {
-        if (nav) return gotowe(null);
+        if (nav) { zapiszSzkic(); return gotowe(null); }
         if (await pytanie("Przerwać misję? Postęp w tej misji nie zostanie zapisany.", "Przerwij", "Graj dalej")) gotowe(null);
       };
 

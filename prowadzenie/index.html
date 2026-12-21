@@ -154,7 +154,7 @@ async function wczytaj(pierwszy){
 /* ---------- szkielet ---------- */
 /* Zadania z podręcznika (zadania.js – generowane z podręcznika, treść 1:1): lista poleceń lekcji do wyświetlenia klasie. */
 function zadaniaL(e){
-  const Z=window.ZADANIA,w=[];if(!Z||!e||!e.lekcje||e.cwiczenia||!String(F.lekcje).includes(Z.zrodlo))return w;
+  const Z=window.ZADANIA,w=[];if(!Z||!e||!e.lekcje||(e.cwiczenia&&!e.zPodrecznika)||e.opcja||!String(F.lekcje).includes(Z.zrodlo))return w;
   const kryte=window.CWICZENIA_POKRYTE||new Set();   // polecenia z własnym ćwiczeniem w grze – bez dubli
   e.lekcje.forEach(([id,n])=>(Z.lekcje[id]||[]).forEach((g,gi)=>{const items=g.items.filter((z,j)=>!kryte.has(`${id}:${gi}:${j}`));if(items.length)w.push({id,n,g:Object.assign({},g,{items})});}));return w;
 }
@@ -648,7 +648,7 @@ function odprawa(){
   const e=E(),w=$("#ekran");
   let srodek="";
   if(e.typ==="misja"){
-    srodek=e.bezPoziomu?`<div class="misjaInfo"><p>${e.losuj&&e.losuj<e.zadania.wszystkie.length?`${e.losuj} zadania z puli ${e.zadania.wszystkie.length}`:`${e.zadania.wszystkie.length} zadań`} na rozgrzewkę – bez oceny.</p></div>`
+    srodek=e.bezPoziomu?`<div class="misjaInfo"><p>${e.losuj&&e.losuj<e.zadania.wszystkie.length?`${e.losuj} zadania z puli ${e.zadania.wszystkie.length}`:`${e.zadania.wszystkie.length} zadań`} ${e.cwiczenia?" – ocena według skali testów":" na rozgrzewkę – bez oceny"}.</p></div>`
       :`<div class="poz3 duzy">${Object.entries(F.poziomy).map(([k,p])=>`<div><b>${esc(p.n)}</b> · ${e.losuj?Math.min(e.losuj,e.zadania[k].length):e.zadania[k].length} zadań${e.losuj&&e.losuj<e.zadania[k].length?` (z puli ${e.zadania[k].length})`:""} · ocena do <b>${p.max}</b></div>`).join("")}</div>
        <p class="mala" style="margin-top:12px">Poziom wybierasz przed misją. Poprawa tylko na wyższym poziomie – zostaje najwyższa ocena. Podpowiedzi ${esc(M().pomocnik)}: −10% / −25% / −50% punktów za zadanie.</p>`;
   } else {
