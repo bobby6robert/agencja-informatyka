@@ -1056,6 +1056,7 @@
       function widget() {
         if (z.typ === "praktyka") return praktykaHTML(z);
         if (z.typ === "labhaslo") return window.LABHASLO.html(z, stan);
+        if (z.typ === "phish") return window.PHISH.html(z, stan);
         if (z.typ === "sym") return window.SYMSIECI.html(z, stan);
         if (z.typ === "projekt") return `<div class="projekt"><p class="mala">Wybierz jedno zadanie z listy, wykonaj je i pokaż nauczycielowi. Ocenę wystawia nauczyciel.</p>
           <select class="proj-wyb"><option value="">— wybierz zadanie —</option>${z.lista.map((t, i) => `<option value="${i}">${"★".repeat(t.g || 1)} ${esc(t.t)}</option>`).join("")}</select>
@@ -1107,6 +1108,7 @@
       $$("[data-p]", w).forEach((s) => (s.onchange = () => { stan.para[s.dataset.p] = s.value; }));
       if (z.typ === "praktyka") praktykaZdarzenia(w, z, stan, () => sprawdzone, wynik, { e, nr });
       if (z.typ === "labhaslo") window.LABHASLO.zdarzenia(w, z, stan, () => sprawdzone);
+      if (z.typ === "phish") window.PHISH.zdarzenia(w, z, stan, () => sprawdzone);
       if (z.typ === "sym") window.SYMSIECI.zdarzenia(w, z, stan, () => sprawdzone);
       const wp = $(".wpis", w); if (wp) { wp.focus(); wp.onkeydown = (ev) => { if (ev.key === "Enter") $("[data-spr]", w).click(); }; }
 
@@ -1155,6 +1157,7 @@
           projekt = { q: z.q + " – wybrane: " + z.lista[+wb].t, odp: tx, m: pkt, kryt: z.kryt || "" }; frakcja = 0; dobrze = true;
           $(".proj-wyb", w).disabled = true; $(".proj-txt", w).disabled = true;
         }
+        else if (z.typ === "phish") { const r = window.PHISH.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.PHISH.pokaz(w, z, stan); }
         else if (z.typ === "labhaslo") { const r = window.LABHASLO.ocena(z, stan); if (r.blad) return wynik(r.blad, "uwaga"); dobrze = r.ok; window.LABHASLO.pokaz(w, stan); $$(".lh-in,[data-lhok]", w).forEach((x) => (x.disabled = true)); }
         else if (z.typ === "praktyka") {
           if (!stan.pl || !stan.pl.some(Boolean)) return wynik("Najpierw wgraj plik z wynikiem swojej pracy.", "uwaga");

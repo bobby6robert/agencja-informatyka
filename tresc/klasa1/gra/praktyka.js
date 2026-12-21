@@ -11,7 +11,7 @@
   const Z = () => window.PRAKTYKA_ZRODLA || {};
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tekst = (b, od, dl) => String.fromCharCode.apply(null, Array.from(b.slice(od, od + dl)));
-  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
+  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", docxh: "DOCX zabezpieczony hasłem", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
 
   /* ---------- odczyt plików ---------- */
   function svgStat(t) {
@@ -64,6 +64,7 @@
     else if (tekst(b, 0, 4) === "%PDF") info.fmt = "pdf";
     else if (tekst(b, 0, 9) === "gimp xcf ") info.fmt = "xcf";
     else if (b[0] === 0x50 && b[1] === 0x4b && /\.docx$/i.test(file.name)) info.fmt = "docx";
+    else if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 && /\.(docx|doc)$/i.test(file.name)) info.fmt = "docxh";   // dokument Worda zabezpieczony hasłem (kontener OLE)
     else if (/\.txt$/i.test(file.name)) info.fmt = "txt";
     else if (/\.svg$/i.test(file.name) || /^\s*(<\?xml|<svg)/i.test(await file.slice(0, 300).text())) info.fmt = "svg";
     else info.fmt = "inny";
