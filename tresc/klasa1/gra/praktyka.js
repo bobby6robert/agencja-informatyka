@@ -90,7 +90,7 @@
     }
     const m = doc.match(/<w:pgMar [^>]*>/), cm = (n) => { const t = m && m[0].match(new RegExp("w:" + n + '="(-?\\d+)"')); return t ? Math.round(+t[1] / 566.93 * 10) / 10 : null; };
     return {
-      slowa: liczSlowa(xmlTekst(doc)), naglowki: poziomy.size, wlasneStyle: wlasne, stylow: uzyte.size,
+      slowa: liczSlowa(xmlTekst(doc)), tekst: xmlTekst(doc), naglowki: poziomy.size, wlasneStyle: wlasne, stylow: uzyte.size,
       spis: /instrText[^>]*>[^<]*TOC\s*\\|fldSimple[^>]*TOC\s*\\|docPartGallery w:val="(Table of Contents|Spisy treści)/i.test(doc), naglowek: nagl, stopka, nrStr,
       lista: /<w:numPr>/.test(doc), wzor: /<m:oMath/.test(doc), komentarze: (kom.match(/<w:comment /g) || []).length, zmiany: /<w:(ins|del) /.test(doc),
       sekcje: (doc.match(/<w:sectPr/g) || []).length, tabele: (doc.match(/<w:tbl>/g) || []).length, obrazy: z.ile(/^word\/media\//), przypisy: /<w:footnoteReference/.test(doc),
@@ -161,8 +161,8 @@
     try {
       if (info.fmt === "svg") { const t = await file.text(); info.svg = svgStat(t); if (info.svg.blad) info.blad = info.svg.blad; info.podglad = URL.createObjectURL(file); }
       if (info.fmt === "pdf") info.pdf = await pdfStat(file);
-      if (info.fmt === "txt") info.slowa = liczSlowa(await file.text());
-      if (info.fmt === "docx") { info.docx = await docxStat(file); info.slowa = info.docx.slowa; }
+      if (info.fmt === "txt") { info.tekst = await czytajTxt(file); info.slowa = liczSlowa(info.tekst); }
+      if (info.fmt === "docx") { info.docx = await docxStat(file); info.slowa = info.docx.slowa; info.tekst = info.docx.tekst; }
       if (info.fmt === "xlsx") info.xlsx = await xlsxStat(file);
       if (info.fmt === "pptx") info.pptx = await pptxStat(file);
       if (info.fmt === "csv") info.csv = await csvStat(file);
@@ -259,6 +259,29 @@
     if (c) { if (c.wiersze) o.push(`Co najmniej <b>${c.wiersze}</b> wierszy`); if (c.kolumny) o.push(`Co najmniej <b>${c.kolumny}</b> kolumny`); }
     return o;
   }
+  /* ---------- treść notatki: bełkot, przepisane polecenie, temat (same słowa można było zaliczyć dowolnymi wyrazami) ---------- */
+  async function czytajTxt(file) {   // Notatnik zapisuje UTF-8 albo (starsze) Windows-1250
+    const b = new Uint8Array(await file.arrayBuffer());
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b);
+    const t = new TextDecoder("utf-8").decode(b);
+    return t.includes("\ufffd") ? new TextDecoder("windows-1250").decode(b) : t;
+  }
+  const bezOgonkow = (t) => String(t || "").toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const wyrazy = (t) => bezOgonkow(t).match(/[a-z]+/g) || [];
+  const SPOJNIKI = new Set("i w we z ze na do o u a to sie nie ze jest sa dla po od za przez przy lub albo oraz jak co czy ktory ktora ktore ale bo gdy kiedy aby zeby by moze mozna tez takze np m in jej jego ich ten ta te tym tego tej bardzo tylko juz jeszcze pod nad bez moj moja swoj swoja".split(" "));
+  const OGOLNE = new Set("notat zapis wgraj plik pliku docx napis opisz podaj kazdy przyk ktore ktory nastep haslo hasel prywa danyc zrob twoje swoje wpisz wymie krotk zdani punkt slowa zadan cwicz stron inter strona nauczy odpow wynik wlasn dlacz".split(" ").map((x) => x.slice(0, 5)));
+  const rdzenie = (t) => new Set(wyrazy(t).filter((w) => w.length >= 5).map((w) => w.slice(0, 5)).filter((r) => !OGOLNE.has(r)));
+  function sprawdzTresc(tekst, zadanie) {
+    const w = wyrazy(tekst), n = w.length || 1;
+    const rozne = new Set(w).size / n, zSamogloska = w.filter((x) => x.length <= 22 && (x.length < 2 || /[aeiouy]/.test(x))).length / n, spoj = w.filter((x) => SPOJNIKI.has(x)).length / n;
+    const sensowna = w.length > 0 && rozne >= 0.35 && zSamogloska >= 0.85 && spoj >= 0.05 && !/(.)\1{4,}/.test(bezOgonkow(tekst));
+    const piatki = (x) => { const o = []; for (let i = 0; i + 5 <= x.length; i++) o.push(x.slice(i, i + 5).join(" ")); return o; };
+    const zZadania = new Set(piatki(wyrazy(zadanie))), moje = piatki(w);
+    const wlasna = moje.length < 4 || moje.filter((x) => zZadania.has(x)).length / moje.length < 0.5;
+    const temat = rdzenie(zadanie), trafione = [...rdzenie(tekst)].filter((r) => temat.has(r)).length;
+    return { sensowna, wlasna, naTemat: !temat.size || trafione >= Math.min(temat.size < 5 ? 1 : 2, temat.size) };
+  }
+
   /* ---------- kontrola: lista punktów [{ok, t, sz, klucz}] ---------- */
   function kontrola(spec, info, refs) {
     const L = [], dod = (ok, t, sz, klucz, tryw) => L.push({ ok: !!ok, t, sz: sz || "", klucz: !!klucz, tryw: !!tryw });   // tryw: warunek oczywisty (format, „coś narysowano”) – sam nie daje punktów
@@ -419,6 +442,12 @@
       if (q.kolumny) dod(info.csv.kolumny >= q.kolumny, `Co najmniej ${q.kolumny} kolumny`, `Masz ${info.csv.kolumny}.`);
     }
     if (spec.slowa && info.slowa != null) dod(info.slowa >= spec.slowa[0] && info.slowa <= spec.slowa[1], `Liczba słów ${spec.slowa[0]}–${spec.slowa[1]}`, `Masz ${info.slowa} słów.`);
+    if (spec.slowa && !spec.docx && spec.zadanie && info.tekst != null) {   // zwykła notatka (nie ćwiczenie z formatowania dokumentu)
+      const s = sprawdzTresc(info.tekst, spec.zadanie);
+      L.push({ ok: s.sensowna, klucz: true, tryw: true, t: "Tekst napisany zdaniami lub punktami (nie przypadkowe wyrazy)", sz: s.sensowna ? "" : "Napisz notatkę normalnymi zdaniami po polsku." });
+      L.push({ ok: s.wlasna, klucz: true, tryw: true, t: "Własne słowa (nie przepisane polecenie)", sz: s.wlasna ? "" : "Większość tekstu to treść zadania. Napisz odpowiedź własnymi słowami." });
+      dod(s.naTemat, "Notatka dotyczy tematu zadania", "Nie widzę w tekście niczego z tematu. Odnieś się do tego, o co pyta polecenie.");
+    }
     if (spec.maxKB) dod(info.kb <= spec.maxKB, `Rozmiar pliku do ${spec.maxKB} KB`, `Plik waży ${info.kb} KB. Zmniejsz jakość eksportu.`);
     if (spec.dpi && info.dpi) dod(Math.abs(info.dpi - spec.dpi) <= 1, `Rozdzielczość ${spec.dpi} DPI`, `Masz ${info.dpi} DPI.`);
     return L;

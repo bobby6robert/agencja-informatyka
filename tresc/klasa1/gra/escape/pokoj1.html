@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pokój 1: Systemy operacyjne</title>
+<title>pokój 1</title>
 <style>
 :root{--bg:#0b120d;--p:#13201a;--l:#2a4a38;--g:#7CFC9A;--a:#ffb300;--r:#ff5252;--t:#d7e8dc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,Segoe UI,sans-serif}
@@ -20,84 +20,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1p
 .msg{min-height:22px;margin:8px 0}.ok{color:var(--g)}.bad{color:var(--r)}.code{display:flex;gap:8px;justify-content:center;margin:8px 0}.code span{width:46px;height:56px;border:2px solid var(--l);border-radius:6px;display:grid;place-items:center;font:28px Consolas;color:var(--g);background:#050a07}
 .stage{display:none}.stage.show{display:block}
 </style><style>header{display:none}body.obs .stage button,body.obs .stage select,body.obs .stage input,body.obs .stage .row,body.obs .stage .win td{pointer-events:none}body.obs .stage .win{opacity:.85}</style>
+<style>.stage{display:block}#scena{margin-bottom:8px}.win button[data-w],.win button[data-zatw]{margin:2px}</style>
 </head><body>
-<header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 1/5 · Systemy operacyjne</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span><a href="index.html">← makieta</a></header>
-<main>
-<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Wróg wgrał na serwer jednostki program-szpiega i ukrył jego ślady. Technik ma dostęp do systemu, Analityk ma akta sprawy. <b>Żadne z was samo nie rozwiąże zagadki</b> – piszcie sobie na czacie 💬, co widzicie.</p></div>
-<div class="steps"><span id="s1" class="cur">① Znajdź plik (wszyscy)</span><span id="s2">② Kto ma uprawnienia? (wszyscy)</span><span id="s3">③ Zatrzymaj proces (wszyscy)</span></div>
-<div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik: widok systemu</button><button id="b2" onclick="v('A')">📁 Analityk: akta</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca: teren</button><button id="b4" onclick="v('L')">📻 Łącznościowiec: radio</button></div>
-
-<!-- KROK 1 -->
-<div class="stage show" id="st1">
- <div class="role show" id="T1"><div class="win"><div class="wt"><span>📂 Eksplorator plików</span><span>— □ ✕</span></div><div class="wb"><div class="path" id="path">C:\</div><div id="fs"></div></div></div></div>
- <div class="role" id="A1"><div class="note">AKTA SPRAWY nr 15/12<br>• Szukany plik to <b>dziennik łączności z 15 grudnia</b> – zwykły plik <b>tekstowy</b>.<br>• Leży w dziale łączności jednostki (nie w archiwum!).<br>• Uwaga: wróg podrzucił kopie. Plik wykonywalny (.exe) NIE jest dziennikiem.<br>• Nazwa zaczyna się od „log”, bez słowa „kopia”.<br><br><span class="small">Technik widzi tylko listę plików i dat. Ty wiesz, co jest czym. Piszcie do siebie na czacie 💬.</span></div></div>
-
- <div class="role" id="Z1"><div class="note">RAPORT Z TERENU:<br>• Patrol widział, że wróg pracował w dziale łączności jednostki, nie w dowództwie.<br>• Na terminalu zostały dwie kopie dziennika: jedna z <b>dzisiejszą datą (16.12)</b> – to podróbka.<br><br><span class="small">Technik widzi daty plików. Napisz mu na czacie, które pomijać.</span></div></div>
- <div class="role" id="L1"><div class="note">📻 RADIO · Pułkownik:<br>„Szukamy <b>dziennika łączności z 15 grudnia</b>. Ma zwykłe rozszerzenie tekstowe. Wszystko, co się uruchamia (.exe), to zmyłka. Powtarzam: dziennik z <b>15.12</b>.”<br><br><span class="small">Napisz Technikowi na czacie, czego szukamy – krótko (wiadomość dojdzie jako Morse).</span></div></div>
-</div>
-<!-- KROK 2 -->
-<div class="stage" id="st2">
- <div class="role show" id="T2"><div class="win"><div class="wt"><span>🔐 Uprawnienia pliku: serwer_dane.cfg</span><span>— □ ✕</span></div><div class="wb"><table><tr><th>Konto</th><th>Odczyt</th><th>Zapis</th><th>Wykonywanie</th></tr>
- <tr><td>gosc</td><td>✔</td><td>✘</td><td>✘</td></tr><tr><td>sierzant</td><td>✔</td><td>✔</td><td>✘</td></tr><tr><td>admin</td><td>✔</td><td>✔</td><td>✔</td></tr><tr><td>kruk_tmp</td><td>✔</td><td>✔</td><td>✔</td></tr></table>
- <p class="small">Wybierz konto, którym wolno <b>zmienić i uruchomić</b> plik, ale które należy do jednostki:</p>
- <div id="acc"></div></div></div></div>
- <div class="role" id="A2"><div class="note">KARTA KADR:<br>• gosc – konto dla odwiedzających (tylko czyta).<br>• sierzant – dyżurny łączności.<br>• admin – administrator, jedyny, który uruchamia programy na serwerze.<br>• kruk_tmp – konto założone wczoraj o 03:12 przez <b>nieznanego użytkownika</b>. Nie należy do jednostki.<br><br><span class="small">Technik widzi tylko tabelę uprawnień.</span></div></div>
- <div class="role" id="Z2"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Dziś rano konto <b>admin</b> logowało się z budynku dowództwa – zgodnie z grafikiem.<br>• Konto <b>kruk_tmp</b> logowało się z adresu spoza jednostki.<br><br><span class="small">Potwierdź na czacie Analitykowi i Technikowi, komu NIE ufamy.</span></div></div>
- <div class="role" id="L2"><div class="note">📻 RADIO · Dowództwo:<br>„Żeby uruchomić program na serwerze, konto musi mieć uprawnienie <b>wykonywania</b>. Wróg nie ma prawa używać kont jednostki… ale tych, które nie należą do jednostki, wolno nam nie ufać.”<br><br><span class="small">Napisz Technikowi na czacie, jakich praw szukamy (odczyt, zapis, wykonywanie).</span></div></div>
-</div>
-<!-- KROK 3 -->
-<div class="stage" id="st3">
- <div class="role show" id="T3"><div class="win"><div class="wt"><span>📊 Menedżer zadań</span><span>— □ ✕</span></div><div class="wb"><table id="pr"><tr><th>Proces</th><th>PID</th><th>CPU</th><th></th></tr></table></div></div></div>
- <div class="role" id="A3"><div class="note">PORADNIK ANALITYKA:<br>• Prawdziwe procesy systemowe: <b>svchost.exe</b>, <b>explorer.exe</b>, <b>chrome.exe</b>.<br>• Podróbki mają zamienione litery na cyfry (np. <b>0</b> zamiast <b>o</b>) i zużywają dużo procesora.<br>• Zakończenie złego procesu ujawni <b>kod pokoju</b> (ostatnia cyfra jego numeru PID).<br><br><span class="small">Technik widzi listę, ale nie wie, który jest wrogi.</span></div></div>
- <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Wentylator serwera ryczy – jeden proces zżera prawie połowę procesora.<br>• Chrome i Notatnik są zwykłymi programami obsługi.<br><br><span class="small">Napisz Technikowi na czacie, na co patrzeć w kolumnie CPU.</span></div></div>
- <div class="role" id="L3"><div class="note">📻 RADIO · CERT:<br>„Wróg podszywa się pod systemowy proces. Nazwa jest <b>prawie</b> poprawna, ale ma <b>zero zamiast litery o</b>. Nie zamykajcie prawdziwych procesów – stracicie czas.”<br><br><span class="small">Napisz Technikowi na czacie dokładnie nazwę, której szukamy.</span></div></div>
-</div>
-<div class="msg" id="msg"></div>
-<div class="code" id="code"><span>?</span><span>?</span><span>?</span></div>
-<button onclick="hint()">💡 Podpowiedź (−20 pkt)</button>
-</main>
-<script>
-const $=id=>document.getElementById(id);let pts=0,step=1,fin=false,cur='C:\\',codes=[];
-const FS={'C:\\':[['Jednostka','folder'],['Użytkownicy','folder'],['Windows','folder']],
-'C:\\Jednostka':[['Dowództwo','folder'],['Łączność','folder'],['Archiwum','folder']],
-'C:\\Jednostka\\Łączność':[['log_14.txt','14.12 · 2 KB'],['log_15.txt','15.12 · 3 KB'],['log_15.exe','15.12 · 84 KB'],['kopia_log_15.txt','16.12 · 3 KB']],
-'C:\\Jednostka\\Dowództwo':[['rozkaz.docx','10.12 · 40 KB'],['plan.xlsx','11.12 · 22 KB']],
-'C:\\Jednostka\\Archiwum':[['log_15.txt','15.12 · 3 KB (stara kopia)'],['log_13.txt','13.12 · 2 KB']],
-'C:\\Użytkownicy':[['gosc','folder'],['sierzant','folder']],'C:\\Windows':[['system32','folder'],['notepad.exe','—']]};
-function key(p){return p.replace(/\\$/,'')||'C:\\'}
-function fs(){$('path').textContent=cur;const k=cur==='C:\\'?'C:\\':cur;const L=FS[k]||[];$('fs').innerHTML=(cur!=='C:\\'?'<div class="row" onclick="up()"><span>⬆ ..</span></div>':'')+L.map(([n,t])=>`<div class="row" onclick="open_('${n}')"><span>${t==='folder'?'📁':n.endsWith('.exe')?'⚙':'📄'} ${n}</span><span>${t==='folder'?'folder':t}</span></div>`).join('')}
-function up(){cur=cur.includes('\\')&&cur.lastIndexOf('\\')>2?cur.slice(0,cur.lastIndexOf('\\')):'C:\\';fs()}
-function open_(n){const e=(FS[cur==='C:\\'?'C:\\':cur]||[]).find(x=>x[0]===n);if(e[1]==='folder'){cur=(cur==='C:\\'?'C:\\':cur+'\\')+n;fs();return}
- if(step!==1)return;if(cur.endsWith('Łączność')&&n==='log_15.txt'){ok1()}else{$('msg').innerHTML='<span class="bad">✘ To nie ten plik ('+n+'). −10 pkt. Zapytaj Analityka, jak wygląda szukany dziennik.</span>';pts-=10;sc()}}
-function sc(){$('pt').textContent=pts}
-function v(r){const k=Math.floor(step);['T','A','Z','L'].forEach((x,i)=>{const e=$(x+k);if(e)e.classList.toggle('show',x===r);$('b'+(i+1)).classList.toggle('on',x===r)})}
-function go(n){step=n;[1,2,3].forEach(i=>{$('st'+i).classList.toggle('show',i===n);$('s'+i).className=i<n?'done':i===n?'cur':''});v('T')}
-function ok1(){step=1.5;pts+=100;sc();codes[0]='7';$('code').children[0].textContent='7';$('msg').innerHTML='<span class="ok">✔ Plik log_15.txt otwarty. W treści: „konto dostępu: do sprawdzenia w tabeli uprawnień”. Cyfra kodu: 7</span>';setTimeout(()=>go(2),1200)}
-$('acc').innerHTML=['gosc','sierzant','admin','kruk_tmp'].map(a=>`<button onclick="acc('${a}')">${a}</button> `).join('');
-function acc(a){if(step!==2)return;if(a==='admin'){pts+=100;sc();$('code').children[1].textContent='3';$('msg').innerHTML='<span class="ok">✔ admin: jedyne konto jednostki z zapisem i wykonywaniem. Cyfra kodu: 3</span>';setTimeout(()=>go(3),1200)}else{pts-=10;sc();$('msg').innerHTML='<span class="bad">✘ '+a+' nie pasuje do opisu (zapis + wykonywanie + konto jednostki). −10 pkt.</span>'}}
-const PR=[['explorer.exe',4120,'2%',0],['svchost.exe',1088,'1%',0],['chrome.exe',9204,'7%',0],['svch0st.exe',6661,'48%',1],['notepad.exe',3322,'0%',0]];
-$('pr').innerHTML+=PR.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td${p[3]?' class="hi"':''}>${p[2]}</td><td><button onclick="kill(${p[3]},${p[1]})">Zakończ</button></td></tr>`).join('');
-function kill(bad,pid){if(fin||step<3)return;if(bad){fin=true;pts+=100;sc();$('code').children[2].textContent=String(pid).slice(-1);$('msg').innerHTML='<span class="ok">✔ Proces wroga zatrzymany! Cyfra kodu: '+String(pid).slice(-1)+'. Kod pokoju: 7 3 1 → Pokój 2 (Zapora) odblokowany.</span>';[1,2,3].forEach(i=>$('s'+i).className='done')}else{pts-=20;sc();$('msg').innerHTML='<span class="bad">✘ Zamknąłeś prawidłowy proces! −20 pkt. Wróg zyskał czas.</span>'}}
-function hint(){pts-=20;sc();const H={1:'Szukaj w folderze Łączność. Zwykły plik tekstowy ma rozszerzenie .txt.',2:'Konto jednostki z pełnymi prawami to administrator.',3:'Podróbka ma cyfrę 0 zamiast litery o i zużywa 48% procesora.'};$('msg').innerHTML='<span class="ok">💡 '+H[step]+'</span>'}
-fs();
-</script><script>
-/* Połączenie z grą (escape.js): kroki, błędy i podpowiedzi idą do okna nadrzędnego; role i krok ustawia gra. */
-(function(){
-  var ROLES=['T','A','Z','L'],OK=ROLES.slice(),ACT='T',last=0,inH=false,n=0;
-  var P=function(o){try{parent.postMessage(Object.assign({esc:1},o),'*')}catch(e){}};
-  var _sc=sc;sc=function(){var d=pts-last;last=pts;
-    if(d>=100){n++;P({t:'krok',n:n})}else if(d<0){P({t:inH?'podp':'blad',p:-d})}_sc()};
-  var _h=hint;hint=function(){inH=true;try{_h()}finally{inH=false}};
-  var _v=v;v=function(r){if(OK.indexOf(r)<0)r=OK.indexOf(ACT)<0?OK[0]:ACT;ACT=r;_v(r)};
-  if($('gate')){$('gate').style.display='none';$('game').style.display='block'}
-  addEventListener('message',function(ev){var m=ev.data;if(!m||!m.esc)return;
-    if(m.t==='ustaw'){OK=m.role&&m.role.length?m.role:ROLES.slice();
-      ROLES.forEach(function(x,i){var b=$('b'+(i+1));if(b)b.style.display=OK.indexOf(x)<0?'none':''});
-      document.body.classList.toggle('obs',!m.aktor);
-      var hb=document.querySelector('button[onclick="hint()"]');if(hb)hb.style.display=m.aktor?'':'none';
-      if(m.krok&&m.krok>1)go(m.krok);else v(OK[0])}
-    else if(m.t==='idz'){go(m.krok)}});
-  P({t:'gotowy'});
-})();
-</script>
+<script src="pokoje.js" id="esc-pokoj" data-nr="1"></script>
 </body></html>

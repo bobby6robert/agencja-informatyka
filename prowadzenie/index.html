@@ -381,7 +381,7 @@ function escapeRysuj(){
   const glowa=e=>`<div class="temat">Escape room · ${esc(etyk(k))}</div><h1>${esc(e?e.pok||"Czarny Kruk":"Escape room")}</h1>`;
   if(!e){
     w.innerHTML=`<div class="ekran duzy"><div class="temat">Ćwiczenie zespołowe · ${esc(etyk(k))}</div><h1>Escape room „Czarny Kruk”</h1>
-      <p class="mala">Uczniowie z otwartą grą dostaną poczekalnię z odprawą. Losujesz drużyny po 2–3 osoby (każdy ma inną rolę: Technik klika, reszta widzi własne notatki i dyktuje),
+      <p class="mala">Uczniowie z otwartą grą dostaną poczekalnię z odprawą. Losujesz drużyny po 2–3 osoby (role zmieniają się co pokój: Technik klika, reszta widzi własne notatki i dyktuje),
       a po sygnale START drużyny przechodzą 5 pokoi (systemy, bezpieczeństwo, budowa sieci, IP i DNS, diagnostyka). Po zakończeniu raport z punktami i oceną pokaże się uczniom, a wyniki trafią do arkusza.</p>
       <form id="escStart" class="karta" style="max-width:560px"><p><label>Nazwa<br><input name="pok" maxlength="30" value="Czarny Kruk" style="width:100%;font:inherit;padding:.5em;border-radius:10px"></label></p>
       <p><label>Czas gry (minuty)<br><input name="czas" type="number" min="5" max="90" value="30" style="width:6em;font:inherit;padding:.5em;border-radius:10px"></label></p>
@@ -403,10 +403,10 @@ function escapeRysuj(){
       <div class="bz-tablica">${e.dr.map((dr,d)=>`<div class="bz-kol"><h3>${esc(X.nazwaDr(d))}</h3>
         <ul>${dr.c.map((l,i)=>`<li>${imie(l)} <span class="mala">– ${esc(X.rolaTxt(i,dr.c.length))}</span> ${(e.u[l]||{}).rd?"✔":""}
           <select data-przenies="${esc(l)}" title="Przenieś do drużyny"><option value="">↪</option>${e.dr.map((_,j)=>j!==d?`<option value="${j}">${esc(X.nazwaDr(j))}</option>`:"").join("")}<option value="-1">nowa drużyna</option></select>
-          ${i>0?`<button class="drugi" data-tech="${esc(l)}" title="Ten uczeń zostanie Technikiem (klika w pokojach)">⭐</button>`:""}
+          ${i>0?`<button class="drugi" data-tech="${esc(l)}" title="Ten uczeń zacznie jako Technik (w kolejnych pokojach role się zmieniają)">⭐</button>`:""}
           ${i<dr.c.length-1?`<button class="drugi" data-zamien="${esc(l)}|${esc(dr.c[i+1])}" title="Zamień rolę z następnym">⇅</button>`:""}</li>`).join("")||"<li class='mala'>pusto</li>"}</ul></div>`).join("")}</div>
       <p><button class="glowny" id="escStartG">▶ START gry (${e.czas/60} min)</button> <button class="drugi" id="escL3">🎲 Losuj od nowa po 3</button> <button class="drugi" id="escL2">po 2</button> ${anuluj}</p>
-      <p class="mala">Pierwsza osoba w drużynie to Technik – tylko on klika w pokojach. Role: ${X.ROLE.map(r=>r.n).join(", ")}.</p></div>`;
+      <p class="mala">Pierwsza osoba w drużynie zaczyna jako Technik; w każdym pokoju Technikiem jest kolejna osoba. Role: ${X.ROLE.map(r=>r.n).join(", ")}.</p></div>`;
     $$("[data-przenies]",w).forEach(x=>x.onchange=()=>{x.blur();if(x.value!=="")escOp("przenies",{l:x.dataset.przenies,d:+x.value})});
     $$("[data-tech]",w).forEach(b=>b.onclick=()=>escOp("kapitan",{l:b.dataset.tech},b));
     $$("[data-zamien]",w).forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.zamien.split("|");escOp("zamien",{l:a,l2:c},b)});
@@ -415,7 +415,7 @@ function escapeRysuj(){
   }else if(e.faza==="gra"){
     const ago=ts=>{const z=Math.round((Date.now()+ESC.off-ts)/1000);return z<90?z+" s":Math.round(z/60)+" min"};
     w.innerHTML=`<div class="ekran">${ostrz}${glowa(e)}<p class="duzy">⏱ Do końca: <b id="escCz">–</b> <span class="mala">(start o ${godz(e.t0)}, ${e.czas/60} min)</span></p>
-      <table class="tabela"><tr><th>Drużyna</th><th>Skład (Technik pierwszy)</th><th>Pokój · krok</th><th>Postęp</th><th>Pkt</th><th>Błędy</th><th>Podp.</th><th>Ostatni ruch</th></tr>
+      <table class="tabela"><tr><th>Drużyna</th><th>Skład (pierwszy zaczyna jako Technik)</th><th>Pokój · krok</th><th>Postęp</th><th>Pkt</th><th>Błędy</th><th>Podp.</th><th>Ostatni ruch</th></tr>
       ${e.dr.map((dr,d)=>{const p=dr.p,i=p?p.i:0,fin=i>=X.KROKOW;return `<tr><td><b>${esc(X.nazwaDr(d))}</b></td><td>${dr.c.map(imie).join(", ")}</td>
         <td>${fin?"🏆 ukończyli"+(p.end?" ("+X.mmss(p.end)+")":""):`pokój ${Math.min(5,Math.floor(i/3)+1)} · krok ${i%3+1}`}</td>
         <td><progress max="${X.KROKOW}" value="${i}"></progress> ${i}/${X.KROKOW}</td><td>${p?p.pkt:0}</td><td>${p?p.b:0}</td><td>${p?p.pd:0}</td>

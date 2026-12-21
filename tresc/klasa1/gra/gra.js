@@ -920,15 +920,36 @@
      w folderze klasa / imię i nazwisko ucznia. Uczeń nie widzi żadnego linku ani nie loguje się do Microsoftu. Plik do 25 MB (większe tnie na paczki). */
   const slug = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const NA_B64 = (plik) => new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = err; r.readAsDataURL(plik); });
+  const zTrescia = (spec, z) => Object.assign({ zadanie: [z.q, z.fab, ...(z.kroki || [])].join(" ").replace(/<[^>]+>/g, " ") }, spec || {});
+  const wolnoWyslac = (meta) => window.WYSYLKA_PRAC !== false && meta && S.gracz && !S.lokalny && !S.nauczyciel;
+  const nazwaPracy = (meta, p, i, wiele) => `${slug(meta.e.id)}-zad${meta.nr + 1}${wiele ? "-" + "abcdef"[i] : ""}${(String(p.info.nazwa).match(/\.[A-Za-z0-9]+$/) || [""])[0].toLowerCase()}`;
+  async function wyslijPlik(plik, nazwa, postep) {   // paczki po ok. 2,8 MB; zwraca ostatnią odpowiedź skryptu
+    const PACZKA = 9 * 327680, id = Math.random().toString(36).slice(2, 12); let o = null;
+    for (let od = 0; od < plik.size || od === 0; od += PACZKA) {
+      if (postep && plik.size > PACZKA) postep(Math.min(100, Math.round(od / plik.size * 100)));
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 90000);
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: c.signal, body: JSON.stringify({ a: "wyslij", n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, nazwa, id, r: plik.size, i: od, dane: await NA_B64(plik.slice(od, od + PACZKA)) }) });
+      clearTimeout(t); o = JSON.parse(await r.text());
+      if (!o.ok) break;
+    }
+    return o;
+  }
+  /* Notatki i zrzuty ekranu gra zalicza sama, więc po zatwierdzeniu wysyła kopię na OneDrive nauczyciela (wyrywkowa kontrola). */
+  const doKontroli = (spec) => !!spec && !spec.docx && !spec.pptx && !spec.xlsx && (!!spec.slowa || (spec.fmt || []).every((f) => /png|jpeg|bmp/.test(f)) && Object.keys(spec).every((k) => ["fmt", "minW", "minH"].includes(k)));
+  function kopiaDlaNauczyciela(stan, z, meta) {
+    if (!wolnoWyslac(meta)) return;
+    const cz = praktykaCzesci(z);
+    cz.forEach((c, i) => { const p = stan.pl[i]; if (p && p.plik && p.plik.size < 8000000 && doKontroli(c.spec)) wyslijPlik(p.plik, nazwaPracy(meta, p, i, cz.length > 1)).catch(() => {}); });
+  }
   function chmuraPrzycisk(w, stan, z, meta) {
-    if (window.WYSYLKA_PRAC === false || !meta || !S.gracz || S.lokalny || S.nauczyciel) return;
+    if (!wolnoWyslac(meta)) return;
     const czesci = (stan.pl || []).map((p, i) => (p && p.plik ? { p, i } : null)).filter(Boolean);
     let box = $(".prakt-chmura", w);
     if (!box) { box = document.createElement("div"); box.className = "prakt-chmura"; $(".prakt-ocena", w).before(box); }
     if (!czesci.length) { box.hidden = true; return; }
     box.hidden = false;
     const wiele = (stan.pl || []).length > 1 || (z.czesci || []).length > 1;
-    const nazwy = czesci.map(({ p, i }) => `${slug(meta.e.id)}-zad${meta.nr + 1}${wiele ? "-" + "abcdef"[i] : ""}${(String(p.info.nazwa).match(/\.[A-Za-z0-9]+$/) || [""])[0].toLowerCase()}`);
+    const nazwy = czesci.map(({ p, i }) => nazwaPracy(meta, p, i, wiele));
     box.innerHTML = `<p><button class="drugi" data-chm>☁ Wyślij pracę nauczycielowi</button> <small>Plik trafia do nauczyciela (do 25 MB). Możesz wysłać ponownie – nowa wersja zastąpi starą.</small></p><p class="mala" data-chm-st aria-live="polite"></p>`;
     const st = $("[data-chm-st]", box), bt = $("[data-chm]", box);
     bt.onclick = async () => {
@@ -937,14 +958,7 @@
         const plik = czesci[j].p.plik; st.textContent = `⏳ Wysyłam ${j + 1} z ${czesci.length}…`;
         if (plik.size > 25000000) { st.textContent = `✘ Plik „${plik.name}” jest za duży (${(plik.size / 1048576).toFixed(1)} MB, limit 25 MB). Zapisz go z mniejszą jakością i wgraj jeszcze raz.`; bt.disabled = false; return; }
         try {
-          const PACZKA = 9 * 327680, id = Math.random().toString(36).slice(2, 12); let o = null;
-          for (let od = 0; od < plik.size || od === 0; od += PACZKA) {
-            if (plik.size > PACZKA) st.textContent = `⏳ Wysyłam ${j + 1} z ${czesci.length}… ${Math.min(100, Math.round(od / plik.size * 100))}%`;
-            const c = new AbortController(), t = setTimeout(() => c.abort(), 90000);
-            const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: c.signal, body: JSON.stringify({ a: "wyslij", n: S.gracz.n, k: S.gracz.k, h: S.gracz.h, nazwa: nazwy[j], id, r: plik.size, i: od, dane: await NA_B64(plik.slice(od, od + PACZKA)) }) });
-            clearTimeout(t); o = JSON.parse(await r.text());
-            if (!o.ok) break;
-          }
+          const o = await wyslijPlik(plik, nazwy[j], (pr) => { st.textContent = `⏳ Wysyłam ${j + 1} z ${czesci.length}… ${pr}%`; });
           if (!o.ok) { st.textContent = o.e === "typ" ? "✘ Ten typ pliku nie może zostać wysłany." : o.e === "rozmiar" ? "✘ Plik jest za duży (limit 25 MB)." : "✘ Nie udało się wysłać. Spróbuj za chwilę albo pokaż pracę nauczycielowi."; bt.disabled = false; return; }
           ok++;
         } catch (er) { st.textContent = "✘ Brak połączenia. Spróbuj jeszcze raz."; bt.disabled = false; return; }
@@ -982,9 +996,9 @@
         if (!plik || czyKoniec()) return;
         const box = $(".prakt-wynik", bl); box.hidden = false; box.className = "prakt-wynik"; box.innerHTML = `<p class="prakt-ladowanie">⏳ Sprawdzam <b>${esc(plik.name)}</b>…</p>`;
         const info = await P.analiza(plik);
-        stan.pl[i] = { plik, info, lista: P.kontrola(c.spec || {}, info, refs()), src: (window.PRAKTYKA_ZRODLA || {})[(c.spec && (c.spec.zrodlo || (c.spec.zmiana && c.spec.zmiana.zrodlo) || (c.spec.montaz && c.spec.montaz.tlo))) || ""] };
+        stan.pl[i] = { plik, info, lista: P.kontrola(zTrescia(c.spec, z), info, refs()), src: (window.PRAKTYKA_ZRODLA || {})[(c.spec && (c.spec.zrodlo || (c.spec.zmiana && c.spec.zmiana.zrodlo) || (c.spec.montaz && c.spec.montaz.tlo))) || ""] };
         pokaz(i);
-        cz.forEach((c2, j) => { if (j !== i && stan.pl[j] && c2.spec.takSamo != null) { stan.pl[j].lista = P.kontrola(c2.spec, stan.pl[j].info, refs()); pokaz(j); } });   // porównania między plikami
+        cz.forEach((c2, j) => { if (j !== i && stan.pl[j] && c2.spec.takSamo != null) { stan.pl[j].lista = P.kontrola(zTrescia(c2.spec, z), stan.pl[j].info, refs()); pokaz(j); } });   // porównania między plikami
         odswiez();
         if (pyt && i === 0 && stan.pl[0].ok) $(".prakt-in", pyt).focus();
       }
@@ -1174,6 +1188,8 @@
           const f = praktykaOcena(z, stan, pytOk);
           if (f < 0.999 && !stan.potw) { stan.potw = true; return wynik(`Twój wynik to <b>${Math.round(f * 100)}%</b>. Możesz jeszcze poprawić pliki i wgrać je ponownie. Jeśli chcesz zatwierdzić ten wynik, kliknij <b>Sprawdź</b> jeszcze raz.`, "uwaga"); }
           frakcja = f; dobrze = f >= 0.999;
+          kopiaDlaNauczyciela(stan, z, { e, nr });
+          if (wolnoWyslac({ e, nr }) && praktykaCzesci(z).some((c) => doKontroli(c.spec))) dodatek += "<br><small>Kopia Twojej pracy trafia do nauczyciela.</small>";
           $$(".prakt input", w).forEach((x) => (x.disabled = true));
         }
         else if (z.real) {   // odpowiedź z prawdziwych danych komputera (konsola.js); bez aplikacji – tylko format odpowiedzi

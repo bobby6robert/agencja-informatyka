@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pokój 2: Bezpieczeństwo</title>
+<title>pokój 2</title>
 <style>
 :root{--bg:#0b120d;--p:#13201a;--l:#2a4a38;--g:#7CFC9A;--a:#ffb300;--r:#ff5252;--t:#d7e8dc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,Segoe UI,sans-serif}
@@ -11,88 +11,16 @@ h2{margin:0 0 8px;font-size:14px;color:var(--a);letter-spacing:1px;text-transfor
 button{background:#1d3328;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#27483a}button.on{background:var(--g);color:#06200f;font-weight:700}
 .steps{display:flex;gap:6px;margin-bottom:10px;font-size:12px}.steps span{flex:1;padding:6px 8px;border-radius:6px;background:#0e1a13;border:1px solid var(--l)}.steps .cur{border-color:var(--a);color:var(--a);font-weight:700}.steps .done{border-color:var(--g);color:var(--g)}
 .win{background:#0c1117;border:1px solid #33425a;border-radius:8px;overflow:hidden;font:13px Segoe UI,sans-serif;color:#dbe6f5}
-.wt{background:#1a2535;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px}.wb{padding:10px;min-height:150px}
-table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #243246;text-align:left}th{font-weight:600;opacity:.7}
-.role{display:none}.role.show{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}
+.wt{background:#1a2535;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px}.wb{padding:8px;min-height:150px}
+.row{display:flex;gap:10px;padding:4px 6px;border-radius:4px;cursor:pointer}.row:hover{background:#1f2d44}.row span:nth-child(1){flex:1}.row span+span{opacity:.7;min-width:90px}
+.path{font-family:Consolas,monospace;color:var(--a);margin-bottom:6px}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #243246;text-align:left}th{font-weight:600;opacity:.7}.hi{color:var(--r)}
+.role{display:none}.role.show{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}
 .note{background:#050a07;border:1px dashed var(--a);border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:13px}
 .msg{min-height:22px;margin:8px 0}.ok{color:var(--g)}.bad{color:var(--r)}.code{display:flex;gap:8px;justify-content:center;margin:8px 0}.code span{width:46px;height:56px;border:2px solid var(--l);border-radius:6px;display:grid;place-items:center;font:28px Consolas;color:var(--g);background:#050a07}
 .stage{display:none}.stage.show{display:block}
-.opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Consolas,monospace}.opt.sel{outline:2px solid var(--a)}
-.mail{border:1px solid #33425a;border-radius:6px;padding:8px;margin-bottom:6px}.mail b{display:block}.mail .l{color:#6cb0ff;text-decoration:underline}
-input{background:#050a07;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 10px;font:inherit}
 </style><style>header{display:none}body.obs .stage button,body.obs .stage select,body.obs .stage input,body.obs .stage .row,body.obs .stage .win td{pointer-events:none}body.obs .stage .win{opacity:.85}</style>
+<style>.stage{display:block}#scena{margin-bottom:8px}.win button[data-w],.win button[data-zatw]{margin:2px}</style>
 </head><body>
-<header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 2/5 · Bezpieczeństwo</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span></header>
-<main>
-<div id="gate" class="card"><h2>Drzwi do pokoju 2 · zamek kodowy</h2><p>Wpiszcie kod z pokoju 1 (3 cyfry), żeby wejść.</p><input id="gc" maxlength="3" size="4" placeholder="???"> <button onclick="gate()">Otwórz</button> <span id="gm" class="bad"></span><div class="small">Makieta: kod pokoju 1 to 731.</div></div>
-<div id="game" style="display:none">
-<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Wróg zna nasze słabe punkty: słabe hasło, otwarte porty i fałszywą pocztę. Zamknijcie je po kolei. <b>Technik klika</b>, reszta podpowiada na czacie 💬 – każdy widzi inny fragment informacji. Piszcie krótko: szyfr Morse'a trzeba odczytać.</p></div>
-<div class="steps"><span id="s1" class="cur">① Silne hasło (wszyscy)</span><span id="s2">② Zapora sieciowa (wszyscy)</span><span id="s3">③ Fałszywy e-mail (wszyscy)</span></div>
-<div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik</button><button id="b2" onclick="v('A')">📁 Analityk</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca</button><button id="b4" onclick="v('L')">📻 Łącznościowiec</button></div>
-
-<div class="stage show" id="st1">
- <div class="role show" id="T1"><div class="win"><div class="wt"><span>🔑 Zmiana hasła konta admin</span><span>— □ ✕</span></div><div class="wb"><div class="small">Wybierz nowe hasło:</div><div id="pw"></div></div></div></div>
- <div class="role" id="A1"><div class="note">POLITYKA HASEŁ JEDNOSTKI:<br>• min. <b>12 znaków</b><br>• wielkie i małe litery, cyfra i znak specjalny<br>• bez imion, dat i słów z listy najpopularniejszych haseł<br><br><span class="small">Technik widzi tylko listę haseł. Sprawdźcie każde.</span></div></div>
- <div class="role" id="Z1"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Wróg miał kartkę z rokiem urodzenia dowódcy (<b>2008</b> to rok założenia jednostki) i nazwą „Kruk”.<br>• Najpierw próbuje takich oczywistych haseł.<br><br><span class="small">Które hasła zawierają te ślady?</span></div></div>
- <div class="role" id="L1"><div class="note">📻 RADIO · CERT:<br>„Hasło ze słownika pada w kilka sekund. Najlepsza jest <b>długa fraza</b> z różnych rodzajów znaków. Prosty ciąg cyfr to najgorszy wybór.”</div></div>
-</div>
-
-<div class="stage" id="st2">
- <div class="role show" id="T2"><div class="win"><div class="wt"><span>🧱 Zapora – reguły przychodzące</span><span>— □ ✕</span></div><div class="wb"><table><tr><th>Port</th><th>Usługa</th><th>Zablokuj z zewnątrz?</th></tr></table><div id="fw"></div><p><button onclick="fwOk()">Zastosuj reguły</button></p></div></div></div>
- <div class="role" id="A2"><div class="note">USŁUGI JEDNOSTKI:<br>• 22 SSH – zdalna administracja serwera <b>(potrzebna)</b><br>• 443 HTTPS – strona i poczta <b>(potrzebna)</b><br>• 445 – udostępnianie plików wyłącznie <b>w sieci lokalnej</b>, z zewnątrz nikt nie powinien go używać, ale <b>zapora sieci lokalnej już go chroni</b><br>• Pulpit zdalny (3389) i nieznane porty – <b>nieużywane</b>.<br><br><span class="small">Technik widzi tylko tabelę portów.</span></div></div>
- <div class="role" id="Z2"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Dziennik pokazuje próby połączeń z zewnątrz na porty <b>3389</b> (pulpit zdalny) i <b>4444</b> (nieznana usługa).<br>• Zwykli użytkownicy łączą się przez 443.</div></div>
- <div class="role" id="L2"><div class="note">📻 RADIO · Dowództwo:<br>„<b>Zablokować to, czego nie używamy</b>, a co jest otwarte na świat. Uwaga: nie odetnijcie nas od serwera i strony!”</div></div>
-</div>
-
-<div class="stage" id="st3">
- <div class="role show" id="T3"><div class="win"><div class="wt"><span>✉ Skrzynka odbiorcza</span><span>— □ ✕</span></div><div class="wb" id="ml"></div></div></div>
- <div class="role" id="A3"><div class="note">JAK ROZPOZNAĆ PHISHING:<br>• Nadawca z <b>domeny podobnej</b>, ale innej niż nasza.<br>• Pośpiech i groźba („natychmiast”, „konto wygaśnie”).<br>• Link prowadzi pod inny adres niż nazwa organizacji.<br><br><span class="small">Technik widzi maile, ale nie zna reguł.</span></div></div>
- <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Prawdziwa domena jednostki to dokładnie <b>jednostka.mil.pl</b>.<br>• Wróg lubi domeny z myślnikiem i dziwnym końcem (np. .ru).</div></div>
- <div class="role" id="L3"><div class="note">📻 RADIO · Sztab:<br>„Wróg podszywa się pod pomoc techniczną i prosi o <b>natychmiastowe podanie hasła</b>. Zgłoście ten mail do CERT, nie klikajcie linku.”</div></div>
-</div>
-<div class="msg" id="msg"></div>
-<div class="code"><span>?</span><span>?</span><span>?</span></div>
-<button onclick="hint()">💡 Podpowiedź (−20 pkt)</button>
-</div></main>
-<script>
-const $=id=>document.getElementById(id);let pts=0,step=1,fin=false;const CODE=['4','2','9'];
-function gate(){if($('gc').value==='731'){$('gate').style.display='none';$('game').style.display='block'}else $('gm').textContent='✘ Zły kod'}
-function sc(){$('pt').textContent=pts}
-function msg(c,t){$('msg').innerHTML='<span class="'+c+'">'+t+'</span>'}
-function v(r){const k=step;['T','A','Z','L'].forEach((x,i)=>{const e=$(x+k);if(e)e.classList.toggle('show',x===r);$('b'+(i+1)).classList.toggle('on',x===r)})}
-function go(n){if(n>3){step=4;return}step=n;[1,2,3].forEach(i=>{$('st'+i).classList.toggle('show',i===n);$('s'+i).className=i<n?'done':i===n?'cur':''});v('T')}
-function done(n,t){pts+=100;sc();document.querySelector('.code').children[n-1].textContent=CODE[n-1];msg('ok','✔ '+t+' Cyfra kodu: '+CODE[n-1]);const cur=step;step=0;setTimeout(()=>go(cur+1),1200)}
-function bad(t,p){pts-=p;sc();msg('bad','✘ '+t+' −'+p+' pkt.')}
-// 1 hasło
-$('pw').innerHTML=['Kruk2008','admin123','Tr0j@-Zebra-Młyn-47','12345678'].map(p=>`<button class="opt" onclick="pass('${p}')">${p}</button>`).join('');
-function pass(p){if(step!==1)return;if(p==='Tr0j@-Zebra-Młyn-47'){done(1,'Hasło spełnia politykę: 19 znaków, wielkie/małe litery, cyfra i znak specjalny.')}else bad('Hasło „'+p+'” jest zbyt łatwe do odgadnięcia.',10)}
-// 2 zapora
-const PORTS=[[22,'SSH'],[443,'HTTPS'],[445,'SMB (pliki)'],[3389,'Pulpit zdalny (RDP)'],[4444,'nieznana']];const sel=new Set();
-$('fw').innerHTML='<table>'+PORTS.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><input type="checkbox" onchange="this.checked?sel.add(${p[0]}):sel.delete(${p[0]})"></td></tr>`).join('')+'</table>';
-function fwOk(){if(step!==2)return;const w=[...sel].sort().join();if(w==='3389,4444'){done(2,'Zablokowane porty 3389 i 4444, a 22 i 443 działają.')}else if(sel.has(22)||sel.has(443))bad('Zablokowałeś port potrzebny jednostce – serwer się odłączył.',20);else bad('Zestaw reguł niepełny lub zawiera zbędne porty.',10)}
-// 3 phishing
-const M=[['rozkaz@jednostka.mil.pl','Grafik dyżurów na grudzień','Załącznik w sieci wewnętrznej.','jednostka.mil.pl/grafik',0],['helpdesk@jednostka-mil.pl.ru','PILNE: Twoje hasło wygasa za godzinę!','Kliknij natychmiast i podaj hasło.','http://jednostka-mil.pl.ru/login',1],['sierzant@jednostka.mil.pl','Odprawa jutro 7:30','Proszę o punktualność.','—',0]];
-$('ml').innerHTML=M.map((m,i)=>`<div class="mail"><b>${m[1]}</b><span class="small">Od: ${m[0]}</span><br>${m[2]}<br>${m[3]!=='—'?'<span class="l">'+m[3]+'</span><br>':''}<button onclick="mail(${m[4]})">Zgłoś do CERT</button></div>`).join('');
-function mail(b){if(step!==3||fin)return;if(b){fin=true;done(3,'Fałszywy mail zgłoszony. Kod pokoju: 4 2 9 → Pokój 3 (Budowa sieci) odblokowany.');[1,2,3].forEach(i=>$('s'+i).className='done')}else bad('To prawdziwa wiadomość jednostki.',15)}
-function hint(){pts-=20;sc();const H={1:'Hasło ma minimum 12 znaków i nie zawiera roku ani imienia.',2:'Zablokuj porty 3389 i 4444, zostaw 22 i 443.',3:'Domena nadawcy jest inna niż jednostka.mil.pl.'};msg('ok','💡 '+(H[step]||''))}
-</script><script>
-/* Połączenie z grą (escape.js): kroki, błędy i podpowiedzi idą do okna nadrzędnego; role i krok ustawia gra. */
-(function(){
-  var ROLES=['T','A','Z','L'],OK=ROLES.slice(),ACT='T',last=0,inH=false,n=0;
-  var P=function(o){try{parent.postMessage(Object.assign({esc:1},o),'*')}catch(e){}};
-  var _sc=sc;sc=function(){var d=pts-last;last=pts;
-    if(d>=100){n++;P({t:'krok',n:n})}else if(d<0){P({t:inH?'podp':'blad',p:-d})}_sc()};
-  var _h=hint;hint=function(){inH=true;try{_h()}finally{inH=false}};
-  var _v=v;v=function(r){if(OK.indexOf(r)<0)r=OK.indexOf(ACT)<0?OK[0]:ACT;ACT=r;_v(r)};
-  if($('gate')){$('gate').style.display='none';$('game').style.display='block'}
-  addEventListener('message',function(ev){var m=ev.data;if(!m||!m.esc)return;
-    if(m.t==='ustaw'){OK=m.role&&m.role.length?m.role:ROLES.slice();
-      ROLES.forEach(function(x,i){var b=$('b'+(i+1));if(b)b.style.display=OK.indexOf(x)<0?'none':''});
-      document.body.classList.toggle('obs',!m.aktor);
-      var hb=document.querySelector('button[onclick="hint()"]');if(hb)hb.style.display=m.aktor?'':'none';
-      if(m.krok&&m.krok>1)go(m.krok);else v(OK[0])}
-    else if(m.t==='idz'){go(m.krok)}});
-  P({t:'gotowy'});
-})();
-</script>
+<script src="pokoje.js" id="esc-pokoj" data-nr="2"></script>
 </body></html>

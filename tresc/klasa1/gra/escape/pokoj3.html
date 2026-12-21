@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pokój 3: Budowa sieci</title>
+<title>pokój 3</title>
 <style>
 :root{--bg:#0b120d;--p:#13201a;--l:#2a4a38;--g:#7CFC9A;--a:#ffb300;--r:#ff5252;--t:#d7e8dc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,Segoe UI,sans-serif}
@@ -11,96 +11,16 @@ h2{margin:0 0 8px;font-size:14px;color:var(--a);letter-spacing:1px;text-transfor
 button{background:#1d3328;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}button:hover{background:#27483a}button.on{background:var(--g);color:#06200f;font-weight:700}
 .steps{display:flex;gap:6px;margin-bottom:10px;font-size:12px}.steps span{flex:1;padding:6px 8px;border-radius:6px;background:#0e1a13;border:1px solid var(--l)}.steps .cur{border-color:var(--a);color:var(--a);font-weight:700}.steps .done{border-color:var(--g);color:var(--g)}
 .win{background:#0c1117;border:1px solid #33425a;border-radius:8px;overflow:hidden;font:13px Segoe UI,sans-serif;color:#dbe6f5}
-.wt{background:#1a2535;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px}.wb{padding:10px;min-height:150px}
-table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #243246;text-align:left}th{font-weight:600;opacity:.7}
-.role{display:none}.role.show{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button{flex:1;min-width:140px}
+.wt{background:#1a2535;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px}.wb{padding:8px;min-height:150px}
+.row{display:flex;gap:10px;padding:4px 6px;border-radius:4px;cursor:pointer}.row:hover{background:#1f2d44}.row span:nth-child(1){flex:1}.row span+span{opacity:.7;min-width:90px}
+.path{font-family:Consolas,monospace;color:var(--a);margin-bottom:6px}
+table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #243246;text-align:left}th{font-weight:600;opacity:.7}.hi{color:var(--r)}
+.role{display:none}.role.show{display:block}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}
 .note{background:#050a07;border:1px dashed var(--a);border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:13px}
 .msg{min-height:22px;margin:8px 0}.ok{color:var(--g)}.bad{color:var(--r)}.code{display:flex;gap:8px;justify-content:center;margin:8px 0}.code span{width:46px;height:56px;border:2px solid var(--l);border-radius:6px;display:grid;place-items:center;font:28px Consolas;color:var(--g);background:#050a07}
 .stage{display:none}.stage.show{display:block}
-.opt{display:block;width:100%;text-align:left;margin-bottom:6px;font-family:Consolas,monospace}.opt.sel{outline:2px solid var(--a)}
-.mail{border:1px solid #33425a;border-radius:6px;padding:8px;margin-bottom:6px}.mail b{display:block}.mail .l{color:#6cb0ff;text-decoration:underline}
-input{background:#050a07;color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 10px;font:inherit}
 </style><style>header{display:none}body.obs .stage button,body.obs .stage select,body.obs .stage input,body.obs .stage .row,body.obs .stage .win td{pointer-events:none}body.obs .stage .win{opacity:.85}</style>
+<style>.stage{display:block}#scena{margin-bottom:8px}.win button[data-w],.win button[data-zatw]{margin:2px}</style>
 </head><body>
-<header><b>OPERACJA „CZARNY KRUK”</b><span class="pill">Pokój 3/5 · Budowa sieci</span><span class="sp"></span><span class="pill">★ <span id="pt">0</span></span></header>
-<main>
-<div id="gate" class="card"><h2>Drzwi do pokoju 3 · zamek kodowy</h2><p>Wpiszcie kod z pokoju 2 (3 cyfry), żeby wejść.</p><input id="gc" maxlength="3" size="4" placeholder="???"> <button onclick="gate()">Otwórz</button> <span id="gm" class="bad"></span><div class="small">Makieta: kod pokoju 2 to 429.</div></div>
-<div id="game" style="display:none">
-<div class="card"><h2>Odprawa · Pułkownik Braniewski</h2><p>Sabotaż uszkodził sieć w naszej bazie. Trzeba ją odbudować: znaleźć uszkodzone urządzenie, dobrać kable do odległości i wybrać układ sieci. <b>Technik widzi schemat i klika</b>, reszta ma wiedzę, której on nie ma – przekazujcie ją na czacie 💬 (krótko).</p></div>
-<div class="steps"><span id="s1" class="cur">① Które urządzenie padło? (wszyscy)</span><span id="s2">② Dobierz medium (wszyscy)</span><span id="s3">③ Topologia (wszyscy)</span></div>
-<div class="tabs"><button id="b1" class="on" onclick="v('T')">💻 Technik</button><button id="b2" onclick="v('A')">📁 Analityk</button><button id="b3" onclick="v('Z')">🔭 Zwiadowca</button><button id="b4" onclick="v('L')">📻 Łącznościowiec</button></div>
-
-<div class="stage show" id="st1">
- <div class="role show" id="T1"><div class="win"><div class="wt"><span>🗺 Schemat sieci bazy</span><span>— □ ✕</span></div><div class="wb"><table><tr><th>Urządzenie</th><th>Dioda</th></tr><tr><td>Modem (internet)</td><td>🟢</td></tr><tr><td>Router</td><td>🟢</td></tr><tr><td>Urządzenie „X” (kable do 8 komputerów)</td><td>🔴</td></tr><tr><td>Punkt dostępowy (Wi-Fi)</td><td>🟢</td></tr></table><p class="small">Które urządzenie wymienić? Nazwa „X” jest zamazana.</p><div id="dv"></div></div></div></div>
- <div class="role" id="A1"><div class="note">KARTOTEKA URZĄDZEŃ:<br>• <b>Modem</b> – łączy z operatorem internetu.<br>• <b>Router</b> – łączy różne sieci (LAN z internetem), wyznacza trasy.<br>• <b>Przełącznik (switch)</b> – łączy kablami urządzenia w jednej sieci lokalnej.<br>• <b>Punkt dostępowy</b> – daje Wi-Fi.<br><br><span class="small">Technik widzi tylko diody.</span></div></div>
- <div class="role" id="Z1"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Osiem komputerów w sali łączności ma kable idące do jednego pudełka na ścianie. Wszystkie straciły łączność ze sobą nawzajem.<br>• Telefony na Wi-Fi nadal mają internet.</div></div>
- <div class="role" id="L1"><div class="note">📻 RADIO · Dyżurny:<br>„Komputery z kabli nie widzą się nawzajem ani drukarki, a Wi-Fi działa. Chodzi o urządzenie, które <b>łączy kablami urządzenia w jednej sieci lokalnej</b>.”</div></div>
-</div>
-
-<div class="stage" id="st2">
- <div class="role show" id="T2"><div class="win"><div class="wt"><span>🔌 Plan okablowania</span><span>— □ ✕</span></div><div class="wb"><table id="cb"><tr><th>Połączenie</th><th>Medium</th></tr></table></div></div></div>
- <div class="role" id="A2"><div class="note">PARAMETRY MEDIÓW:<br>• <b>Skrętka UTP</b>: do 100 m, tania, wrażliwa na silne zakłócenia.<br>• <b>Światłowód</b>: setki metrów i więcej, odporny na zakłócenia.<br>• <b>Wi-Fi</b>: bez kabla, zasięg kilkadziesiąt metrów w budynku.</div></div>
- <div class="role" id="Z2"><div class="note">POMIARY ZWIADOWCY:<br>• Serwerownia ↔ sala łączności: <b>40 m</b> w budynku.<br>• Budynek A ↔ budynek B: <b>300 m</b>, na zewnątrz.<br>• Magazyn: ściany grube, <b>nie da się prowadzić kabla</b>, tylko mobilne skanery.</div></div>
- <div class="role" id="L2"><div class="note">📻 RADIO · Dowództwo:<br>„Między budynkami stoją generatory – zakłócenia elektryczne. Połączenie między budynkami musi być na nie odporne.”</div></div>
-</div>
-
-<div class="stage" id="st3">
- <div class="role show" id="T3"><div class="win"><div class="wt"><span>🕸 Wybór topologii sieci biura</span><span>— □ ✕</span></div><div class="wb"><button class="opt" onclick="topo('mag')"><pre style="margin:0">MAGISTRALA
- PC1──PC2──PC3──PC4   (jeden wspólny kabel)</pre></button><button class="opt" onclick="topo('pie')"><pre style="margin:0">PIERŚCIEŃ
- PC1─PC2
-  │    │
- PC4─PC3   (zamknięta pętla)</pre></button><button class="opt" onclick="topo('gwi')"><pre style="margin:0">GWIAZDA
- PC1  PC2
-   \  /
-  [SWITCH]
-   /  \
- PC4  PC3  (każdy do centrum)</pre></button></div></div></div>
- <div class="role" id="A3"><div class="note">TOPOLOGIE:<br>• <b>Magistrala</b>: awaria kabla = pada cała sieć.<br>• <b>Pierścień</b>: awaria jednego węzła zrywa pętlę.<br>• <b>Gwiazda</b>: awaria jednego komputera nie wpływa na resztę; wada – centralny przełącznik. Najpopularniejsza w sieciach biurowych.</div></div>
- <div class="role" id="Z3"><div class="note">OBSERWACJA ZWIADOWCY:<br>• Przy poprzedniej awarii jednego kabla padły wszystkie komputery w biurze naraz.<br>• Biuro dostało nowy przełącznik.</div></div>
- <div class="role" id="L3"><div class="note">📻 RADIO · Sztab:<br>„Nowa sieć ma działać dalej, gdy padnie <b>jeden</b> komputer albo kabel. Wybierzcie układ, w którym każdy węzeł ma własne łącze do centrum.”</div></div>
-</div>
-<div class="msg" id="msg"></div>
-<div class="code"><span>?</span><span>?</span><span>?</span></div>
-<button onclick="hint()">💡 Podpowiedź (−20 pkt)</button>
-</div></main>
-<script>
-const $=id=>document.getElementById(id);let pts=0,step=1,fin=false;const CODE=['5','8','6'];
-function gate(){if($('gc').value==='429'){$('gate').style.display='none';$('game').style.display='block'}else $('gm').textContent='✘ Zły kod'}
-function sc(){$('pt').textContent=pts}
-function msg(c,t){$('msg').innerHTML='<span class="'+c+'">'+t+'</span>'}
-function v(r){const k=step;['T','A','Z','L'].forEach((x,i)=>{const e=$(x+k);if(e)e.classList.toggle('show',x===r);$('b'+(i+1)).classList.toggle('on',x===r)})}
-function go(n){if(n>3){step=4;return}step=n;[1,2,3].forEach(i=>{$('st'+i).classList.toggle('show',i===n);$('s'+i).className=i<n?'done':i===n?'cur':''});v('T')}
-function done(n,t){pts+=100;sc();document.querySelector('.code').children[n-1].textContent=CODE[n-1];msg('ok','✔ '+t+' Cyfra kodu: '+CODE[n-1]);const cur=step;step=0;setTimeout(()=>go(cur+1),1200)}
-function bad(t,p){pts-=p;sc();msg('bad','✘ '+t+' −'+p+' pkt.')}
-// 1
-const DV=[['Modem','modem'],['Router','router'],['Przełącznik (switch)','switch'],['Punkt dostępowy','ap']];
-$('dv').innerHTML=DV.map(d=>`<button onclick="dev('${d[1]}')">${d[0]}</button> `).join('');
-function dev(d){if(step!==1)return;if(d==='switch')done(1,'Przełącznik wymieniony – komputery znów się widzą.');else bad('To nie to urządzenie ('+d+').',10)}
-// 2
-const CN=[['Serwerownia ↔ sala łączności (40 m)','utp'],['Budynek A ↔ budynek B (300 m, generatory)','fib'],['Magazyn (bez możliwości kabla)','wifi']];const pick={};
-$('cb').innerHTML+=CN.map((c,i)=>`<tr><td>${c[0]}</td><td><select onchange="pick[${i}]=this.value"><option value="">—</option><option value="utp">Skrętka UTP</option><option value="fib">Światłowód</option><option value="wifi">Wi-Fi</option></select></td></tr>`).join('')+'<tr><td colspan=2><button onclick="cab()">Zatwierdź plan</button></td></tr>';
-function cab(){if(step!==2)return;const w=CN.filter((c,i)=>pick[i]!==c[1]).length;if(w===0)done(2,'Plan okablowania zatwierdzony.');else bad(w+' z 3 połączeń dobrano źle.',10*w)}
-// 3
-function topo(t){if(step!==3||fin)return;if(t==='gwi'){fin=true;done(3,'Gwiazda wdrożona. Kod pokoju: 5 8 6 → Pokój 4 (IP i DNS) odblokowany.');[1,2,3].forEach(i=>$('s'+i).className='done')}else bad('Ta topologia nie przetrwa awarii pojedynczego węzła lub kabla.',15)}
-function hint(){pts-=20;sc();const H={1:'Urządzenie łączące kablami komputery w jednej sieci lokalnej to przełącznik.',2:'40 m: UTP, 300 m z zakłóceniami: światłowód, magazyn: Wi-Fi.',3:'Gwiazda – każdy komputer ma własne łącze do przełącznika.'};msg('ok','💡 '+(H[step]||''))}
-</script><script>
-/* Połączenie z grą (escape.js): kroki, błędy i podpowiedzi idą do okna nadrzędnego; role i krok ustawia gra. */
-(function(){
-  var ROLES=['T','A','Z','L'],OK=ROLES.slice(),ACT='T',last=0,inH=false,n=0;
-  var P=function(o){try{parent.postMessage(Object.assign({esc:1},o),'*')}catch(e){}};
-  var _sc=sc;sc=function(){var d=pts-last;last=pts;
-    if(d>=100){n++;P({t:'krok',n:n})}else if(d<0){P({t:inH?'podp':'blad',p:-d})}_sc()};
-  var _h=hint;hint=function(){inH=true;try{_h()}finally{inH=false}};
-  var _v=v;v=function(r){if(OK.indexOf(r)<0)r=OK.indexOf(ACT)<0?OK[0]:ACT;ACT=r;_v(r)};
-  if($('gate')){$('gate').style.display='none';$('game').style.display='block'}
-  addEventListener('message',function(ev){var m=ev.data;if(!m||!m.esc)return;
-    if(m.t==='ustaw'){OK=m.role&&m.role.length?m.role:ROLES.slice();
-      ROLES.forEach(function(x,i){var b=$('b'+(i+1));if(b)b.style.display=OK.indexOf(x)<0?'none':''});
-      document.body.classList.toggle('obs',!m.aktor);
-      var hb=document.querySelector('button[onclick="hint()"]');if(hb)hb.style.display=m.aktor?'':'none';
-      if(m.krok&&m.krok>1)go(m.krok);else v(OK[0])}
-    else if(m.t==='idz'){go(m.krok)}});
-  P({t:'gotowy'});
-})();
-</script>
+<script src="pokoje.js" id="esc-pokoj" data-nr="3"></script>
 </body></html>

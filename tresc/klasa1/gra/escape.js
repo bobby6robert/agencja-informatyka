@@ -13,7 +13,6 @@
     { k: "L", n: "Łącznościowiec", o: "Czytasz korespondencję z radia i przekazujesz hasła na czacie." }];
   const DRUZYNY = ["Sokół", "Kruk", "Jastrząb", "Orzeł", "Sęp", "Puchacz", "Kondor", "Myszołów", "Sowa", "Wróbel", "Krogulec", "Kania"];
   const POKOJE = ["Systemy operacyjne", "Bezpieczeństwo", "Budowa sieci", "IP i DNS", "Diagnostyka i finał"];
-  const KODY = ["7 3 1", "4 2 9", "5 8 6", "3 7 4"];
   const KROKOW = 15, PREMIA_CZAS = 100, MAXI = KROKOW * 10, MAXD = 1500;
   const NATO = { A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray", Y: "Yankee", Z: "Zulu" };
   const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
@@ -151,10 +150,12 @@
     ES.tz = r.teraz || 0; ES.off = r.teraz ? r.teraz - Date.now() : ES.off;
     ES.r = r;
     const n = r.dr ? r.dr.sklad.length : 0, rola = r.dr ? r.dr.rola : -1;
-    ES.role = role(rola, n);
-    ES.aktor = rola === 0 || (r.d >= 0 && n === 0);
-    const p = r.dr && r.dr.p;
-    if (p && (!ES.aktor || p.i > ES.i)) { ES.i = p.i; ES.pkt = p.pkt; ES.b = p.b; ES.pd = p.pd; ES.end = p.end || 0; ES.bon = p.bon || 0; }
+    if (r.t0 && r.t0 !== ES.t0) { if (ES.t0) { ES.i = ES.pkt = ES.b = ES.pd = ES.end = ES.bon = 0; ES.pokoj = -1; ES.doP = false; } ES.t0 = r.t0; }   // nowa gra
+    const p = r.dr && r.dr.p, byl = ES.aktor;
+    const pok = Math.min(4, Math.floor(Math.max(ES.i, p ? p.i : 0) / 3)), poz = rola < 0 || n < 1 ? rola : (((rola - pok) % n) + n) % n;
+    ES.role = role(poz, n);
+    ES.aktor = poz === 0 || (r.d >= 0 && n === 0);
+    if (p && (p.i > ES.i || (p.i === ES.i && (!ES.aktor || !byl)))) { ES.i = p.i; ES.pkt = p.pkt; ES.b = p.b; ES.pd = p.pd; ES.end = p.end || 0; ES.bon = p.bon || 0; }
     if (r.wyd && ES.wydT == null) ES.wydT = r.wyd.t;
     else if (r.wyd && r.wyd.t > ES.wydT) { ES.wydT = r.wyd.t; zdarzenie(r.wyd.typ); }
     q(".es-poc").hidden = !(r.faza === "zapisy" || r.faza === "druzyny");
@@ -236,10 +237,10 @@
     if (sig === ES.psig) return; ES.psig = sig;
     q("#es-info").textContent = r.faza === "zapisy" ? `Zapisanych agentów: ${r.ile}. Czekaj na losowanie drużyn…` : "Start czeka na sygnał prowadzącego…";
     if (!r.dr) { q("#es-ekip").innerHTML = `<div class="es-card"><h2>Drużyna</h2><p>Zaraz losowanie drużyn – poczekaj chwilę…</p></div>`; return; }
-    const moje = role(r.dr.rola, n);
+    const moje = role(r.dr.rola, n);   // role na start (pokój 1); w kolejnych pokojach przesuwają się
     q("#es-ekip").innerHTML = `<div class="es-grid"><div class="es-card"><h2>Twoja drużyna: ${h(nazwaDr(r.d))}</h2>
       ${r.dr.sklad.map((x, i) => `<div class="es-mate${i === r.dr.rola ? " me" : ""}"><span class="es-dot${got[i] ? " on" : ""}"></span>${h(x)}${i === r.dr.rola ? " (Ty)" : ""}<span class="rl">${h(rolaTxt(i, n))}</span></div>`).join("")}
-      <p class="es-small">${moje.length > 1 ? "Masz kilka ról – w pokoju przełączasz widoki zakładkami." : ""}${r.dr.rola === 0 ? " Jesteś Technikiem: tylko Ty klikasz w systemie – reszta drużyny podpowiada na czacie 💬." : " Klika Technik – Ty piszesz mu na czacie 💬, co widzisz."}</p></div>
+      <p class="es-small">${moje.length > 1 ? "Masz kilka ról – w pokoju przełączasz widoki zakładkami." : ""}${r.dr.rola === 0 ? " Zaczynasz jako Technik: tylko Ty klikasz w systemie, reszta podpowiada na czacie 💬." : " Na początku klika Technik – Ty piszesz mu, co widzisz."} W każdym pokoju role się zmieniają, więc każdy będzie Technikiem.</p></div>
       <div class="es-card"><h2>Twoje role – co widzisz</h2>${moje.map((j) => `<p><b>${ROLE[j].n}</b><br><span class="es-small">${ROLE[j].o}</span></p>`).join("")}</div></div>`;
   }
   function gotRys() {
@@ -267,7 +268,7 @@
       q("#es-chs").onclick = czatWyslij;
     }
     q("#es-dr").textContent = "Drużyna " + nazwaDr(r.d);
-    const nk = Math.min(4, Math.floor(ES.i / 3)), ke = q("#es-kody"); ke.hidden = !nk; ke.textContent = "🔑 Kody: " + KODY.slice(0, nk).map((k, i) => (i + 1) + "→" + k.replace(/ /g, "")).join(" · ");
+    const nk = Math.min(4, Math.floor(ES.i / 3)), ke = q("#es-kody"); ke.hidden = !nk; ke.textContent = "🔑 Kody: " + kody().slice(0, nk).map((k, i) => (i + 1) + "→" + k.replace(/ /g, "")).join(" · ");
     q("#es-rl").textContent = ES.role.map((j) => ROLE[j].n).join(" + ") + (ES.aktor ? "" : " · klika Technik");
     q("#es-pkt").textContent = "★ " + ES.pkt;
     const rs = ES.role.join("") + ES.aktor;
@@ -302,11 +303,13 @@
     if (!ES.ifr || !ES.ifr.contentWindow || !ES.gotRamka) return;
     ES.ifr.contentWindow.postMessage({ esc: 1, t: "ustaw", role: ES.role.map((j) => ROLE[j].k), aktor: ES.aktor, krok: zKrokiem ? ES.krok : 0 }, "*");
   }
+  const ziarno = () => { let x = 2166136261; for (const c of String((ES.r && ES.r.t0) || 0) + "|" + ((ES.r && ES.r.d) || 0)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };   // każda drużyna ma inne zadania
+  const kody = () => (window.ESC_KODY ? window.ESC_KODY(ziarno()) : []);
   function laduj(idx, krok) {
     clearTimeout(ES.zmiana); ES.zmiana = 0;
     ES.pokoj = idx; ES.krok = krok; ES.gotRamka = false;
     q(".es-ban").hidden = true; ES.ifr.hidden = false;
-    ES.ifr.src = "escape/pokoj" + (idx + 1) + ".html";
+    ES.ifr.src = "escape/pokoj" + (idx + 1) + ".html?s=" + ziarno();
     q("#es-pok").textContent = `Pokój ${idx + 1}/5 · ${POKOJE[idx]}`;
   }
   function sync() {
@@ -327,7 +330,7 @@
     if (ES.zmiana) return;
     if (ES.pokoj < 0 || ES.pokoj === 99) return laduj(idx, krok);
     const b = q(".es-ban"); b.hidden = false;
-    b.innerHTML = `<div><div style="font-size:44px">🔓</div><h2 style="color:var(--g)">Pokój ${ES.pokoj + 1} ukończony</h2><span class="es-big">${h(KODY[ES.pokoj] || "")}</span><p class="es-small">Wchodzimy do pokoju ${idx + 1}: ${POKOJE[idx]}…</p></div>`;
+    b.innerHTML = `<div><div style="font-size:44px">🔓</div><h2 style="color:var(--g)">Pokój ${ES.pokoj + 1} ukończony</h2><span class="es-big">${h(kody()[ES.pokoj] || "")}</span><p class="es-small">Wchodzimy do pokoju ${idx + 1}: ${POKOJE[idx]}…</p></div>`;
     ES.zmiana = setTimeout(() => { ES.zmiana = 0; const j = Math.min(4, Math.floor(ES.i / 3)); laduj(j, (ES.i % 3) + 1); }, 3500);
   }
   function naWiad(ev) {
@@ -339,9 +342,9 @@
       ES.i++; ES.pkt += 100;
       if (ES.i >= KROKOW) { ES.end = Math.round((teraz() - ES.r.t0) / 1000); ES.bon = ES.end <= ES.r.czas + ES.extra ? 1 : 0; }
       else ES.krok = (ES.i % 3) + 1;
-      wyslij(); sync();
-    } else if (m.t === "blad") { ES.pkt -= Math.abs(+m.p || 0); ES.b++; wyslij(); }
-    else if (m.t === "podp") { ES.pkt -= Math.abs(+m.p || 0); ES.pd++; wyslij(); }
+      ES.doP = true; wyslij(); sync();
+    } else if (m.t === "blad") { ES.pkt -= Math.abs(+m.p || 0); ES.b += Math.max(1, Math.min(10, +m.ile || 1)); ES.doP = true; wyslij(); }
+    else if (m.t === "podp") { ES.pkt -= Math.abs(+m.p || 0); ES.pd++; ES.doP = true; wyslij(); }
     const e = q("#es-pkt"); if (e) e.textContent = "★ " + ES.pkt;
   }
   function mMoje() { return { k: ES.i, b: ES.b, pd: ES.pd, pkt: indyw({ k: ES.i, b: ES.b, pd: ES.pd }) }; }
@@ -354,8 +357,9 @@
     ES.dirty = true;
     ES.wt = setTimeout(async () => {
       const d = { op: "postep", m: mMoje() };
-      if (ES.aktor) d.p = { i: ES.i, n: KROKOW, pkt: ES.pkt, b: ES.b, pd: ES.pd, end: ES.end, bon: ES.bon };
-      try { const r = await api(d); if (r && r.ok) { ES.dirty = false; ES.msig = [ES.i, ES.b, ES.pd].join("|"); if (r.jest) aktualizuj(r); } } catch (e) {}
+      const zP = ES.aktor || ES.doP;   // po kroku rola mogła już przejść dalej – stan drużyny i tak trzeba zapisać
+      if (zP) d.p = { i: ES.i, n: KROKOW, pkt: ES.pkt, b: ES.b, pd: ES.pd, end: ES.end, bon: ES.bon };
+      try { const r = await api(d); if (r && r.ok) { ES.dirty = false; if (zP) ES.doP = false; ES.msig = [ES.i, ES.b, ES.pd].join("|"); if (r.jest) aktualizuj(r); } } catch (e) {}
     }, od ? 0 : 300);
   }
   function tyknij() {   // co 0,5 s: czas do końca i awaria
