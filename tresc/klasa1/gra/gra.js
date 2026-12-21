@@ -879,20 +879,20 @@
      Ocena częściowa: punkty = pkt × (średnia z ocen części i pytań); ocena części = odsetek spełnionych punktów listy kontrolnej. */
   const praktykaCzesci = (z) => z.czesci || [{ etyk: "", spec: z.spec }];
   const praktykaPyt = (z) => [].concat(z.pyt || []);
-  const PRAKT_ACCEPT = { jpeg: ".jpg,.jpeg", png: ".png", bmp: ".bmp", svg: ".svg", pdf: ".pdf", txt: ".txt", docx: ".docx" };
+  const PRAKT_ACCEPT = { jpeg: ".jpg,.jpeg", png: ".png", bmp: ".bmp", svg: ".svg", pdf: ".pdf", txt: ".txt", docx: ".docx", xlsx: ".xlsx", pptx: ".pptx,.ppsx", csv: ".csv" };
   function praktykaHTML(z) {
     const P = window.PRAKTYKA, baza = String(F.lekcje).replace(/[^/]*$/, "") + "pliki-do-cwiczen/", cz = praktykaCzesci(z), pyt = praktykaPyt(z);
     const pliki = [].concat(z.pliki || z.plik || []);
     const cele = (sp) => [sp.fmt ? `Format <b>${sp.fmt.map((x) => P.NAZ_FMT[x]).join(" / ")}</b>` : "", sp.w ? `Szerokość <b>${sp.w} px</b>` : "", sp.h ? `Wysokość <b>${sp.h} px</b>` : "",
       sp.proporcje ? "Bez rozciągania" : "", sp.obiekt && sp.cel ? `${esc(sp.obiekt.nazwa)} <b>${P.NAZWA_POZ[sp.cel]}</b>` : "", sp.maska ? "Maska: <b>PNG z przezroczystością</b>" : "", sp.maxKB ? `Plik do <b>${sp.maxKB} KB</b>` : "",
-      sp.pdf && sp.pdf.wmm ? `Strona <b>${sp.pdf.wmm} × ${[].concat(sp.pdf.hmm).join("/")} mm</b> (ze spadem)` : "", sp.slowa ? `<b>${sp.slowa[0]}–${sp.slowa[1]}</b> słów` : "", sp.svg && sp.svg.minKolory ? `<b>${sp.svg.minKolory}</b> kolorów` : "",
+      sp.pdf && sp.pdf.wmm ? `Strona <b>${sp.pdf.wmm} × ${[].concat(sp.pdf.hmm).join("/")} mm</b> (ze spadem)` : "", sp.slowa ? `<b>${sp.slowa[0]}–${sp.slowa[1]}</b> słów` : "", ...(P.opisOffice ? P.opisOffice(sp) : []), sp.svg && sp.svg.minKolory ? `<b>${sp.svg.minKolory}</b> kolorów` : "",
       sp.rel && sp.rel.w != null ? (sp.rel.etW || `Szerokość ${sp.rel.w === 1 ? "jak w oryginale" : "ok. " + Math.round(sp.rel.w * 100) + "% oryginału"}`) : "", sp.rel && sp.rel.h != null ? (sp.rel.etH || `Wysokość ok. ${Math.round(sp.rel.h * 100)}% oryginału`) : "",
       sp.ratio ? (sp.ratioEt || `Proporcje szerokość : wysokość od ${sp.ratio[0]} do ${sp.ratio[1]}`) : "", sp.szarosci ? `Tylko odcienie szarości, co najmniej <b>${sp.szarosci.min}</b> różne` : ""].filter(Boolean);
     return `<div class="prakt">
       <div class="prakt-gora">
         ${pliki.length ? `<div class="prakt-pliki">${pliki.map((f) => { const src = (window.PRAKTYKA_ZRODLA || {})[f];
           return `<figure class="prakt-plik">${/\.(jpe?g|png)$/i.test(f) ? `<img src="${baza}${encodeURI(f)}" alt="Plik do ćwiczenia: ${esc(f)}" loading="lazy">` : `<div class="prakt-ik-plik">📄</div>`}
-          <figcaption><b>${esc(f)}</b>${src ? `<span>${src.w} × ${src.h} px · ${src.kb >= 1024 ? (src.kb / 1024).toFixed(1) + " MB" : src.kb + " KB"}</span>` : ""}</figcaption>
+          <figcaption><b>${esc(String(f).split("/").pop())}</b>${src ? `<span>${src.w} × ${src.h} px · ${src.kb >= 1024 ? (src.kb / 1024).toFixed(1) + " MB" : src.kb + " KB"}</span>` : ""}</figcaption>
           <a class="drugi prakt-pobierz" href="${baza}${encodeURI(f)}" download>⬇ Pobierz plik</a></figure>`; }).join("")}</div>` : ""}
         <div class="prakt-cel"><h3>🎯 Co ma zawierać Twój wynik</h3>
           ${cz.map((c) => `<p class="prakt-cz-et">${c.etyk ? `<b>${esc(c.etyk)}</b>` : ""}</p><ul>${cele(c.spec).map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}

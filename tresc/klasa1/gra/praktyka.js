@@ -11,7 +11,7 @@
   const Z = () => window.PRAKTYKA_ZRODLA || {};
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tekst = (b, od, dl) => String.fromCharCode.apply(null, Array.from(b.slice(od, od + dl)));
-  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", docxh: "DOCX zabezpieczony hasłem", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
+  const NAZ_FMT = { jpeg: "JPEG", png: "PNG", svg: "SVG", pdf: "PDF", gif: "GIF", bmp: "BMP", webp: "WebP", txt: "TXT", docx: "DOCX", xlsx: "XLSX (Excel)", pptx: "PPTX (PowerPoint)", csv: "CSV", docxh: "DOCX zabezpieczony hasłem", xcf: "XCF (plik GIMP-a – wyeksportuj do JPEG/PNG)", inny: "nieznany format" };
 
   /* ---------- odczyt plików ---------- */
   function svgStat(t) {
@@ -54,6 +54,84 @@
     throw new Error("brak document.xml");
   }
 
+
+  /* ---------- pliki pakietu Office (DOCX/XLSX/PPTX = ZIP z plikami XML) ---------- */
+  async function zipWpisy(file) {
+    const buf = await file.arrayBuffer(), v = new DataView(buf), u = new Uint8Array(buf);
+    let e = -1; for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("zip");
+    let p = v.getUint32(e + 16, true); const ile = v.getUint16(e + 10, true), lista = [];
+    for (let k = 0; k < ile; k++) {
+      const met = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      lista.push({ nazwa: tekst(u, p + 46, nl), met, cs, lo }); p += 46 + nl + el + cl;
+    }
+    const czytaj = async (w) => {
+      if (w.cs > 4e7) return "";
+      const ds = w.lo + 30 + v.getUint16(w.lo + 26, true) + v.getUint16(w.lo + 28, true), dane = u.slice(ds, ds + w.cs);
+      if (w.met === 0) return new TextDecoder().decode(dane);
+      const st = new Blob([dane]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return await new Response(st).text();
+    };
+    return { lista, czytaj, ma: (re) => z_ma(lista, re), ile: (re) => lista.filter((w) => re.test(w.nazwa)).length };
+  }
+  const z_ma = (lista, re) => lista.some((w) => re.test(w.nazwa));
+  const xmlTekst = (x) => x.replace(/<\/(w|a):p>/g, " ").replace(/<(w|a):tab\/>/g, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  async function docxStat(file) {
+    const z = await zipWpisy(file), wez = (nazwa) => z.lista.find((w) => w.nazwa === nazwa), czyt = async (nazwa) => { const w = wez(nazwa); return w ? await z.czytaj(w) : ""; };
+    const doc = await czyt("word/document.xml"); if (!doc) throw new Error("brak document.xml");
+    const stl = await czyt("word/styles.xml"), kom = await czyt("word/comments.xml");
+    const uzyte = new Set([...doc.matchAll(/<w:pStyle w:val="([^"]+)"/g)].map((m) => m[1]));
+    const poziomy = new Set([...uzyte].map((x) => (x.match(/^(?:heading|nag\w*?)\s*([1-9])$/i) || [])[1]).filter(Boolean));
+    const wlasne = [...stl.matchAll(/<w:style [^>]*w:customStyle="1"[^>]*w:styleId="([^"]+)"/g)].map((m) => m[1]).filter((id) => uzyte.has(id)).length;
+    let nagl = 0, stopka = 0, nrStr = false;
+    for (const w of z.lista) {
+      const hf = /^word\/(header|footer)\d*\.xml$/.exec(w.nazwa); if (!hf) continue;
+      const x = await z.czytaj(w), ma = xmlTekst(x).trim().length > 0 || /PAGE/.test(x);
+      if (ma) { if (hf[1] === "header") nagl++; else stopka++; } if (/instrText[^>]*>\s*PAGE|fldSimple[^>]*PAGE|w:fldChar/.test(x) && /PAGE/.test(x)) nrStr = true;
+    }
+    const m = doc.match(/<w:pgMar [^>]*>/), cm = (n) => { const t = m && m[0].match(new RegExp("w:" + n + '="(-?\\d+)"')); return t ? Math.round(+t[1] / 566.93 * 10) / 10 : null; };
+    return {
+      slowa: liczSlowa(xmlTekst(doc)), naglowki: poziomy.size, wlasneStyle: wlasne, stylow: uzyte.size,
+      spis: /instrText[^>]*>[^<]*TOC\s*\\|fldSimple[^>]*TOC\s*\\|docPartGallery w:val="(Table of Contents|Spisy treści)/i.test(doc), naglowek: nagl, stopka, nrStr,
+      lista: /<w:numPr>/.test(doc), wzor: /<m:oMath/.test(doc), komentarze: (kom.match(/<w:comment /g) || []).length, zmiany: /<w:(ins|del) /.test(doc),
+      sekcje: (doc.match(/<w:sectPr/g) || []).length, tabele: (doc.match(/<w:tbl>/g) || []).length, obrazy: z.ile(/^word\/media\//), przypisy: /<w:footnoteReference/.test(doc),
+      poziomo: /w:orient="landscape"/.test(doc), margL: cm("left"), margP: cm("right"), margG: cm("top"), margD: cm("bottom"), tytul: uzyte.has("Title") || uzyte.has("Tytu"),
+      okladka: /docPartGallery w:val="(Cover Pages|Strony tytułowe)"/i.test(doc), zakladki: (doc.match(/<w:bookmarkStart /g) || []).length, odnosniki: /<w:hyperlink /.test(doc) || /HYPERLINK/.test(doc), podzialStr: /<w:br w:type="page"/.test(doc) || /<w:pageBreakBefore/.test(doc)
+    };
+  }
+  async function pptxStat(file) {
+    const z = await zipWpisy(file), sl = z.lista.filter((w) => /^ppt\/slides\/slide\d+\.xml$/.test(w.nazwa));
+    const r = { slajdy: sl.length, przejscia: 0, animacje: 0, notatki: 0, maxSlow: 0, wideo: z.lista.filter((w) => /^ppt\/media\/.*\.(mp4|wmv|avi|mov|mpg|m4v)$/i.test(w.nazwa)).length, dzwiek: z.lista.filter((w) => /^ppt\/media\/.*\.(mp3|wav|m4a|wma)$/i.test(w.nazwa)).length, obrazy: z.lista.filter((w) => /^ppt\/media\/.*\.(png|jpe?g|gif|svg|emf|bmp|wmf)$/i.test(w.nazwa)).length, wykresy: z.ile(/^ppt\/charts\/chart\d+\.xml$/), diagramy: z.ile(/^ppt\/diagrams\/data\d+\.xml$/), tytuly: 0, motywy: z.ile(/^ppt\/theme\/theme\d+\.xml$/), tabele: 0, hiper: 0, wszystkichSlow: 0 };
+    for (const w of sl) {
+      const x = await z.czytaj(w), slow = (xmlTekst(x).match(/\S+/g) || []).length;
+      if (/<p:transition/.test(x)) r.przejscia++; if (/<p:timing/.test(x) && /presetClass=/.test(x)) r.animacje++; if (/type="(title|ctrTitle)"/.test(x)) r.tytuly++;
+      if (/<a:videoFile|<p:video/.test(x)) r.wideo++; if (/<a:tbl>/.test(x)) r.tabele++; if (/<a:hlinkClick/.test(x)) r.hiper++;
+      r.maxSlow = Math.max(r.maxSlow, slow); r.wszystkichSlow += slow;
+    }
+    for (const w of z.lista) if (/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(w.nazwa)) { const t = xmlTekst(await z.czytaj(w)).replace(/\d+/g, "").trim(); if (t.length > 8) r.notatki++; }
+    return r;
+  }
+  async function xlsxStat(file) {
+    const z = await zipWpisy(file), arkusze = z.lista.filter((w) => /^xl\/worksheets\/sheet\d+\.xml$/.test(w.nazwa));
+    const r = { arkusze: arkusze.length, formuly: 0, funkcje: [], wiersze: 0, filtr: false, sort: false, warunkowe: false, walidacja: false, scalone: false, zamrozone: false, tabele: z.ile(/^xl\/tables\/table\d+\.xml$/), wykresy: z.ile(/^xl\/charts\/chart\d+\.xml$/), przestawne: z.ile(/^xl\/pivotTables\/pivotTable\d+\.xml$/), fragmentatory: z.ile(/^xl\/slicers\/slicer\d+\.xml$/), wykresPrzest: false, pq: z.ile(/^xl\/queryTables\//) > 0, wiersze1: 0 };
+    const fn = new Set();
+    for (const w of arkusze) {
+      const x = await z.czytaj(w); r.formuly += (x.match(/<f[ >\/]/g) || []).length; r.wiersze = Math.max(r.wiersze, (x.match(/<row /g) || []).length);
+      for (const m of x.matchAll(/<f[^>]*>([^<]*)<\/f>/g)) for (const f of m[1].matchAll(/([A-Z_][A-Z0-9_.]*)\(/g)) fn.add(f[1].replace(/^_xlfn\./, "").replace(/^_xlws\./, ""));
+      if (/<autoFilter/.test(x)) r.filtr = true; if (/<sortState/.test(x)) r.sort = true; if (/<conditionalFormatting/.test(x)) r.warunkowe = true; if (/<dataValidation /.test(x)) r.walidacja = true; if (/<mergeCell /.test(x)) r.scalone = true; if (/<pane [^>]*state="frozen"/.test(x)) r.zamrozone = true;
+    }
+    for (const w of z.lista) {
+      if (/^xl\/tables\/table\d+\.xml$/.test(w.nazwa) && /autoFilter/.test(await z.czytaj(w))) r.filtr = true;
+      if (/^xl\/charts\/chart\d+\.xml$/.test(w.nazwa) && /<c:pivotSource/.test(await z.czytaj(w))) r.wykresPrzest = true;
+      if (/^xl\/connections\.xml$/.test(w.nazwa) && /Mashup|Query|Zapytanie/i.test(await z.czytaj(w))) r.pq = true;
+      if (/^customXml\/item\d+\.xml$/.test(w.nazwa) && w.cs < 3e6 && /DataMashup/.test(await z.czytaj(w))) r.pq = true;
+    }
+    r.funkcje = [...fn]; return r;
+  }
+  async function csvStat(file) {
+    const t = await file.text(), w = t.split(/\r?\n/).filter((x) => x.trim()), sep = (w[0] || "").split(";").length > (w[0] || "").split(",").length ? ";" : ",";
+    return { wiersze: w.length, kolumny: (w[0] || "").split(sep).length };
+  }
+
   async function analiza(file) {
     const b = new Uint8Array(await file.slice(0, 64).arrayBuffer()), info = { nazwa: file.name, kb: Math.round(file.size / 1024), rozmiar: file.size };
     if (b[0] === 0xff && b[1] === 0xd8) info.fmt = "jpeg";
@@ -64,6 +142,9 @@
     else if (tekst(b, 0, 4) === "%PDF") info.fmt = "pdf";
     else if (tekst(b, 0, 9) === "gimp xcf ") info.fmt = "xcf";
     else if (b[0] === 0x50 && b[1] === 0x4b && /\.docx$/i.test(file.name)) info.fmt = "docx";
+    else if (b[0] === 0x50 && b[1] === 0x4b && /\.xlsx$/i.test(file.name)) info.fmt = "xlsx";
+    else if (b[0] === 0x50 && b[1] === 0x4b && /\.(pptx|ppsx)$/i.test(file.name)) info.fmt = "pptx";
+    else if (/\.csv$/i.test(file.name)) info.fmt = "csv";
     else if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0 && /\.(docx|doc)$/i.test(file.name)) info.fmt = "docxh";   // dokument Worda zabezpieczony hasłem (kontener OLE)
     else if (/\.txt$/i.test(file.name)) info.fmt = "txt";
     else if (/\.svg$/i.test(file.name) || /^\s*(<\?xml|<svg)/i.test(await file.slice(0, 300).text())) info.fmt = "svg";
@@ -81,7 +162,10 @@
       if (info.fmt === "svg") { const t = await file.text(); info.svg = svgStat(t); if (info.svg.blad) info.blad = info.svg.blad; info.podglad = URL.createObjectURL(file); }
       if (info.fmt === "pdf") info.pdf = await pdfStat(file);
       if (info.fmt === "txt") info.slowa = liczSlowa(await file.text());
-      if (info.fmt === "docx") info.slowa = await docxSlowa(file);
+      if (info.fmt === "docx") { info.docx = await docxStat(file); info.slowa = info.docx.slowa; }
+      if (info.fmt === "xlsx") info.xlsx = await xlsxStat(file);
+      if (info.fmt === "pptx") info.pptx = await pptxStat(file);
+      if (info.fmt === "csv") info.csv = await csvStat(file);
     } catch (e) { info.blad = info.blad || "Nie mogę odczytać zawartości pliku."; }
     return info;
   }
@@ -150,6 +234,31 @@
   const POZ = { "srodek": [[.3, .7], [.3, .7]], "lewy-dol": [[0, .4], [.55, 1]], "prawy-dol": [[.6, 1], [.55, 1]], "lewy-gora": [[0, .4], [0, .45]], "prawy-gora": [[.6, 1], [0, .45]] };
   const NAZWA_POZ = { "rog": "w jednym z rogów kadru", "srodek": "na środku kadru", "lewy-dol": "w lewym dolnym rogu kadru", "prawy-dol": "w prawym dolnym rogu kadru", "lewy-gora": "w lewym górnym rogu kadru", "prawy-gora": "w prawym górnym rogu kadru" };
 
+  /* Opis wymagań dla plików Office (do ramki „Co ma zawierać Twój wynik”) */
+  function opisOffice(sp) {
+    const o = [], d = sp.docx, p = sp.pptx, x = sp.xlsx, c = sp.csv;
+    if (d) {
+      if (d.okladka) o.push("Strona tytułowa z galerii (<b>Wstawianie → Strona tytułowa</b>)"); if (d.naglowki) o.push(`Style nagłówków: co najmniej <b>${d.naglowki}</b> ${d.naglowki === 1 ? "poziom" : "poziomy"}`);
+      if (d.tytul) o.push("Tytuł w stylu <b>Tytuł</b>"); if (d.wlasneStyle) o.push("<b>Własny styl</b> użyty w dokumencie"); if (d.spis) o.push("Automatyczny <b>spis treści</b>");
+      if (d.naglowek) o.push("<b>Nagłówek</b> strony z tekstem"); if (d.stopka) o.push("<b>Stopka</b> strony"); if (d.nrStr) o.push("Automatyczny <b>numer strony</b>");
+      if (d.lista) o.push("Lista <b>numerowana</b> (automatyczna)"); if (d.wzor) o.push("Wzór wstawiony narzędziem <b>Równanie</b>"); if (d.komentarze) o.push(`Co najmniej <b>${d.komentarze}</b> komentarze`);
+      if (d.zmiany) o.push("<b>Śledzone zmiany</b>"); if (d.sekcje) o.push(`Co najmniej <b>${d.sekcje}</b> sekcje`); if (d.tabela) o.push("<b>Tabela</b>"); if (d.obraz) o.push("<b>Obraz</b>");
+      if (d.przypis) o.push("<b>Przypis</b> dolny"); if (d.poziomo) o.push("Strona w układzie <b>poziomym</b>"); if (d.margines) o.push(`Marginesy lewy i prawy ok. <b>${d.margines} cm</b>`); if (d.podzial) o.push("<b>Podział strony</b>"); if (d.hiper) o.push("<b>Hiperłącze</b>");
+    }
+    if (p) {
+      if (p.slajdy) o.push(`<b>${p.slajdy[0]}–${p.slajdy[1]}</b> slajdów`); if (p.tytuly) o.push("Tytuł na każdym slajdzie (układ z polem tytułu)"); if (p.maxSlow) o.push(`Najwyżej <b>${p.maxSlow}</b> słów na slajdzie`);
+      if (p.przejscia) o.push(`<b>Przejścia</b> na co najmniej ${p.przejscia} slajdach`); if (p.animacje) o.push(`<b>Animacje</b> na co najmniej ${p.animacje} slajdach`); if (p.notatki) o.push(`<b>Notatki prelegenta</b> na co najmniej ${p.notatki} slajdach`);
+      if (p.wideo) o.push("<b>Film</b> na slajdzie"); if (p.obrazy) o.push(`Co najmniej <b>${p.obrazy}</b> ${p.obrazy === 1 ? "obraz" : "obrazy"}`); if (p.wykres) o.push("<b>Wykres</b>"); if (p.diagram) o.push("<b>Diagram</b> (SmartArt)"); if (p.tabela) o.push("<b>Tabela</b> na slajdzie");
+    }
+    if (x) {
+      if (x.formuly) o.push(`Co najmniej <b>${x.formuly}</b> formuł (nie wpisane wyniki)`); (x.funkcje || []).forEach((f) => o.push(`Funkcja <b>${f[0]}</b>`)); if (x.arkusze) o.push(`Co najmniej <b>${x.arkusze}</b> arkusze`);
+      if (x.wiersze) o.push(`Dane: co najmniej <b>${x.wiersze}</b> wierszy`); if (x.wykres) o.push(`Co najmniej <b>${x.wykres}</b> ${x.wykres === 1 ? "wykres" : "wykresy"}`); if (x.przestawna) o.push(`<b>Tabela przestawna</b> (${x.przestawna})`);
+      if (x.wykresPrzest) o.push("<b>Wykres przestawny</b>"); if (x.fragmentator) o.push("<b>Fragmentator</b>"); if (x.tabela) o.push("Dane jako <b>tabela</b> (Ctrl + T)"); if (x.filtr) o.push("Włączony <b>filtr</b>");
+      if (x.sort) o.push("Dane <b>posortowane</b>"); if (x.warunkowe) o.push("<b>Formatowanie warunkowe</b>"); if (x.pq) o.push("Dane wczytane przez <b>Power Query</b>");
+    }
+    if (c) { if (c.wiersze) o.push(`Co najmniej <b>${c.wiersze}</b> wierszy`); if (c.kolumny) o.push(`Co najmniej <b>${c.kolumny}</b> kolumny`); }
+    return o;
+  }
   /* ---------- kontrola: lista punktów [{ok, t, sz, klucz}] ---------- */
   function kontrola(spec, info, refs) {
     const L = [], dod = (ok, t, sz, klucz, tryw) => L.push({ ok: !!ok, t, sz: sz || "", klucz: !!klucz, tryw: !!tryw });   // tryw: warunek oczywisty (format, „coś narysowano”) – sam nie daje punktów
@@ -250,6 +359,65 @@
       }
       if (q.strony) dod(p.strony >= q.strony, `Co najmniej ${q.strony} ${q.strony === 1 ? "strona" : "strony"} w PDF`, `Masz ${p.strony}.`);
     }
+
+    if (spec.docx && info.docx) {
+      const q = spec.docx, d = info.docx;
+      if (q.naglowki) dod(d.naglowki >= q.naglowki, `Style nagłówków: co najmniej ${q.naglowki} ${q.naglowki === 1 ? "poziom" : "poziomy"} (Nagłówek 1, 2…)`, `Masz ${d.naglowki}. Nadaj tytułom części styl „Nagłówek 1”, a podrozdziałom „Nagłówek 2” z galerii stylów.`);
+      if (q.wlasneStyle) dod(d.wlasneStyle >= q.wlasneStyle, `Własny styl (np. „Tekst główny”) użyty w dokumencie`, "Utwórz własny styl (Style → Utwórz styl) i nadaj go akapitom.");
+      if (q.spis) dod(d.spis, "Automatyczny spis treści", "Nie widzę spisu treści. Wstaw go: Odwołania → Spis treści (muszą być style nagłówków).");
+      if (q.naglowek) dod(d.naglowek > 0, "Nagłówek strony z tekstem", "Dodaj nagłówek strony (Wstawianie → Nagłówek) i wpisz tekst.");
+      if (q.stopka) dod(d.stopka > 0, "Stopka strony", "Dodaj stopkę (Wstawianie → Stopka).");
+      if (q.nrStr) dod(d.nrStr, "Automatyczna numeracja stron", "Wstaw numer strony: Wstawianie → Numer strony (pole PAGE, nie wpisany ręcznie).");
+      if (q.lista) dod(d.lista, "Lista numerowana lub wielopoziomowa", "Użyj automatycznej numeracji (Narzędzia główne → Numerowanie), nie wpisuj numerów ręcznie.");
+      if (q.wzor) dod(d.wzor, "Wyrażenie matematyczne (Wstawianie → Równanie)", "Wstaw wzór narzędziem Równanie, nie zwykłym tekstem.");
+      if (q.komentarze) dod(d.komentarze >= q.komentarze, `Co najmniej ${q.komentarze} komentarze (Recenzja → Nowy komentarz)`, `Masz ${d.komentarze}.`);
+      if (q.zmiany) dod(d.zmiany, "Zmiany śledzone (Recenzja → Śledź zmiany)", "Włącz śledzenie zmian przed edycją.");
+      if (q.sekcje) dod(d.sekcje >= q.sekcje, `Co najmniej ${q.sekcje} sekcje (podział sekcji)`, `Masz ${d.sekcje}. Wstaw podział sekcji: Układ → Podziały → Następna strona.`);
+      if (q.tabela) dod(d.tabele > 0, "Tabela w dokumencie", "Wstaw tabelę (Wstawianie → Tabela).");
+      if (q.obraz) dod(d.obrazy > 0, "Obraz w dokumencie", "Wstaw obraz (Wstawianie → Obrazy).");
+      if (q.przypis) dod(d.przypisy, "Przypis dolny", "Dodaj przypis (Odwołania → Wstaw przypis dolny).");
+      if (q.poziomo) dod(d.poziomo, "Orientacja pozioma strony", "Zmień orientację: Układ → Orientacja → Pozioma.");
+      if (q.margines && d.margL != null) dod(Math.abs(d.margL - q.margines) <= 0.3 && Math.abs(d.margP - q.margines) <= 0.3, `Marginesy lewy i prawy ok. ${q.margines} cm`, `Masz ${d.margL} i ${d.margP} cm.`);
+      if (q.tytul) dod(d.tytul || d.naglowki > 0, "Tytuł dokumentu w stylu „Tytuł”", "Nadaj tytułowi styl „Tytuł”.");
+      if (q.okladka) dod(d.okladka, "Strona tytułowa wstawiona z galerii (Wstawianie → Strona tytułowa)", "Wstaw gotową stronę tytułową: Wstawianie → Strona tytułowa.");
+      if (q.podzial) dod(d.podzialStr || d.sekcje > 1, "Podział strony (np. strona tytułowa osobno)", "Wstaw podział strony: Ctrl + Enter.");
+      if (q.hiper) dod(d.odnosniki, "Hiperłącze w dokumencie", "Wstaw łącze (Ctrl + K).");
+    }
+    if (spec.pptx && info.pptx) {
+      const q = spec.pptx, d = info.pptx;
+      if (q.slajdy) dod(d.slajdy >= q.slajdy[0] && d.slajdy <= q.slajdy[1], `Liczba slajdów ${q.slajdy[0]}–${q.slajdy[1]}`, `Masz ${d.slajdy}.`);
+      if (q.tytuly) dod(d.tytuly >= Math.max(1, d.slajdy - 1), "Każdy slajd ma tytuł (układ z polem tytułu)", `Tytuł ma ${d.tytuly} z ${d.slajdy} slajdów. Użyj układów z polem tytułu, nie zwykłych pól tekstowych.`);
+      if (q.maxSlow) dod(d.maxSlow <= q.maxSlow, `Na slajdzie najwyżej ${q.maxSlow} słów`, `Najwięcej słów na jednym slajdzie: ${d.maxSlow}. Skróć do haseł.`);
+      if (q.przejscia) dod(d.przejscia >= q.przejscia, `Przejścia między slajdami (co najmniej ${q.przejscia})`, `Masz ${d.przejscia}. Przejścia → wybierz efekt.`);
+      if (q.animacje) dod(d.animacje >= q.animacje, `Animacje obiektów na co najmniej ${q.animacje} slajdach`, `Masz ${d.animacje}. Animacje → Dodaj animację.`);
+      if (q.notatki) dod(d.notatki >= q.notatki, `Notatki prelegenta na co najmniej ${q.notatki} slajdach`, `Masz ${d.notatki}. Widok → Notatki.`);
+      if (q.wideo) dod(d.wideo > 0, "Film lub nagranie na slajdzie", "Wstaw wideo: Wstawianie → Wideo.");
+      if (q.obrazy) dod(d.obrazy >= q.obrazy, `Co najmniej ${q.obrazy} ${q.obrazy === 1 ? "obraz" : "obrazy"} w prezentacji`, `Masz ${d.obrazy}.`);
+      if (q.wykres) dod(d.wykresy > 0, "Wykres w prezentacji", "Wstaw wykres: Wstawianie → Wykres.");
+      if (q.diagram) dod(d.diagramy > 0, "Diagram SmartArt", "Wstaw diagram: Wstawianie → SmartArt.");
+      if (q.tabela) dod(d.tabele > 0, "Tabela na slajdzie", "Wstaw tabelę: Wstawianie → Tabela.");
+    }
+    if (spec.xlsx && info.xlsx) {
+      const q = spec.xlsx, d = info.xlsx, f = d.funkcje.map((x) => x.toUpperCase());
+      if (q.formuly) dod(d.formuly >= q.formuly, `Co najmniej ${q.formuly} ${q.formuly === 1 ? "formuła" : "formuły"} (nie wpisane wyniki)`, `Masz ${d.formuly}. Wpisuj znak = i funkcję, nie wynik.`);
+      if (q.funkcje) for (const [etyk, ang] of q.funkcje) dod([].concat(ang).some((a) => f.includes(a)), `Użyta funkcja ${etyk}`, `Nie widzę funkcji ${etyk} w żadnej formule.`);
+      if (q.arkusze) dod(d.arkusze >= q.arkusze, `Co najmniej ${q.arkusze} arkusze`, `Masz ${d.arkusze}.`);
+      if (q.wiersze) dod(d.wiersze >= q.wiersze, `Dane: co najmniej ${q.wiersze} wierszy`, `Masz ${d.wiersze}.`);
+      if (q.wykres) dod(d.wykresy >= q.wykres, `Co najmniej ${q.wykres} ${q.wykres === 1 ? "wykres" : "wykresy"}`, `Masz ${d.wykresy}. Wstawianie → Wykres.`);
+      if (q.przestawna) dod(d.przestawne >= q.przestawna, `Tabela przestawna (${q.przestawna})`, `Masz ${d.przestawne}. Wstawianie → Tabela przestawna.`);
+      if (q.wykresPrzest) dod(d.wykresPrzest, "Wykres przestawny", "Zaznacz tabelę przestawną i wstaw wykres: Analiza tabeli przestawnej → Wykres przestawny.");
+      if (q.fragmentator) dod(d.fragmentatory > 0, "Fragmentator", "Wstawianie → Fragmentator.");
+      if (q.tabela) dod(d.tabele > 0, "Dane sformatowane jako tabela (Ctrl + T)", "Zaznacz dane i naciśnij Ctrl + T.");
+      if (q.filtr) dod(d.filtr, "Włączony filtr", "Włącz filtrowanie: Dane → Filtr.");
+      if (q.sort) dod(d.sort || d.tabele > 0, "Dane posortowane (Dane → Sortuj)", "Użyj polecenia Sortuj, nie przepisuj ręcznie.");
+      if (q.warunkowe) dod(d.warunkowe, "Formatowanie warunkowe", "Narzędzia główne → Formatowanie warunkowe.");
+      if (q.pq) dod(d.pq, "Dane wczytane przez Power Query (Dane → Pobierz dane)", "Wczytaj dane przez Dane → Pobierz dane, nie kopiuj ich.");
+    }
+    if (spec.csv && info.csv) {
+      const q = spec.csv;
+      if (q.wiersze) dod(info.csv.wiersze >= q.wiersze, `Co najmniej ${q.wiersze} wierszy danych`, `Masz ${info.csv.wiersze}.`);
+      if (q.kolumny) dod(info.csv.kolumny >= q.kolumny, `Co najmniej ${q.kolumny} kolumny`, `Masz ${info.csv.kolumny}.`);
+    }
     if (spec.slowa && info.slowa != null) dod(info.slowa >= spec.slowa[0] && info.slowa <= spec.slowa[1], `Liczba słów ${spec.slowa[0]}–${spec.slowa[1]}`, `Masz ${info.slowa} słów.`);
     if (spec.maxKB) dod(info.kb <= spec.maxKB, `Rozmiar pliku do ${spec.maxKB} KB`, `Plik waży ${info.kb} KB. Zmniejsz jakość eksportu.`);
     if (spec.dpi && info.dpi) dod(Math.abs(info.dpi - spec.dpi) <= 1, `Rozdzielczość ${spec.dpi} DPI`, `Masz ${info.dpi} DPI.`);
@@ -279,5 +447,5 @@
     }
   };
 
-  window.PRAKTYKA = { analiza, kontrola, dopasuj, ocenaCzesci, SVG, NAZ_FMT, NAZWA_POZ, esc };
+  window.PRAKTYKA = { opisOffice, analiza, kontrola, dopasuj, ocenaCzesci, SVG, NAZ_FMT, NAZWA_POZ, esc };
 })();
